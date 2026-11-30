@@ -242,7 +242,7 @@ Availability propagation
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 ``Provider_service_binding`` creates its ``GenericSkeleton`` eagerly at startup and calls ``OfferService()`` or
-``StopOfferService()`` on ``Client_connector::on_service_state_change``, while ``Consumer_service_binding``
+``StopOfferService()`` on ``Client_connector::on_service_state_change``, rolling back availability cleanly if skeleton recreation or ``OfferService()`` fails, while ``Consumer_service_binding``
 creates or destroys its ``GenericProxy`` and enables or disables its SOCom server connector from its
 ``StartFindService`` callback. When the local SOCom service becomes unavailable and no peer holds a
 subscription, ``Provider_service_binding`` also destroys the ``GenericSkeleton`` and recreates it on the next
@@ -266,9 +266,10 @@ Payload lifetime and flow control
 LoLa owns the shared-memory sample slots:
 
 - **provider side**: ``Provider_service_binding::on_event_payload_allocate()`` allocates a LoLa sample slot and
-  stores the ``SampleAllocateePtr<void>`` as inline user data in the ``Writable_payload`` until
-  ``on_event_update()`` writes the payload-length prefix and sends it, or releases the slot back to LoLa if the
-  ``Writable_payload`` is dropped unsent. If all sample slots of an event are in use
+  stores the ``SampleAllocateePtr<void>`` (tagged with binding, offer epoch, and ``event_id`` ownership) as
+  inline user data in the ``Writable_payload``. ``on_event_update()`` verifies ownership and
+  ``payload.data().size() <= max_payload_size``, writes the payload-length prefix, and sends it; dropped or
+  rejected payloads release the slot back to LoLa when destroyed. If all sample slots of an event are in use
   (``kNumber_of_sample_slots = 20``, shared between allocated samples awaiting ``Send()`` on the provider and
   received samples up to ``max_sample_count`` held by the consumer), ``GenericSkeletonEvent::Allocate()`` fails
   and ``on_event_payload_allocate()`` logs a warning and returns ``runtime_error_sample_allocation_failed``.
