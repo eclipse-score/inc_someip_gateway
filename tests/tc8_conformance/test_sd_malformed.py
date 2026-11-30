@@ -20,7 +20,6 @@ import struct
 import subprocess
 from typing import Callable, List
 
-import pytest
 from attribute_plugin import add_test_properties
 
 from helpers.constants import EVENTGROUP_ALL_EVENTS_AND_FIELDS, INSTANCE_ID, MAJOR_VERSION, SD_PORT, SERVICE_ID
@@ -257,13 +256,6 @@ class TestSDMalformedArrays:
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
     )
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "TC8-SDX-008 / OA ETS_123: a SubscribeEventgroup with an Entries Array length exceeding the total length of the message is expected to be "
-            "answered with a SubscribeEventgroupNAck. Observed: no NAck is received"
-        ),
-    )
     def test_ets_123_length_of_entry_array_longer_than_message_allows(
         self, dut: subprocess.Popen[bytes], dut_ip: str, tester_ip: str
     ) -> None:
@@ -284,13 +276,6 @@ class TestSDMalformedArrays:
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
     )
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "TC8-SDX-009 / OA ETS_124: a SubscribeEventgroup with an Entries Array length exceeding the total length of the message by at least 20 bytes is expected to be "
-            "answered with a SubscribeEventgroupNAck. Observed: no NAck is received"
-        ),
-    )
     def test_ets_124_length_of_entry_array_too_long(
         self, dut: subprocess.Popen[bytes], dut_ip: str, tester_ip: str
     ) -> None:
@@ -310,13 +295,6 @@ class TestSDMalformedArrays:
         fully_verifies=["comp_req__tc8_conformance__sd_sub_lifecycle"],
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
-    )
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "TC8-SDX-010 / OA ETS_125: a SubscribeEventgroup with an Entries Array length less than the sum of the lengths indicated by each option is expected to be "
-            "answered with a SubscribeEventgroupNAck. Observed: no NAck is received"
-        ),
     )
     def test_ets_125_length_of_entry_array_too_short(
         self, dut: subprocess.Popen[bytes], dut_ip: str, tester_ip: str
@@ -558,13 +536,6 @@ class TestSDMalformedOptionsAndHeader:
         fully_verifies=["comp_req__tc8_conformance__sd_sub_lifecycle"],
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
-    )
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "TC8-SDX-021 / OA ETS_178: a SubscribeEventgroup whose SOME/IP header carries a wrong Message ID for Service Discovery "
-            "is expected to be answered with a SubscribeEventgroupNAck. Observed: no NAck is received"
-        ),
     )
     def test_ets_178_subscribe_using_wrong_someip_messageid(
         self, dut: subprocess.Popen[bytes], dut_ip: str, tester_ip: str
