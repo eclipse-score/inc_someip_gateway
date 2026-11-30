@@ -629,8 +629,7 @@ TEST_F(RemoteServiceInstanceTest, CreateReturnsBindingFailureWhenOfferServiceFai
     EXPECT_EQ(result.error(), score::mw::com::ComErrc::kBindingFailure);
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(RemoteServiceInstanceTest, DISABLED_CreateWithdrawsOfferWhenClientConnectorCreationFails) {
+TEST_F(RemoteServiceInstanceTest, CreateWithdrawsOfferWhenClientConnectorCreationFails) {
     ::testing::MockFunction<void()> after_create_returned{};
     StubInstanceResolved(kRemoteSpecifier, {kEventSerialized});
     auto const skel_mocks = ExpectSkeletonWithEvent(kEventSerialized);
@@ -656,9 +655,8 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_CreateWithdrawsOfferWhenClientConnect
     EXPECT_EQ(result.error(), socom::Error::runtime_error_request_rejected);
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest,
-       DISABLED_CreateAsyncRemoteServiceReturnsBindingFailureOnOfferOrConnectorFailure) {
+       CreateAsyncRemoteServiceReturnsBindingFailureOnOfferOrConnectorFailure) {
     StubInstanceResolved(kRemoteSpecifier, {kEventSerialized});
     std::vector<std::unique_ptr<RemoteServiceInstance>> instances{};
 
@@ -693,8 +691,7 @@ TEST_F(RemoteServiceInstanceTest,
     EXPECT_TRUE(instances.empty());
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(RemoteServiceInstanceTest, DISABLED_CreateRejectsEmptyEventsVector) {
+TEST_F(RemoteServiceInstanceTest, CreateRejectsEmptyEventsVector) {
     auto const empty_events_cfg = BuildConfig({});
     StubInstanceResolved(kRemoteSpecifier, {kEventSerialized});
     auto const skel_mocks = ExpectSkeletonWithEvent(kEventSerialized);
@@ -714,9 +711,7 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_CreateRejectsEmptyEventsVector) {
     EXPECT_EQ(result.error(), score::mw::com::ComErrc::kInvalidConfiguration);
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(RemoteServiceInstanceTest,
-       DISABLED_CreateAsyncRemoteServiceRejectsInvalidSemanticConfiguration) {
+TEST_F(RemoteServiceInstanceTest, CreateAsyncRemoteServiceRejectsInvalidSemanticConfiguration) {
     auto const empty_events_cfg = BuildConfig({});
     auto const unresolved_specifier_cfg =
         BuildConfig({EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize}},
@@ -783,9 +778,7 @@ TEST_F(RemoteServiceInstanceTest,
     EXPECT_TRUE(instances.empty());
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(RemoteServiceInstanceTest,
-       DISABLED_DestructorStopsOfferingServiceAndDestroysClientConnector) {
+TEST_F(RemoteServiceInstanceTest, DestructorStopsOfferingServiceAndDestroysClientConnector) {
     ::testing::MockFunction<void(std::string_view)> checkpoint{};
     StubInstanceResolved(kRemoteSpecifier, {kEventSerialized});
     auto const skel_mocks = ExpectSkeletonWithEvent(kEventSerialized);
@@ -830,8 +823,7 @@ TEST_F(RemoteServiceInstanceTest,
     checkpoint.Call("after_destroy");
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(RemoteServiceInstanceTest, DISABLED_DropsTruncatedFramesAndRecoversOnSubsequentValidFrame) {
+TEST_F(RemoteServiceInstanceTest, DropsTruncatedFramesAndRecoversOnSubsequentValidFrame) {
     serializer::PreSerializedData<kMaxMessageSize> sample_slot{};
     constexpr std::array<std::uint8_t, kFourBytePayloadSize> kFirstPayload{0x11U, 0x22U, 0x33U,
                                                                            0x44U};
@@ -919,8 +911,7 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_DropsTruncatedFramesAndRecoversOnSubs
     EXPECT_THAT(second_received, ::testing::ElementsAreArray(kSecondExpected));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(RemoteServiceInstanceTest, DISABLED_CreateRejectsNullConfigurationFields) {
+TEST_F(RemoteServiceInstanceTest, CreateRejectsNullConfigurationFields) {
     auto const null_name_cfg = BuildConfigWithRawServiceType({false, true});
     auto const null_events_cfg = BuildConfigWithRawServiceType({true, false});
 
@@ -966,8 +957,7 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_CreateRejectsNullConfigurationFields)
     }
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(RemoteServiceInstanceTest, DISABLED_CreateAsyncRemoteServiceRejectsNullConfigurationFields) {
+TEST_F(RemoteServiceInstanceTest, CreateAsyncRemoteServiceRejectsNullConfigurationFields) {
     auto const null_name_cfg = BuildConfigWithRawServiceType({false, true});
     auto const null_events_cfg = BuildConfigWithRawServiceType({true, false});
 
@@ -999,9 +989,8 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_CreateAsyncRemoteServiceRejectsNullCo
     }
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest,
-       DISABLED_SubscribesOnlyEventsPresentOnSkeletonAndDropsSkippedOrUnknownIds) {
+       SubscribesOnlyEventsPresentOnSkeletonAndDropsSkippedOrUnknownIds) {
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventMissingInIpc, kEventMissingInIpcId, kMissingIpcEventMaxSize},
@@ -1076,9 +1065,7 @@ TEST_F(RemoteServiceInstanceTest,
     EXPECT_THAT(actual_payload, ::testing::ElementsAreArray(kExpectedBytes));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(RemoteServiceInstanceTest,
-       DISABLED_SubscribesOnlyEventsWithSerializerAndDropsSkippedEventUpdates) {
+TEST_F(RemoteServiceInstanceTest, SubscribesOnlyEventsWithSerializerAndDropsSkippedEventUpdates) {
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventNoSerializer, kEventNoSerializerId, std::nullopt},
@@ -1141,9 +1128,7 @@ TEST_F(RemoteServiceInstanceTest,
     EXPECT_THAT(actual_payload, ::testing::ElementsAreArray(kExpectedBytes));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(RemoteServiceInstanceTest,
-       DISABLED_DestructorStopsInFlightCallbacksBeforeEventContextsDestruction) {
+TEST_F(RemoteServiceInstanceTest, DestructorStopsInFlightCallbacksBeforeEventContextsDestruction) {
     serializer::PreSerializedData<kMaxMessageSize> sample_slot{};
     constexpr std::array<std::uint8_t, kFourBytePayloadSize> kInFlightPayload{0x51U, 0x52U, 0x53U,
                                                                               0x54U};
@@ -1208,9 +1193,8 @@ TEST_F(RemoteServiceInstanceTest,
     EXPECT_THAT(actual_payload, ::testing::ElementsAreArray(kExpectedBytes));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest,
-       DISABLED_AvailableCallbackContinuesSubscribingRemainingEventsWhenOneSubscribeFails) {
+       AvailableCallbackContinuesSubscribingRemainingEventsWhenOneSubscribeFails) {
     struct SkeletonEventCapture {
         std::size_t allocate_calls{0U};
         std::size_t send_calls{0U};

@@ -780,8 +780,7 @@ TEST_F(ProviderServiceBindingTest, CreateConfiguresClientConnectorWithoutOfferin
 // 2. Valid -> Error -> Valid Offer / Recreation & Skeleton Retention Lifecycle
 // ============================================================================
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(ProviderServiceBindingTest, DISABLED_FailedOfferRollsBackAndAllowsDirectAvailableRetry) {
+TEST_F(ProviderServiceBindingTest, FailedOfferRollsBackAndAllowsDirectAvailableRetry) {
     auto const config = MakeServiceConfig(Role::provider);
     auto prepared = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
     ASSERT_EQ(prepared.events.size(), 1U);
@@ -833,8 +832,7 @@ TEST_F(ProviderServiceBindingTest, DISABLED_FailedOfferRollsBackAndAllowsDirectA
     binding.reset();
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(ProviderServiceBindingTest, DISABLED_NotAvailableAfterFailedOfferIsSafeNoOp) {
+TEST_F(ProviderServiceBindingTest, NotAvailableAfterFailedOfferIsSafeNoOp) {
     auto const config = MakeServiceConfig(Role::provider);
     auto prepared = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
 
@@ -880,9 +878,8 @@ TEST_F(ProviderServiceBindingTest, DISABLED_NotAvailableAfterFailedOfferIsSafeNo
     binding.reset();
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(ProviderServiceBindingTest,
-       DISABLED_NotAvailableWithoutPeerInterestDestroysSkeletonAndRecoversAfterFailedRecreation) {
+       NotAvailableWithoutPeerInterestDestroysSkeletonAndRecoversAfterFailedRecreation) {
     auto const config = MakeServiceConfig(Role::provider);
     auto first_skeleton = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
     ExpectSkeletonCreationFailure();
@@ -954,9 +951,7 @@ TEST_F(ProviderServiceBindingTest,
     binding.reset();
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(ProviderServiceBindingTest,
-       DISABLED_DirectAvailableRetryAfterFailedSkeletonRecreationSucceeds) {
+TEST_F(ProviderServiceBindingTest, DirectAvailableRetryAfterFailedSkeletonRecreationSucceeds) {
     auto const config = MakeServiceConfig(Role::provider);
     auto first_skeleton = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
     ExpectSkeletonCreationFailure();
@@ -1210,8 +1205,7 @@ TEST_F(ProviderServiceBindingTest,
 // 4. Multi-event zero-copy allocation, wire prefix, and cross-event isolation
 // ============================================================================
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(ProviderServiceBindingTest, DISABLED_AllocateRejectsOutOfRangeEventAndAllocationFailures) {
+TEST_F(ProviderServiceBindingTest, AllocateRejectsOutOfRangeEventAndAllocationFailures) {
     auto const config = MakeTwoEventProviderConfig();
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -1418,8 +1412,7 @@ TEST_F(ProviderServiceBindingTest,
     EXPECT_EQ(event1_sent_ptr, sample1_empty.data());
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(ProviderServiceBindingTest, DISABLED_EventUpdateDropsCrossEventPayloads) {
+TEST_F(ProviderServiceBindingTest, EventUpdateDropsCrossEventPayloads) {
     auto const config = MakeTwoEventProviderConfig();
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -1472,9 +1465,7 @@ TEST_F(ProviderServiceBindingTest, DISABLED_EventUpdateDropsCrossEventPayloads) 
     }
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(ProviderServiceBindingTest,
-       DISABLED_EventUpdateDropsUnallocatedForeignAndOutOfRangeEventPayloads) {
+TEST_F(ProviderServiceBindingTest, EventUpdateDropsUnallocatedForeignAndOutOfRangeEventPayloads) {
     auto const config = MakeTwoEventProviderConfig();
     auto foreign_config = MakeTwoEventProviderConfig();
     foreign_config.instance_specifier = std::string{kSecondBridgedSpecifier};
@@ -1550,8 +1541,7 @@ TEST_F(ProviderServiceBindingTest,
     }
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(ProviderServiceBindingTest, DISABLED_EventUpdateDropsPayloadExceedingMaxPayloadSize) {
+TEST_F(ProviderServiceBindingTest, EventUpdateDropsPayloadExceedingMaxPayloadSize) {
     auto const config = MakeTwoEventProviderConfig();
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -1715,9 +1705,8 @@ TEST_F(ProviderServiceBindingTest, DestructorTearsDownHandlersConnectorAndActive
     EXPECT_THAT(teardown_trace, ElementsAre("handler_unset", "connector_destroyed", "stop_offer"));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(ProviderServiceBindingTest,
-       DISABLED_NotAvailableAndReofferRejectStaleEpochPayloadsAcrossRecreatedAndRetainedSkeletons) {
+       NotAvailableAndReofferRejectStaleEpochPayloadsAcrossRecreatedAndRetainedSkeletons) {
     auto const config = MakeServiceConfig(Role::provider);
     auto first_skeleton = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
     auto second_skeleton = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
@@ -1826,9 +1815,7 @@ TEST_F(ProviderServiceBindingTest,
     EXPECT_TRUE(fresh_valid_released);
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(ProviderServiceBindingTest,
-       DISABLED_ConcurrentStateInterestAndPayloadOperationsSynchronizeSafely) {
+TEST_F(ProviderServiceBindingTest, ConcurrentStateInterestAndPayloadOperationsSynchronizeSafely) {
     auto const config = MakeTwoEventProviderConfig();
     StubProviderEventsResolved(config);
 
