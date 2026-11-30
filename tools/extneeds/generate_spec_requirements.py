@@ -61,7 +61,7 @@ BLOCK = """
    :valid_from: {valid_from}
    :rationale: This mirrored source requirement is retained at the stakeholder level; see the linked upstream source line.
 
-   Source: {source_url}
+    Source: `{source_id} <{source_url}>`_
 
    Mirrored from the Open SOME/IP specification; text not reproduced.
 """
@@ -97,6 +97,7 @@ def main() -> None:
                 safety="QM" if need.get("safety") == "TBD" else need.get("safety", "QM"),
                 status=need["status"],
                 valid_from=args.valid_from,
+                source_id=need["id"],
                 source_url=(f"{SPEC_REPO}/blob/{SPEC_COMMIT}/src/{need['docname']}.rst#L{need['lineno']}"),
             )
         )

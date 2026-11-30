@@ -50,9 +50,9 @@ class GenerateSpecRequirementsTest(unittest.TestCase):
         self.assertNotIn(":status: valid", generated)
         self.assertIn(
             "\n   :rationale: This mirrored source requirement is retained at the stakeholder level; "
-            "see the linked upstream source line.\n\n   Source: "
-            "https://github.com/some-ip-com/open-someip-spec/"
-            "blob/4860461802c23f41c6227befcb25cc80e7d68771/src/someip-sd.rst#L7\n",
+            "see the linked upstream source line.\n\n    Source: "
+            "`feat_req_someip_11 <https://github.com/some-ip-com/open-someip-spec/"
+            "blob/4860461802c23f41c6227befcb25cc80e7d68771/src/someip-sd.rst#L7>`_\n",
             generated,
         )
         self.assertNotIn(":hash:", generated)
