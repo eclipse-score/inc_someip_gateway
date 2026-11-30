@@ -20,7 +20,6 @@ import subprocess
 import time
 from typing import List, Set
 
-import pytest
 from attribute_plugin import add_test_properties
 
 from helpers.constants import (
@@ -133,14 +132,6 @@ class TestEts086:
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
     )
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "TC8-SDI-001 / OA ETS_086: after SubscribeEventgroupAck the DUT sends the initial events 0x8005, 0x8006 and 0x8007 "
-            "to the subscriber. Observed: they are not received when the subscription follows their one-time "
-            "publication by the DUT application."
-        ),
-    )
     def test_ets_086_events_and_fields_all_2(self, dut: subprocess.Popen[bytes], dut_ip: str, tester_ip: str) -> None:
         """TC8-SDI-001 (ETS_086): SubscribeEventgroupAck and the initial fields of eventgroup 0x0002 (field 0x8008 not checked)."""
         assert dut.poll() is None, "DUT is not running"
@@ -158,14 +149,6 @@ class TestEts087:
         fully_verifies=["comp_req__tc8_conformance__sd_sub_lifecycle"],
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
-    )
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "TC8-SDI-002 / OA ETS_087: after SubscribeEventgroupAck the DUT sends the initial events 0x8005, 0x8006 and 0x8007 "
-            "to the subscriber. Observed: they are not received when the subscription follows their one-time "
-            "publication by the DUT application."
-        ),
     )
     def test_ets_087_events_and_fields_unreliable_5(
         self, dut: subprocess.Popen[bytes], dut_ip: str, tester_ip: str
@@ -187,14 +170,6 @@ class TestEts093:
         fully_verifies=["comp_req__tc8_conformance__sd_reboot"],
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
-    )
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "TC8-SDI-003 / OA ETS_093: the initial event 0x8005 is expected after a new subscription and again after the "
-            "client reboot (Session ID 1). Observed: 0x8005 is received only after the first subscription of part A, "
-            "not after Session ID 1 in part A, nor after Session IDs 4 and 1 in part B."
-        ),
     )
     def test_ets_093_reboot_detection_multicast_and_unicast(
         self, dut: subprocess.Popen[bytes], dut_ip: str, tester_ip: str

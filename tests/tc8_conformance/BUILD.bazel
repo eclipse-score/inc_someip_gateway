@@ -63,6 +63,10 @@ score_py_pytest(
     name = "test_helper_regressions",
     size = "small",
     srcs = ["helpers/test_helper_regressions.py"],
+    # The known failures list and the test modules it names, for its static cross-check.
+    data = [
+        "someipd_known_failures.py",
+    ] + glob(["test_*.py"]),
     target_compatible_with = ["@platforms//os:linux"],
     deps = [
         ":tc8-helpers-lib",
@@ -139,7 +143,10 @@ filegroup(
 # Linux only: QNX has no Python toolchain and is excluded from the QNX build sweep.
 py_library(
     name = "tc8-itf-lib",
-    srcs = ["tc8_itf_conftest.py"],
+    srcs = [
+        "someipd_known_failures.py",
+        "tc8_itf_conftest.py",
+    ],
     imports = ["."],
     target_compatible_with = ["@platforms//os:linux"],
     visibility = ["//visibility:public"],

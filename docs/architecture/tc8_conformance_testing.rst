@@ -114,6 +114,28 @@ that order; the fixture waits for an OfferService/SD readiness signal only
 after all three processes have started. Both processes are force-killed
 (``pkill -9``) during fixture teardown.
 
+Known Failures
+^^^^^^^^^^^^^^
+
+Known failures of a stack are not marked on the test functions. They are listed in a
+known failures plugin of that stack. A stack that loads no plugin gets a plain pass or
+fail for those tests.
+
+The upstream targets load the plugin ``someipd_known_failures.py`` with
+``-p someipd_known_failures``. It holds ``KNOWN_FAILURES``, a dict from
+the test key to the reason text. The key is the pytest node id with the directory
+removed (``file.py::Class::test``, ``file.py::test`` outside a class, with a ``[param]``
+id if parametrized). At collection,
+``apply_known_failures`` in ``helpers/known_failures.py`` marks each listed test as a
+strict xfail with that reason. A test that starts to pass is then reported as a failure,
+so the list stays accurate.
+
+An entry that names a collected file but matches no test aborts the run with a usage
+error before the DUT starts. Entries for files that are not collected are ignored.
+
+Another stack writes its own plugin with its own dict and the same hook, and
+loads it with ``-p``. A stack without known failures loads nothing.
+
 Port Isolation and Parallel Execution
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
