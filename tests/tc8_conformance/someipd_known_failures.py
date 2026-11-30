@@ -64,6 +64,23 @@ KNOWN_FAILURES = {
         "TC8-SDX-021 / OA ETS_178: a SubscribeEventgroup whose SOME/IP header carries a wrong Message ID for Service Discovery "
         "is expected to be answered with a SubscribeEventgroupNAck. Observed: no NAck is received"
     ),
+    "test_service_discovery.py::TestSDSubscribeLifecycleAdvanced::test_ets_107_consider_entries_order": (
+        "TC8-SDLC-004 / OA ETS_107: the initial fields 0x8005 to 0x8007 are expected after the subscription. "
+        "Observed: they are not received after the subscription."
+    ),
+    "test_service_discovery.py::TestSDSubscribeLifecycleAdvanced::test_ets_120_events_sent_to_endpoint_option_port": (
+        "TC8-SDLC-005 / OA ETS_120: the initial fields 0x8005 to 0x8007 are expected after the subscription. "
+        "Observed: they are not received after the subscription."
+    ),
+    "test_service_discovery.py::TestSDSubscribeLifecycleAdvanced::test_ets_155_resubscribe_after_stop": (
+        "TC8-SDLC-007 / OA ETS_155: the initial fields 0x8005 to 0x8007 are expected after the subscription. "
+        "Observed: they are not received after the subscription."
+    ),
+    "test_service_discovery.py::TestSDFindServiceAdvanced::test_ets_130_multicast_findservice_unicast_flag_clear": (
+        "TC8-SDLC-013 / OA ETS_130: a multicast FindService with the Unicast Flag cleared is expected to be "
+        "answered with a unicast OfferService. "
+        "Observed: no unicast OfferService is received"
+    ),
 }
 
 

@@ -107,17 +107,6 @@ _MAIN_PHASE_MIN_GAP_SECS: float = _CYCLIC_OFFER_DELAY_MS * 0.75 / 1000.0
 _INITIAL_FIELDS = (EVENT_INTERFACE_VERSION, EVENT_FIELD_UINT8, EVENT_FIELD_UINT8_ARRAY)
 
 
-def _xfail_no_initial_fields(oa_id: str) -> pytest.MarkDecorator:
-    """Mark a test whose OA criterion, initial fields after a Subscribe, the DUT does not meet."""
-    return pytest.mark.xfail(
-        strict=False,
-        reason=(
-            f"OA {oa_id}: the initial fields 0x8005 to 0x8007 are expected after the subscription. "
-            "Observed with the current DUT stack: they are not received after the subscription."
-        ),
-    )
-
-
 def _assert_initial_fields(notifs: List[SOMEIPHeader], label: str) -> None:
     """Assert that every initial field was received among *notifs*."""
     received = {m.method_id for m in notifs}
@@ -972,14 +961,6 @@ class TestSDSubscribeNAck:
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
     )
-    @pytest.mark.xfail(
-        strict=False,
-        reason=(
-            "OA ETS_144 (PRS_SOMEIPSD_00307): a SubscribeEventgroup whose IPv4 endpoint option has "
-            "non-zero Reserved fields is expected to be answered with a SubscribeEventgroupAck. "
-            "Observed with the current DUT stack: no Ack (TTL>0) is received"
-        ),
-    )
     def test_ets_144_reserved_field_endpoint_option_set(
         self,
         dut: subprocess.Popen[bytes],
@@ -1065,15 +1046,6 @@ class TestSDFindServiceTiming:
         fully_verifies=["comp_req__tc8_conformance__sd_find_mcast_rsp"],
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
-    )
-    @pytest.mark.xfail(
-        strict=False,
-        reason=(
-            "OA SOMEIPSRV_SD_BEHAVIOR_04: a FindService with the Unicast Flag cleared is expected to be "
-            "answered with a multicast OfferService within cyclic_offer_delay. "
-            "Observed: no multicast OfferService response; the next cyclic OfferService arrives about "
-            "2.003 s after the FindService, just outside the window"
-        ),
     )
     def test_sd_behavior_04_multicast_findservice_timing(
         self,
@@ -1201,7 +1173,6 @@ class TestSDSubscribeLifecycleAdvanced:
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
     )
-    @_xfail_no_initial_fields("ETS_107")
     def test_ets_107_consider_entries_order(
         self,
         dut: subprocess.Popen[bytes],
@@ -1274,7 +1245,6 @@ class TestSDSubscribeLifecycleAdvanced:
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
     )
-    @_xfail_no_initial_fields("ETS_120")
     def test_ets_120_events_sent_to_endpoint_option_port(
         self,
         dut: subprocess.Popen[bytes],
@@ -1333,7 +1303,6 @@ class TestSDSubscribeLifecycleAdvanced:
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
     )
-    @_xfail_no_initial_fields("ETS_155")
     def test_ets_155_resubscribe_after_stop(
         self,
         dut: subprocess.Popen[bytes],
@@ -1537,7 +1506,6 @@ class TestSDFindServiceAdvanced:
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
     )
-    @_xfail_no_initial_fields("ETS_121")
     def test_ets_121_events_sent_after_subscribe_ack(
         self,
         dut: subprocess.Popen[bytes],
@@ -1600,14 +1568,6 @@ class TestSDFindServiceAdvanced:
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
     )
-    @pytest.mark.xfail(
-        strict=False,
-        reason=(
-            "OA ETS_128: a multicast FindService with Any Major Version or Any Minor Version is "
-            "expected to be answered with a unicast OfferService. "
-            "Observed with the current DUT stack: no unicast OfferService is received"
-        ),
-    )
     def test_ets_128_multicast_findservice_version_any(
         self,
         dut: subprocess.Popen[bytes],
@@ -1650,14 +1610,6 @@ class TestSDFindServiceAdvanced:
         fully_verifies=["comp_req__tc8_conformance__sd_find_response"],
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
-    )
-    @pytest.mark.xfail(
-        strict=False,
-        reason=(
-            "OA ETS_130: a multicast FindService with the Unicast Flag cleared is expected to be "
-            "answered with a unicast OfferService. "
-            "Observed with the current DUT stack: no unicast OfferService is received"
-        ),
     )
     def test_ets_130_multicast_findservice_unicast_flag_clear(
         self,
