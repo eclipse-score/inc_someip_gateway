@@ -382,13 +382,6 @@ bazel_dep(name = "os_images", version = "1.0", dev_dependency = True)
 
 bazel_dep(name = "score_itf", version = "1.0.0")
 
-# Increase the startup ping timeout to 30 seconds to avoid flaky QEMU startup.
-single_version_override(
-    module_name = "score_itf",
-    patch_strip = 1,
-    patches = ["//:third_party/score_itf-qemu-ping-timeout.patch"],
-)
-
 git_override(
     module_name = "score_rules_imagefs",
     commit = "80eceea649a53fc274dc6b9a93d872b8c00c0da9",
