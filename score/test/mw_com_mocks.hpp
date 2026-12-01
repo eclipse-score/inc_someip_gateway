@@ -53,6 +53,8 @@
 #include "score/mw/com/impl/plumbing/i_skeleton_event_binding_factory.h"
 #include "score/mw/com/impl/plumbing/i_skeleton_method_binding_factory.h"
 #include "score/mw/com/impl/plumbing/proxy_binding_factory.h"
+#include "score/mw/com/impl/plumbing/generic_proxy_event_binding_factory.h"
+#include "score/mw/com/impl/plumbing/i_generic_proxy_event_binding_factory.h"
 #include "score/mw/com/impl/plumbing/proxy_event_binding_factory.h"
 #include "score/mw/com/impl/plumbing/proxy_method_binding_factory.h"
 #include "score/mw/com/impl/plumbing/sample_allocatee_ptr.h"
@@ -253,8 +255,8 @@ class Skeleton : public score::mw::com::impl::SkeletonBinding {
 class GenericSkeletonEvent : public score::mw::com::impl::GenericSkeletonEventBinding {
    public:
     MOCK_METHOD(score::Result<void>, Send,
-                (score::mw::com::impl::SampleAllocateePtr<void> sample,
-                 std::optional<SendTraceCallback>),
+                (score::mw::com::impl::SampleAllocateePtr<void>,
+                 const std::optional<SendTraceCallback>&),
                 (override));
     MOCK_METHOD(score::Result<score::mw::com::impl::SampleAllocateePtr<void>>, Allocate,
                 (score::mw::com::impl::SampleAllocateeGuard), (override));
