@@ -42,15 +42,15 @@ common:score-linux-aarch64 --repo_env=TARGET_ARCH=aarch64
 
 common --credential_helper=*.qnx.com=%workspace%/.github/tools/qnx_credential_helper.py
 
-# Force linux-sandbox to integration test execution only.
-# All integration tests have to have "integration_test" in their rule name,
-# otherwise they will be executed without sandboxing, which is not desired.
-# QEMU-based integration tests must run in linux-sandbox because they modify
-# network interfaces and IP configuration. Use this config for those runs:
+# QEMU tests change network interfaces and IP configuration, so they must run in
+# linux-sandbox. The rule only matches tests named *integration_test* or *tc8_conformance*.
+# qemu-integration is defined under build: (not test:) so that "bazel build", as used
+# by the cache maintenance workflow, accepts it too. "bazel test" inherits it.
+# Usage:
 #   bazel test --config=qemu-integration //...
-test:qemu-integration --strategy_regexp='^Testing .*(integration_test|tc8_conformance).*=linux-sandbox'
-test:qemu-integration --//quality/integration_testing/flags:linux_backend=qemu
-test:qemu-integration --run_under=@score_itf//scripts:run_under_qemu
+build:qemu-integration --strategy_regexp='^Testing .*(integration_test|tc8_conformance).*=linux-sandbox'
+build:qemu-integration --//quality/integration_testing/flags:linux_backend=qemu
+build:qemu-integration --run_under=@score_itf//scripts:run_under_qemu
 test:score-qnx-x86_64 --strategy_regexp='^Testing .*(integration_test|tc8_conformance).*=linux-sandbox'
 test:score-qnx-x86_64 --run_under=@score_itf//scripts:run_under_qemu
 test:score-qnx-aarch64 --strategy_regexp='^Testing .*(integration_test|tc8_conformance).*=linux-sandbox'
