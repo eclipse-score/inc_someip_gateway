@@ -355,6 +355,8 @@ class LocalServiceInstanceTest : public ServiceInstanceTestFixture {
 };
 
 TEST_F(LocalServiceInstanceTest, CreateSucceedsWithEmptyEventsVector) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     auto const empty_events_cfg = BuildConfig({});
     auto const handle = MakeHandle(kLocalSpecifier, {});
     std::optional<socom::Server_service_interface_definition> captured_def{};
@@ -394,6 +396,9 @@ TEST_F(LocalServiceInstanceTest, CreateSucceedsWithEmptyEventsVector) {
 }
 
 TEST_F(LocalServiceInstanceTest, CreateReturnsRequestRejectedWhenServerConnectorCreationFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const plan = PrepareSingleEventProxy(kLocalSpecifier, kEventSerialized);
     ASSERT_NE(plan.event_mock, nullptr);
     EXPECT_CALL(*plan.event_mock, SetReceiveHandler(_)).Times(0);
@@ -412,6 +417,9 @@ TEST_F(LocalServiceInstanceTest, CreateReturnsRequestRejectedWhenServerConnector
 
 TEST_F(LocalServiceInstanceTest,
        CreateRegistersServerConnectorDefinitionAndUnsupportedMethodCallbacks) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__starts_from_config");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     ServiceConfigParams params{};
     params.service_type_name = kCustomServiceName;
     params.service_id = kCustomServiceId;
@@ -489,6 +497,9 @@ TEST_F(LocalServiceInstanceTest,
 }
 
 TEST_F(LocalServiceInstanceTest, CreateAsyncPropagatesStartFindServiceFailure) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const expected_specifier =
         score::mw::com::impl::InstanceSpecifier::Create(std::string{kLocalSpecifier}).value();
     EXPECT_CALL(service_discovery_mock(), StartFindService(_, expected_specifier))
@@ -505,6 +516,9 @@ TEST_F(LocalServiceInstanceTest, CreateAsyncPropagatesStartFindServiceFailure) {
 }
 
 TEST_F(LocalServiceInstanceTest, CreateAsyncRetainsDiscoveryOnCreationFailuresThenRecovers) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const expected_specifier =
         score::mw::com::impl::InstanceSpecifier::Create(std::string{kLocalSpecifier}).value();
     auto const find_handle = score::mw::com::impl::make_FindServiceHandle(kFindHandleUid);
@@ -555,6 +569,9 @@ TEST_F(LocalServiceInstanceTest, CreateAsyncRetainsDiscoveryOnCreationFailuresTh
 }
 
 TEST_F(LocalServiceInstanceTest, DropsNullSampleAndIgnoresGetNewSamplesFailure) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__drops_failed_samples");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     CanaryBackingBuffer fallback_buf{kStandardPayloadBufferCapacity};
     ReceiveHandlerWeakPtr handler{};
 
@@ -591,6 +608,9 @@ TEST_F(LocalServiceInstanceTest, DropsNullSampleAndIgnoresGetNewSamplesFailure) 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest,
        DISABLED_CreateSkipsMissingIpcAndUnserializedEventsPreservingPositionalEventIds) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__forwards_local_events");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventMissingInIpc, kEventMissingInIpcId, kMaxMessageSize},
@@ -692,6 +712,8 @@ TEST_F(LocalServiceInstanceTest,
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest, DISABLED_CreateSkipsSubscribeWhenSetReceiveHandlerFails) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventSerialized2, kEventSerialized2Id, kMaxMessageSize2},
@@ -727,6 +749,8 @@ TEST_F(LocalServiceInstanceTest, DISABLED_CreateSkipsSubscribeWhenSetReceiveHand
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest, DISABLED_CreateUnsetsReceiveHandlerImmediatelyWhenSubscribeFails) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventSerialized2, kEventSerialized2Id, kMaxMessageSize2},
@@ -769,6 +793,9 @@ TEST_F(LocalServiceInstanceTest, DISABLED_CreateUnsetsReceiveHandlerImmediatelyW
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest, DISABLED_ForwardsCanonicalSomeipWireVectorWithSignBitBoundaries) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__forwards_local_events");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     ServiceConfigParams params{};
     params.service_id = kCanonicalServiceId;
     params.major_version = kCanonicalMajorVersion;
@@ -822,6 +849,9 @@ TEST_F(LocalServiceInstanceTest, DISABLED_ForwardsCanonicalSomeipWireVectorWithS
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest, DISABLED_ForwardsZeroByteAndMultiByteLengthPayloads) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__forwards_local_events");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "boundary-values");
     ServiceConfigParams params{};
     params.service_id = kCanonicalServiceId;
     params.major_version = kCanonicalMajorVersion;
@@ -901,6 +931,9 @@ TEST_F(LocalServiceInstanceTest, DISABLED_ForwardsZeroByteAndMultiByteLengthPayl
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest, DISABLED_RecoversAcrossValidUndersizedAndValidPayloadAllocations) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__drops_failed_samples");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "boundary-values");
     auto valid_sample_one = MakePreSerializedSample<kMaxMessageSize>({0x11U, 0x22U, 0x33U, 0x44U});
     auto failing_sample = MakePreSerializedSample<kMaxMessageSize>({0x55U, 0x66U, 0x77U, 0x88U});
     auto valid_sample_two = MakePreSerializedSample<kMaxMessageSize>({0x99U, 0xAAU, 0xBBU, 0xCCU});
@@ -977,6 +1010,9 @@ TEST_F(LocalServiceInstanceTest, DISABLED_RecoversAcrossValidUndersizedAndValidP
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest,
        DISABLED_ForwardsMultiSampleBatchWhileSkippingFailedPayloadAllocation) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__drops_failed_samples");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto batch_sample_one = MakePreSerializedSample<kMaxMessageSize>({0xA1U, 0xB2U});
     auto dropped_sample = MakePreSerializedSample<kMaxMessageSize>({0xDEU, 0xADU});
     auto batch_sample_two = MakePreSerializedSample<kMaxMessageSize>({0x11U, 0x22U, 0x33U, 0x44U});
@@ -1039,6 +1075,8 @@ TEST_F(LocalServiceInstanceTest,
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest,
        DISABLED_DestructorUnsetsReceiveHandlersAndUnsubscribesActiveEvents) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventNoSerializer, kEventNoSerializerId, std::nullopt},
@@ -1091,6 +1129,9 @@ TEST_F(LocalServiceInstanceTest,
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest,
        DISABLED_CreateAsyncCreatesFromFrontHandleAndIgnoresDuplicateCallbacks) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__starts_from_config");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     auto const expected_specifier =
         score::mw::com::impl::InstanceSpecifier::Create(std::string{kLocalSpecifier}).value();
     auto const find_handle = score::mw::com::impl::make_FindServiceHandle(kFindHandleUid);
@@ -1147,6 +1188,9 @@ TEST_F(LocalServiceInstanceTest,
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncRejectsInvalidConfigurationsAndSpecifiers) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     ExpectZeroDiscoveryStarts();
 
     constexpr std::array<std::string_view, kMalformedSpecifierCount> kMalformedSpecifiers{{
@@ -1205,6 +1249,8 @@ TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncRejectsInvalidConfiguration
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncSynchronizesConcurrentDiscoveryCallbacks) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     std::vector<BuiltConfig> configs{};
     configs.reserve(kConcurrentWorkerCount);
     std::vector<DiscoveryHandler> handlers(kConcurrentWorkerCount);
@@ -1281,6 +1327,8 @@ TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncSynchronizesConcurrentDisco
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncIgnoresEmptyHandleNotifications) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     auto const expected_specifier =
         score::mw::com::impl::InstanceSpecifier::Create(std::string{kLocalSpecifier}).value();
     auto const find_handle = score::mw::com::impl::make_FindServiceHandle(kFindHandleUid);
@@ -1306,6 +1354,9 @@ TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncIgnoresEmptyHandleNotificat
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest, DISABLED_DropsUndersizedWritablePayloadsWithoutWritingBuffer) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__drops_failed_samples");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "boundary-values");
     struct UndersizedCase {
         const char* label;
         bool null_span;
@@ -1384,6 +1435,9 @@ TEST_F(LocalServiceInstanceTest, DISABLED_DropsUndersizedWritablePayloadsWithout
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest, DISABLED_CreateRejectsNullAndIncompleteConfigurations) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     struct InvalidCreateCase {
         const char* label;
         MalformedConfigKind kind;
