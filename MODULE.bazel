@@ -304,14 +304,16 @@ bazel_dep(name = "score_process_description", version = "2.2.5")
 # Communication Framework
 # ============================================================================
 bazel_dep(name = "score_communication", version = "0.6.0")
-single_version_override(
+git_override(
     module_name = "score_communication",
+    commit = "2b964fd93436b59839c017822fefbc9138083298",
     patch_strip = 1,
     patches = [
         "//third_party/score_communication:proxy_usage_marker_order.patch",
         "//third_party/score_communication:service_discovery_event_order.patch",
         "//third_party/score_communication:share_json_schema_validator.patch",
     ],
+    remote = "https://github.com/eclipse-score/communication.git",
 )
 
 # ============================================================================

@@ -350,7 +350,7 @@ class ConcurrentFakeSkeletonEvent final : public FakeSkeletonEventBase {
           m_sent_count{sent_count} {}
 
     score::Result<void> Send(score::mw::com::impl::SampleAllocateePtr<void> sample,
-                             std::optional<SendTraceCallback>) override {
+                             const std::optional<SendTraceCallback>&) override {
         if (sample.Get() != nullptr && m_sent_count != nullptr) {
             m_sent_count->fetch_add(1U, std::memory_order_relaxed);
         }
@@ -409,7 +409,7 @@ class BlockingSendSkeletonEvent final : public FakeSkeletonEventBase {
     BlockingSendSkeletonEvent& operator=(BlockingSendSkeletonEvent&&) = delete;
 
     score::Result<void> Send(score::mw::com::impl::SampleAllocateePtr<void> sample,
-                             std::optional<SendTraceCallback>) override {
+                             const std::optional<SendTraceCallback>&) override {
         // SkeletonEventBase destroys sample_allocatee_tracker_ before binding_, so release the
         // guard up front to fail cleanly on destroyed_during_send instead of SIGABRT in tracker.
         sample.reset();
@@ -1178,8 +1178,8 @@ TEST_F(ProviderServiceBindingTest,
     EXPECT_CALL(*prepared.events[0], Send(_, _))
         .WillOnce([&sent_sample_ptr](
                       score::mw::com::impl::SampleAllocateePtr<void> sample,
-                      std::optional<
-                          score::mw::com::impl::GenericSkeletonEventBinding::SendTraceCallback>) {
+                      const std::optional<
+                          score::mw::com::impl::GenericSkeletonEventBinding::SendTraceCallback>&) {
             sent_sample_ptr = sample.Get();
             return score::Result<void>{};
         });
@@ -1332,8 +1332,8 @@ TEST_F(ProviderServiceBindingTest,
         .WillRepeatedly(
             [&event0_sent_ptrs](
                 score::mw::com::impl::SampleAllocateePtr<void> sample,
-                std::optional<
-                    score::mw::com::impl::GenericSkeletonEventBinding::SendTraceCallback>) {
+                const std::optional<
+                    score::mw::com::impl::GenericSkeletonEventBinding::SendTraceCallback>&) {
                 event0_sent_ptrs.push_back(sample.Get());
                 return score::Result<void>{};
             });
@@ -1342,8 +1342,8 @@ TEST_F(ProviderServiceBindingTest,
     EXPECT_CALL(*prepared.events[1], Send(_, _))
         .WillOnce([&event1_sent_ptr](
                       score::mw::com::impl::SampleAllocateePtr<void> sample,
-                      std::optional<
-                          score::mw::com::impl::GenericSkeletonEventBinding::SendTraceCallback>) {
+                      const std::optional<
+                          score::mw::com::impl::GenericSkeletonEventBinding::SendTraceCallback>&) {
             event1_sent_ptr = sample.Get();
             return score::Result<void>{};
         });
@@ -1764,8 +1764,8 @@ TEST_F(ProviderServiceBindingTest,
     EXPECT_CALL(*second_skeleton.events[0], Send(_, _))
         .WillOnce([&sent_sample_ptr](
                       score::mw::com::impl::SampleAllocateePtr<void> sample,
-                      std::optional<
-                          score::mw::com::impl::GenericSkeletonEventBinding::SendTraceCallback>) {
+                      const std::optional<
+                          score::mw::com::impl::GenericSkeletonEventBinding::SendTraceCallback>&) {
             sent_sample_ptr = sample.Get();
             return score::Result<void>{};
         });
