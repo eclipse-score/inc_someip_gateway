@@ -90,5 +90,9 @@
   {
     "version": "pr-488",
     "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-488/"
+  },
+  {
+    "version": "pr-486",
+    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-486/"
   }
 ]
