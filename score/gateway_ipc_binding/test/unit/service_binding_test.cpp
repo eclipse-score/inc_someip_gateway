@@ -136,6 +136,8 @@ void AssertLolaShmTwoEventDeployment(score::mw::com::impl::InstanceIdentifier co
 using ServiceBindingTest = IpcBindingTestFixture;
 
 TEST_F(ServiceBindingTest, AcceptsValidServiceConfigBoundaries) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     std::vector<ServiceConfigCase> const valid_cases{
         {
             "consumer_min_sample_count_and_zero_payload",
@@ -177,6 +179,9 @@ TEST_F(ServiceBindingTest, AcceptsValidServiceConfigBoundaries) {
 }
 
 TEST_F(ServiceBindingTest, RejectsInvalidServiceConfigBoundaries) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "boundary-values");
     Event_config const valid_ev0{std::string{kEvent0}, Mw_com_event_id{kEvent0Id},
                                  kEvent0MaxPayload};
     std::vector<ServiceConfigCase> const invalid_cases{
@@ -230,6 +235,9 @@ TEST_F(ServiceBindingTest, RejectsInvalidServiceConfigBoundaries) {
 }
 
 TEST_F(ServiceBindingTest, ParsesAndVerifiesDeployedInstanceSpecifiers) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     StubInstanceNotResolved(kSecondBridgedSpecifier);
 
     auto const valid_spec = make_instance_specifier(std::string{kValidBridgedSpecifier});
@@ -261,6 +269,8 @@ TEST_F(ServiceBindingTest, ParsesAndVerifiesDeployedInstanceSpecifiers) {
 }
 
 TEST_F(ServiceBindingTest, AddsUndeployedServicesToRuntimeAndSkipsDeployedOnes) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     EXPECT_TRUE(add_to_mw_com_runtime({}).has_value());
 
     auto const first_ids = NextUniqueBridgedIds("runtime_first");
@@ -310,6 +320,9 @@ TEST_F(ServiceBindingTest, AddsUndeployedServicesToRuntimeAndSkipsDeployedOnes) 
 }
 
 TEST_F(ServiceBindingTest, RejectsInvalidOrDuplicateBatchWithoutMutatingRuntime) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const invalid_cfg_error =
         MakeError(Mw_com_binding_error::logic_error_invalid_service_configuration);
     auto const invalid_spec_error =
@@ -365,6 +378,9 @@ TEST_F(ServiceBindingTest, RejectsInvalidOrDuplicateBatchWithoutMutatingRuntime)
 }
 
 TEST_F(ServiceBindingTest, RejectsInvalidOrUndeployedConfigInMakeServiceBinding) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     EXPECT_CALL(service_discovery_mock(),
                 StartFindService(_, An<score::mw::com::impl::InstanceSpecifier>()))
         .Times(0);
@@ -399,6 +415,8 @@ TEST_F(ServiceBindingTest, RejectsInvalidOrUndeployedConfigInMakeServiceBinding)
 }
 
 TEST_F(ServiceBindingTest, CreatesConsumerServiceBindingAndDefersDiscoveryUntilStart) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     auto* const server_connector = ExpectServerConnectorCreated();
     EXPECT_CALL(*server_connector, enable()).Times(0);
 
@@ -427,6 +445,8 @@ TEST_F(ServiceBindingTest, CreatesConsumerServiceBindingAndDefersDiscoveryUntilS
 }
 
 TEST_F(ServiceBindingTest, CreatesProviderServiceBindingWithNoOpStart) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     auto skel_mocks = ExpectSkeletonWithEvent(kEvent0);
     ON_CALL(*skel_mocks.event, GetEventDataTypeSizeInfo())
         .WillByDefault(
