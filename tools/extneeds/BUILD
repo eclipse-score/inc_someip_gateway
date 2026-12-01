@@ -22,7 +22,11 @@ py_binary(
 
 py_binary(
     name = "generate_spec_requirements",
-    srcs = ["generate_spec_requirements.py"],
+    srcs = [
+        "generate_spec_requirements.py",
+        "open_someip_spec_pin.py",
+    ],
+    imports = ["."],
     visibility = ["//visibility:public"],
 )
 
@@ -40,6 +44,7 @@ py_test(
     name = "generate_spec_requirements_test",
     srcs = [
         "generate_spec_requirements.py",
+        "open_someip_spec_pin.py",
         "test_generate_spec_requirements.py",
     ],
     imports = ["."],
@@ -49,13 +54,12 @@ py_test(
 py_test(
     name = "update_open_someip_spec_test",
     srcs = [
+        "open_someip_spec_pin.py",
         "test_update_open_someip_spec.py",
         "update_open_someip_spec.py",
     ],
     data = [
-        ":generate_spec_requirements.py",
         "//:MODULE.bazel",
-        "//:docs/conf.py",
     ],
     imports = ["."],
     main = "test_update_open_someip_spec.py",

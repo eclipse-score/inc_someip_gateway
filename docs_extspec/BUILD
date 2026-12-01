@@ -27,9 +27,12 @@ genrule(
 # build-only metadata export.
 genrule(
     name = "spec_requirements_rst",
-    srcs = [":spec_needs_json"],
+    srcs = [
+        ":spec_needs_json",
+        "//:MODULE.bazel",
+    ],
     outs = ["index.rst"],
-    cmd = "$(execpath //tools/extneeds:generate_spec_requirements) $< $@",
+    cmd = "$(execpath //tools/extneeds:generate_spec_requirements) $(location :spec_needs_json) $@ --module-bazel $(location //:MODULE.bazel)",
     tools = ["//tools/extneeds:generate_spec_requirements"],
 )
 

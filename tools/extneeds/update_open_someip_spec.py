@@ -22,101 +22,13 @@ import subprocess
 from pathlib import Path
 from urllib import error, request
 
+from open_someip_spec_pin import replace_module_pin, validate_commit, validate_integrity
+
 ROOT = Path(__file__).resolve().parents[2]
 MODULE_BAZEL = ROOT / "MODULE.bazel"
 DOCS_CONF = ROOT / "docs" / "conf.py"
-REQUIREMENTS_GENERATOR = ROOT / "tools" / "extneeds" / "generate_spec_requirements.py"
-ARCHIVE_BLOCK_PATTERN = re.compile(r"(?ms)^download_archive\(\n.*?^\)$")
-ARCHIVE_NAME_PATTERN = re.compile(r'(?m)^\s*name\s*=\s*"open_someip_spec"\s*,?\s*$')
-BLOCK_COMMIT_PATTERN = re.compile(r"(?<![0-9A-Za-z])[0-9a-f]{40}(?![0-9A-Za-z])")
-INTEGRITY_ATTRIBUTE_PATTERN = re.compile(r'(?m)^(\s*integrity\s*=\s*")[^"]*(")')
-INTEGRITY_PATTERN = re.compile(r"sha256-[A-Za-z0-9+/]{43}=")
-DOCS_PIN_PATTERN = re.compile(r'(?m)^SPEC_COMMIT = "(?P<commit>[0-9a-f]{40})"$')
-REQUIREMENTS_PIN_PATTERN = re.compile(r'(?m)^SPEC_COMMIT = "(?P<commit>[0-9a-f]{40})"$')
 SPEC_REPO_PATTERN = re.compile(r'(?m)^SPEC_REPO = "(?P<repo>https://github\.com/[^\"]+)"$')
-COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 SOURCE_DOC_PATTERN = re.compile(r"[a-z0-9-]+")
-
-
-def validate_commit(commit: str) -> None:
-    if COMMIT_PATTERN.fullmatch(commit) is None:
-        raise ValueError("commit must be a full 40-character lowercase Git SHA")
-
-
-def replace_commit_pin(content: str, pattern: re.Pattern[str], commit: str, file_label: str) -> str:
-    matches = list(pattern.finditer(content))
-    if len(matches) != 1:
-        raise ValueError(f"expected exactly one Open SOME/IP commit pin in {file_label}; found {len(matches)}")
-
-    match = matches[0]
-    start, end = match.span("commit")
-    return f"{content[:start]}{commit}{content[end:]}"
-
-
-def _find_archive_block(content: str) -> re.Match[str]:
-    matches = [m for m in ARCHIVE_BLOCK_PATTERN.finditer(content) if ARCHIVE_NAME_PATTERN.search(m.group(0))]
-    if len(matches) != 1:
-        raise ValueError(f"expected exactly one Open SOME/IP archive pin in MODULE.bazel; found {len(matches)}")
-    return matches[0]
-
-
-def extract_module_commit(content: str) -> str:
-    """Return the commit used by the archive URL and strip_prefix in MODULE.bazel."""
-    commits = set(BLOCK_COMMIT_PATTERN.findall(_find_archive_block(content).group(0)))
-    if len(commits) != 1:
-        raise ValueError(f"expected one consistent commit in the Open SOME/IP archive pin; found {len(commits)}")
-    return commits.pop()
-
-
-def extract_docs_commit(content: str) -> str:
-    matches = list(DOCS_PIN_PATTERN.finditer(content))
-    if len(matches) != 1:
-        raise ValueError(f"expected exactly one Open SOME/IP commit pin in docs/conf.py; found {len(matches)}")
-    return matches[0].group("commit")
-
-
-def extract_requirements_commit(content: str) -> str:
-    matches = list(REQUIREMENTS_PIN_PATTERN.finditer(content))
-    if len(matches) != 1:
-        raise ValueError(
-            f"expected exactly one Open SOME/IP commit pin in generate_spec_requirements.py; found {len(matches)}"
-        )
-    return matches[0].group("commit")
-
-
-def check_pins_consistent(module_content: str, docs_content: str, requirements_content: str) -> str:
-    """Ensure the Bazel archive and generated source links use the same commit."""
-    module_commit = extract_module_commit(module_content)
-    docs_commit = extract_docs_commit(docs_content)
-    if module_commit != docs_commit:
-        raise ValueError(
-            f"Open SOME/IP pins differ: MODULE.bazel uses {module_commit}, docs/conf.py uses {docs_commit}"
-        )
-    requirements_commit = extract_requirements_commit(requirements_content)
-    if module_commit != requirements_commit:
-        raise ValueError(
-            "Open SOME/IP pins differ: MODULE.bazel uses "
-            f"{module_commit}, generate_spec_requirements.py uses {requirements_commit}"
-        )
-    return module_commit
-
-
-def validate_integrity(integrity: str) -> None:
-    if INTEGRITY_PATTERN.fullmatch(integrity) is None:
-        raise ValueError("integrity must have the form sha256-<44-character base64 digest>")
-
-
-def replace_module_pin(content: str, commit: str, integrity: str) -> str:
-    """Update the archive commit (URL and strip_prefix) and integrity."""
-    validate_commit(commit)
-    validate_integrity(integrity)
-    match = _find_archive_block(content)
-    old_commit = extract_module_commit(content)
-    block = match.group(0).replace(old_commit, commit)
-    if len(INTEGRITY_ATTRIBUTE_PATTERN.findall(block)) != 1:
-        raise ValueError("expected exactly one integrity attribute in the Open SOME/IP archive pin")
-    block = INTEGRITY_ATTRIBUTE_PATTERN.sub(lambda m: f"{m.group(1)}{integrity}{m.group(2)}", block)
-    return f"{content[: match.start()]}{block}{content[match.end() :]}"
 
 
 def extract_spec_repo(content: str) -> str:
@@ -217,23 +129,16 @@ def _archive_integrity(commit: str, docs_content: str) -> str:
     return "sha256-" + base64.b64encode(hashlib.sha256(archive).digest()).decode()
 
 
-def _update_pins(commit: str, integrity: str | None) -> None:
+def _update_module_pin(commit: str, integrity: str | None) -> None:
     module_content = MODULE_BAZEL.read_text(encoding="utf-8")
     docs_content = DOCS_CONF.read_text(encoding="utf-8")
-    requirements_content = REQUIREMENTS_GENERATOR.read_text(encoding="utf-8")
 
     if integrity is None:
         integrity = _archive_integrity(commit, docs_content)
         print(f"Computed archive integrity {integrity}; review it in the MODULE.bazel diff.", flush=True)
     updated_module = replace_module_pin(module_content, commit, integrity)
-    updated_docs = replace_commit_pin(docs_content, DOCS_PIN_PATTERN, commit, "docs/conf.py")
-    updated_requirements = replace_commit_pin(
-        requirements_content, REQUIREMENTS_PIN_PATTERN, commit, "generate_spec_requirements.py"
-    )
 
     MODULE_BAZEL.write_text(updated_module, encoding="utf-8")
-    DOCS_CONF.write_text(updated_docs, encoding="utf-8")
-    REQUIREMENTS_GENERATOR.write_text(updated_requirements, encoding="utf-8")
 
 
 def _run_validation(bazel_args: list[str], verify_source_links: bool) -> None:
@@ -300,18 +205,13 @@ def main() -> None:
         validate_commit(args.commit)
         if args.integrity is not None:
             validate_integrity(args.integrity)
-        _update_pins(args.commit, args.integrity)
-        check_pins_consistent(
-            MODULE_BAZEL.read_text(encoding="utf-8"),
-            DOCS_CONF.read_text(encoding="utf-8"),
-            REQUIREMENTS_GENERATOR.read_text(encoding="utf-8"),
-        )
+        _update_module_pin(args.commit, args.integrity)
     except ValueError as error:
         parser.error(str(error))
 
     print(
-        f"Updated the Open SOME/IP pin to {args.commit} in MODULE.bazel, docs/conf.py, "
-        "and generate_spec_requirements.py.",
+        f"Updated the Open SOME/IP archive pin to {args.commit} in MODULE.bazel. "
+        "The requirements generator reads its source-link commit from that pin.",
         flush=True,
     )
     try:

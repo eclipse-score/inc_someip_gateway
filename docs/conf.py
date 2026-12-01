@@ -19,9 +19,9 @@ extensions = ["score_sphinx_bundle"]
 
 required_in_id = ["gatewayd", "socom", "gib", "serializer", "someipd"]
 
-# Pin source-only Open SOME/IP references to the upstream revision.
+# Repository for source-only Open SOME/IP references. The pinned commit is
+# read from MODULE.bazel by the requirements generator.
 SPEC_REPO = "https://github.com/some-ip-com/open-someip-spec"
-SPEC_COMMIT = "4860461802c23f41c6227befcb25cc80e7d68771"
 
 # Existing component requirements also reference communication-module feature
 # requirements (``feat_req__com__*``), which are not part of the Open SOME/IP

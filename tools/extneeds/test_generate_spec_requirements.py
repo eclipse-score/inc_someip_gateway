@@ -19,11 +19,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from generate_spec_requirements import main
+from generate_spec_requirements import SPEC_REPO, main
 
 
 class GenerateSpecRequirementsTest(unittest.TestCase):
     def test_preserves_upstream_status(self) -> None:
+        commit = "b" * 40
         needs = {
             "feat_req_someip_11": {
                 "id": "feat_req_someip_11",
@@ -35,13 +36,36 @@ class GenerateSpecRequirementsTest(unittest.TestCase):
                 "status": "invalid",
             }
         }
+        source_requirement = next(iter(needs.values()))
+        source_id = source_requirement["id"]
+        source_url = (
+            f"{SPEC_REPO}/blob/{commit}/src/"
+            f"{source_requirement['docname']}.rst#L{source_requirement['lineno']}"
+        )
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             source = Path(temporary_directory) / "needs.json"
             destination = Path(temporary_directory) / "index.rst"
+            module = Path(temporary_directory) / "MODULE.bazel"
             source.write_text(json.dumps({"needs": needs}), encoding="utf-8")
+            module.write_text(
+                f'download_archive(\n    name = "open_someip_spec",\n'
+                f'    strip_prefix = "open-someip-spec-{commit}",\n'
+                f'    urls = ["https://example.com/archive/{commit}.tar.gz"],\n)\n',
+                encoding="utf-8",
+            )
 
-            with patch.object(sys, "argv", ["generate_spec_requirements.py", str(source), str(destination)]):
+            with patch.object(
+                sys,
+                "argv",
+                [
+                    "generate_spec_requirements.py",
+                    str(source),
+                    str(destination),
+                    "--module-bazel",
+                    str(module),
+                ],
+            ):
                 main()
 
             generated = destination.read_text(encoding="utf-8")
@@ -50,11 +74,11 @@ class GenerateSpecRequirementsTest(unittest.TestCase):
         self.assertNotIn(":status: valid", generated)
         self.assertIn(
             "\n   :rationale: This mirrored source requirement is retained at the stakeholder level; "
-            "see the linked upstream source line.\n\n    Source: "
-            "`feat_req_someip_11 <https://github.com/some-ip-com/open-someip-spec/"
-            "blob/4860461802c23f41c6227befcb25cc80e7d68771/src/someip-sd.rst#L7>`_\n",
+            "see the linked upstream source line.\n\n"
+            f"    Source: `{source_id} <{source_url}>`_\n",
             generated,
         )
+        self.assertNotIn("Mirrored from the Open SOME/IP specification.", generated)
         self.assertNotIn(":hash:", generated)
 
 

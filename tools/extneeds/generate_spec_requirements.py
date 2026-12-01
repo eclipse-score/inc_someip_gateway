@@ -21,6 +21,9 @@ its corresponding line in the pinned upstream specification.
 import argparse
 import json
 import re
+from pathlib import Path
+
+from open_someip_spec_pin import extract_module_commit
 
 HEADER = """..
    # *******************************************************************************
@@ -48,7 +51,6 @@ Each requirement includes a direct source link.
 
 REQTYPE = {"Requirement": "Functional", "Information": "Non-Functional"}
 SPEC_REPO = "https://github.com/some-ip-com/open-someip-spec"
-SPEC_COMMIT = "4860461802c23f41c6227befcb25cc80e7d68771"
 
 BLOCK = """
 .. stkh_req:: Open SOME/IP {part} {number}
@@ -62,8 +64,6 @@ BLOCK = """
    :rationale: This mirrored source requirement is retained at the stakeholder level; see the linked upstream source line.
 
     Source: `{source_id} <{source_url}>`_
-
-   Mirrored from the Open SOME/IP specification; text not reproduced.
 """
 
 
@@ -71,8 +71,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("src", help="generated metadata-only needs JSON")
     ap.add_argument("dst", help="reStructuredText file to write")
+    ap.add_argument("--module-bazel", required=True, type=Path, help="MODULE.bazel containing the pinned source commit")
     ap.add_argument("--valid-from", default="v0.1.0")
     args = ap.parse_args()
+    spec_commit = extract_module_commit(args.module_bazel.read_text(encoding="utf-8"))
 
     with open(args.src, encoding="utf-8") as source:
         needs = json.load(source)["needs"]
@@ -98,7 +100,7 @@ def main() -> None:
                 status=need["status"],
                 valid_from=args.valid_from,
                 source_id=need["id"],
-                source_url=(f"{SPEC_REPO}/blob/{SPEC_COMMIT}/src/{need['docname']}.rst#L{need['lineno']}"),
+                source_url=(f"{SPEC_REPO}/blob/{spec_commit}/src/{need['docname']}.rst#L{need['lineno']}"),
             )
         )
 

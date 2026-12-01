@@ -110,14 +110,14 @@ Apache-2.0: do not copy its requirement titles or prose into this repository.
   `:derived_from:`. Component requirements may only derive from feature
   requirements. Tests link to imported needs with `fully_verifies` or
   `partially_verifies`. The metamodel in `score_docs_as_code` is authoritative.
-- **Pins:** the upstream commit is set in the `open_someip_spec` archive in
-  `MODULE.bazel` (URL, `strip_prefix`, `integrity`) and in `SPEC_COMMIT` in
-  `docs/conf.py`. `//tools/extneeds:update_open_someip_spec_test` fails if they
-  differ.
+- **Pin:** `MODULE.bazel` is the single source of truth for the upstream commit
+  and archive integrity. The generated source links read the commit from the
+  archive URL and `strip_prefix`; no duplicate commit pin is maintained.
 - **Update:** run
   `python3 tools/extneeds/update_open_someip_spec.py <40-character-commit>`.
   It downloads the archive to compute `integrity` (pass `--integrity` to supply
-  it instead), updates both pins, then builds and checks the docs. Add
+  it instead), updates the archive pin in `MODULE.bazel`, then builds and checks
+  the docs. Add
   `--verify-source-links` to also verify the generated line numbers and IDs
   against the fetched sources, and `--bazel-arg=<option>` (repeatable) to pass
   extra Bazel options.
