@@ -9,14 +9,3 @@ diff --git a/score/itf/compat/qemu.py b/score/itf/compat/qemu.py
      with target.ssh(timeout=5, n_retries=5, retry_interval=2) as ssh:
          result = ssh.execute_command("echo Qnx_S-core!")
      assert result == 0, "Running SSH command on the target failed"
-diff --git a/test/integration/compat/layer/test_legacy_target.py b/test/integration/compat/layer/test_legacy_target.py
---- a/test/integration/compat/layer/test_legacy_target.py
-+++ b/test/integration/compat/layer/test_legacy_target.py
-@@ -272,6 +272,6 @@ def test_original_qemu_boot_and_pretest_helpers_use_the_compatibility_target():
-     assert attempts == [1, 2]
-     assert events == [
-         "restart",
--        ("ping", {"timeout": 10}),
-+        ("ping", {"timeout": 30}),
-         ("ssh", {"timeout": 5, "n_retries": 5, "retry_interval": 2}),
-     ]
