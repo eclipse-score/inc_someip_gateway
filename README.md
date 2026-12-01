@@ -169,11 +169,15 @@ bazel test //:<generation_rule_name>_test # if the macro has been added to root 
 
 ## QNX Build
 
-Either use a `.netrc` file to provide the login credentials for your myQNX account or provide them as environment variables `SCORE_QNX_USER` and `SCORE_QNX_PASSWORD`.
-You can use an extension like `pomdtr.secrets` to manage the secrets or inject it via environment.
+The QNX SDP package is a private GitHub release asset of `eclipse-score/qnx_sdp_pkg`.
+Bazel needs a GitHub token with read access to it, provided as `SCORE_GITHUB_TOKEN`, `GITHUB_TOKEN` or `GH_TOKEN`, or as a `.netrc` entry for `api.github.com` or `github.com`.
+The download also needs `python3` on the host.
+The myQNX credentials are no longer used for the SDP download.
+You can use an extension like `pomdtr.secrets` to manage the secrets or inject them via environment.
 
 The QNX toolchain is automatically downloaded when building for QNX.
-If the automatic download via bazel fails for some reason you can also provide the manually downloaded file in a directory which you then pass via the `--distdir` command line option.
+Without access to the private package, build your own SDP and add `common --override_repository=qnx_sdp_8_0_5_pkg=<absolute path>` to your user `~/.bazelrc`.
+See [Use your own SDP](https://github.com/eclipse-score/bazel_cpp_toolchains/blob/main/docs/consumers/qnx_integration.md#use-your-own-sdp) for the steps.
 
 Make sure your qnx license file is available as `/opt/score_qnx/license/licenses` (e.g. by copying it from your `~/.qnx/license/licenses`)
 
