@@ -2,39 +2,57 @@
   "serviceTypes": [
     {
       "serviceTypeName": "event_exchange_tx",
-      "version": { "major": 1, "minor": 0 },
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
       "bindings": [
         {
           "binding": "SHM",
           "serviceId": 4660,
           "events": [
-            { "eventName": "ping", "eventId": 1 }
+            {
+              "eventName": "ping",
+              "eventId": 1
+            }
           ]
         }
       ]
     },
     {
       "serviceTypeName": "event_exchange_rx",
-      "version": { "major": 1, "minor": 0 },
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
       "bindings": [
         {
           "binding": "SHM",
           "serviceId": 4661,
           "events": [
-            { "eventName": "ping", "eventId": 1 }
+            {
+              "eventName": "ping",
+              "eventId": 1
+            }
           ]
         }
       ]
     },
     {
       "serviceTypeName": "/score/someip/SomeipdService",
-      "version": { "major": 1, "minor": 0 },
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
       "bindings": [
         {
           "binding": "SHM",
           "serviceId": 6400,
           "methods": [
-            { "methodName": "AddServiceConfiguration", "methodId": 1 }
+            {
+              "methodName": "AddServiceConfiguration",
+              "methodId": 1
+            }
           ]
         }
       ]
@@ -44,14 +62,19 @@
     {
       "instanceSpecifier": "/event_exchange/tx",
       "serviceTypeName": "event_exchange_tx",
-      "version": { "major": 1, "minor": 0 },
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
       "instances": [
         {
           "instanceId": 1,
           "asil-level": "QM",
           "binding": "SHM",
           "events": [
-            { "eventName": "ping", "numberOfSampleSlots": 10, "maxSubscribers": 1 }
+            {
+              "eventName": "ping"
+            }
           ]
         }
       ]
@@ -59,14 +82,21 @@
     {
       "instanceSpecifier": "/event_exchange/rx",
       "serviceTypeName": "event_exchange_rx",
-      "version": { "major": 1, "minor": 0 },
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
       "instances": [
         {
           "instanceId": 1,
           "asil-level": "QM",
           "binding": "SHM",
           "events": [
-            { "eventName": "ping", "numberOfSampleSlots": 10, "maxSubscribers": 1 }
+            {
+              "eventName": "ping",
+              "numberOfSampleSlots": 10,
+              "maxSubscribers": 1
+            }
           ]
         }
       ]
@@ -74,14 +104,20 @@
     {
       "instanceSpecifier": "someipd/daemon",
       "serviceTypeName": "/score/someip/SomeipdService",
-      "version": { "major": 1, "minor": 0 },
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
       "instances": [
         {
           "instanceId": 1,
           "asil-level": "QM",
           "binding": "SHM",
           "methods": [
-            { "methodName": "AddServiceConfiguration", "queueSize": 1 }
+            {
+              "methodName": "AddServiceConfiguration",
+              "queueSize": 1
+            }
           ]
         }
       ]

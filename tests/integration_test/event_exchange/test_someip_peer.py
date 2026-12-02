@@ -72,12 +72,12 @@ def _raw_offer_entry(service_id: int, instance_id: int, major_version: int, ttl:
 @pytest.mark.parametrize(
     ("entry_type", "counter", "expected_wire_bytes", "expected_counter"),
     [
-        (someip_peer.SD_SUBSCRIBE, 0x0, b"\x00\x00", 0x0),
-        (someip_peer.SD_SUBSCRIBE_ACK, 0x0, b"\x00\x00", 0x0),
-        (someip_peer.SD_SUBSCRIBE, 0xA, b"\x00\x0a", 0xA),
-        (someip_peer.SD_SUBSCRIBE_ACK, 0xA, b"\x00\x0a", 0xA),
-        (someip_peer.SD_SUBSCRIBE, 0xF, b"\x00\x0f", 0xF),
-        (someip_peer.SD_SUBSCRIBE_ACK, 0x1A, b"\x00\x0a", 0xA),
+        (someip_peer.SOMEIPSDEntryType.Subscribe, 0x0, b"\x00\x00", 0x0),
+        (someip_peer.SOMEIPSDEntryType.SubscribeAck, 0x0, b"\x00\x00", 0x0),
+        (someip_peer.SOMEIPSDEntryType.Subscribe, 0xA, b"\x00\x0a", 0xA),
+        (someip_peer.SOMEIPSDEntryType.SubscribeAck, 0xA, b"\x00\x0a", 0xA),
+        (someip_peer.SOMEIPSDEntryType.Subscribe, 0xF, b"\x00\x0f", 0xF),
+        (someip_peer.SOMEIPSDEntryType.SubscribeAck, 0x1A, b"\x00\x0a", 0xA),
     ],
     ids=[
         "subscribe_counter_0",
@@ -95,7 +95,7 @@ def test_sd_eventgroup_counter_wire_layout_and_parse(
     expected_counter: int,
 ) -> None:
     """Eventgroup counter lives in the low nibble of bytes 12..13 per SOME/IP-SD."""
-    entry = someip_peer._build_sd_entry(
+    entry = someip_peer._sd_entry(
         entry_type,
         service_id=0x1235,
         instance_id=1,
@@ -104,10 +104,14 @@ def test_sd_eventgroup_counter_wire_layout_and_parse(
         eventgroup_id=0x8002,
         eventgroup_counter=counter,
     )
-    assert entry[12:14] == expected_wire_bytes
-    assert entry[14:16] == b"\x80\x02"
+    peer = SomeIpHostPeer(PeerConfig(host_ip="127.0.0.1", dut_ip="127.0.0.1"))
+    packet = peer._build_sd_packet(entry)
+    header, _ = someip_peer.SOMEIPHeader.parse(packet)
+    sd_header, _ = someip_peer.SOMEIPSDHeader.parse(header.payload)
+    parsed_raw = bytes(sd_header.entries[0].minver_or_counter.to_bytes(4, "big"))
+    assert parsed_raw == expected_wire_bytes + b"\x80\x02"
 
-    parsed = someip_peer._parse_sd_datagram(_make_sd_datagram_from_raw_entry(entry))
+    parsed = someip_peer._parse_sd_datagram(packet)
     assert len(parsed) == 1
     assert parsed[0].entry_type == entry_type
     assert parsed[0].eventgroup_counter == expected_counter
@@ -162,12 +166,18 @@ def test_await_dut_offer_filters_stop_offer_and_wrong_major_version() -> None:
 def test_await_subscribe_ack_filters_nack_and_wrong_major_version() -> None:
     """_await_subscribe_ack ignores TTL=0 NACK and major_version mismatches."""
     peer = SomeIpHostPeer(PeerConfig(host_ip="127.0.0.1", dut_ip="127.0.0.1"))
-    peer._subscribe_acks.put(someip_peer._SdEntry(someip_peer.SD_SUBSCRIBE_ACK, 0x1234, 1, 1, 0, 0x8001, 0))
-    peer._subscribe_acks.put(someip_peer._SdEntry(someip_peer.SD_SUBSCRIBE_ACK, 0x1234, 1, 2, 120, 0x8001, 0))
+    peer._subscribe_acks.put(
+        someip_peer._SdEntry(someip_peer.SOMEIPSDEntryType.SubscribeAck, 0x1234, 1, 1, 0, 0x8001, 0)
+    )
+    peer._subscribe_acks.put(
+        someip_peer._SdEntry(someip_peer.SOMEIPSDEntryType.SubscribeAck, 0x1234, 1, 2, 120, 0x8001, 0)
+    )
     assert not peer._await_subscribe_ack(timeout_s=0.1)
     assert not peer.wait_for_subscribe_ack(timeout_s=0.0)
 
-    peer._subscribe_acks.put(someip_peer._SdEntry(someip_peer.SD_SUBSCRIBE_ACK, 0x1234, 1, 1, 120, 0x8001, 0))
+    peer._subscribe_acks.put(
+        someip_peer._SdEntry(someip_peer.SOMEIPSDEntryType.SubscribeAck, 0x1234, 1, 1, 120, 0x8001, 0)
+    )
     assert peer._await_subscribe_ack(timeout_s=0.2)
     assert peer.wait_for_subscribe_ack(timeout_s=0.0)
 
@@ -201,9 +211,15 @@ def test_offer_until_dut_subscribes_filters_stop_subscribe_and_wrong_major_versi
     peer._send_offer = lambda: None
     ep = (("169.254.158.190", someip_peer.UDP_PROTOCOL, 31235),)
 
-    peer._subscriptions.put(someip_peer._SdEntry(someip_peer.SD_SUBSCRIBE, 0x1235, 1, 1, 0, 0x8002, 1, ep))
-    peer._subscriptions.put(someip_peer._SdEntry(someip_peer.SD_SUBSCRIBE, 0x1235, 1, 2, 120, 0x8002, 2, ep))
-    peer._subscriptions.put(someip_peer._SdEntry(someip_peer.SD_SUBSCRIBE, 0x1235, 1, 1, 120, 0x8002, 5, ep))
+    peer._subscriptions.put(
+        someip_peer._SdEntry(someip_peer.SOMEIPSDEntryType.Subscribe, 0x1235, 1, 1, 0, 0x8002, 1, ep)
+    )
+    peer._subscriptions.put(
+        someip_peer._SdEntry(someip_peer.SOMEIPSDEntryType.Subscribe, 0x1235, 1, 2, 120, 0x8002, 2, ep)
+    )
+    peer._subscriptions.put(
+        someip_peer._SdEntry(someip_peer.SOMEIPSDEntryType.Subscribe, 0x1235, 1, 1, 120, 0x8002, 5, ep)
+    )
 
     assert peer._offer_until_dut_subscribes() == ("169.254.158.190", 31235, 5)
 

@@ -116,8 +116,15 @@ jobs:
               done
             fi
           done
-          for test_name in test_event_exchange test_gateway_startup; do
-            test_xml="$integration_source/$test_name/test.xml"
+          # Map each test name to its Bazel package path. test_event_exchange
+          # lives in the event_exchange subpackage; others remain in
+          # tests/integration_test/ directly.
+          declare -A integration_test_paths=(
+            [test_event_exchange]="$integration_source/event_exchange/test_event_exchange/test.xml"
+            [test_gateway_startup]="$integration_source/test_gateway_startup/test.xml"
+          )
+          for test_name in "${!integration_test_paths[@]}"; do
+            test_xml="${integration_test_paths[$test_name]}"
             if [ -f "$test_xml" ]; then
               dest="tc8-test-reports/$test_name"
               mkdir -p "$dest"

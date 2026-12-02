@@ -19,16 +19,6 @@ Feature-level requirements for the SOME/IP Gateway. Each feature requirement
 derives from a stakeholder requirement via ``:satisfies:`` and is scoped to
 a specific gateway capability.
 
-Feature requirement IDs follow the format:
-``feat_req__some_ip_gateway__<title_snake_case>``
-
-.. note::
-
-   Add feature requirement files to the toctree below as they are created.
-   Group requirements by feature area (e.g., ``service_discovery.rst``,
-   ``e2e_protection.rst``, ``acl.rst``).
-
-.. toctree::
-   :maxdepth: 1
-
-   event_forwarding
+Feature requirements for the shared communication behavior are owned by the
+S-CORE main repository. This module defines component requirements that derive
+from those global feature requirements.

@@ -15,11 +15,11 @@
 
 Runs on the test host alongside the guest (DUT) and drives both directions
 of the feature integration test over real SOME/IP+SD on a tap interface.
-Uses small local SOME/IP and SD codecs so this integration test remains
-independent of the TC8 conformance helpers. Payload layout must match the
-PingBody struct declared in service_interface.h.
+Packet codecs are shared with the TC8 helpers; the peer-specific state
+machine and payload oracle remain local to this test.
 """
 
+import ipaddress
 import queue
 import logging
 import socket
@@ -27,7 +27,18 @@ import struct
 import threading
 import time
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import List, Optional, Sequence
+
+from helpers.someip_types import (
+    IPv4EndpointOption,
+    L4Protocols,
+    SOMEIPHeader,
+    SOMEIPMessageType,
+    SOMEIPReturnCode,
+    SOMEIPSDEntry,
+    SOMEIPSDEntryType,
+    SOMEIPSDHeader,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -35,12 +46,9 @@ SD_MULTICAST_ADDR = "224.244.224.245"
 SD_PORT = 30490
 SD_SERVICE_ID = 0xFFFF
 SD_METHOD_ID = 0x8100
-SD_MESSAGE_TYPE = 0x02
-SOMEIP_NOTIFICATION = 0x02
-SD_OFFER_SERVICE = 0x01
-SD_SUBSCRIBE = 0x06
-SD_SUBSCRIBE_ACK = 0x07
-UDP_PROTOCOL = 17
+SD_SUBSCRIBE = int(SOMEIPSDEntryType.Subscribe)
+SD_SUBSCRIBE_ACK = int(SOMEIPSDEntryType.SubscribeAck)
+UDP_PROTOCOL = int(L4Protocols.UDP)
 
 
 # -----------------------------------------------------------------------------
@@ -96,130 +104,88 @@ class _SdEntry:
     options: tuple[tuple[str, int, int], ...] = ()
 
 
-def _someip_packet(
+def _parse_someip(packet: bytes, expected_interface_version: Optional[int] = None) -> tuple[int, int, int, bytes]:
+    """Parse one SOME/IP packet through the shared TC8 codec."""
+    header, remaining = SOMEIPHeader.parse(packet)
+    if remaining:
+        raise ValueError("multiple SOME/IP messages in one UDP datagram are unsupported")
+    if header.return_code != SOMEIPReturnCode.E_OK:
+        raise ValueError(f"unexpected SOME/IP return_code=0x{int(header.return_code):02x}")
+    if expected_interface_version is not None and header.interface_version != expected_interface_version:
+        raise ValueError(
+            f"unexpected SOME/IP interface_version={header.interface_version} "
+            f"(expected {expected_interface_version})"
+        )
+    return header.service_id, header.method_id, int(header.message_type), header.payload
+
+
+def _build_someip_notification(
     service_id: int,
     method_id: int,
     payload: bytes,
-    session_id: int = 1,
-    interface_version: int = 1,
+    session_id: int,
+    interface_version: int,
 ) -> bytes:
-    return (
-        struct.pack(
-            "!HHIHHBBBB",
-            service_id,
-            method_id,
-            len(payload) + 8,
-            0,
-            session_id,
-            1,
-            interface_version,
-            SOMEIP_NOTIFICATION,
-            0,
-        )
-        + payload
+    """Build a NOTIFICATION packet via the shared TC8 SOME/IP codec."""
+    return SOMEIPHeader(
+        service_id=service_id,
+        method_id=method_id,
+        client_id=0,
+        session_id=session_id & 0xFFFF or 1,
+        interface_version=interface_version,
+        message_type=SOMEIPMessageType.NOTIFICATION,
+        return_code=SOMEIPReturnCode.E_OK,
+        payload=payload,
+    ).build()
+
+
+def _udp_endpoint_option(address: str, port: int) -> IPv4EndpointOption:
+    return IPv4EndpointOption(
+        address=ipaddress.IPv4Address(address),
+        l4proto=L4Protocols.UDP,
+        port=port,
     )
-
-
-def _parse_someip(
-    packet: bytes, expected_interface_version: Optional[int] = None
-) -> tuple[int, int, int, int, int, bytes]:
-    if len(packet) < 16:
-        raise ValueError("short SOME/IP packet")
-    (
-        service_id,
-        method_id,
-        length,
-        _,
-        _,
-        protocol,
-        interface_version,
-        message_type,
-        return_code,
-    ) = struct.unpack_from("!HHIHHBBBB", packet)
-    if protocol != 1 or length < 8 or len(packet) != length + 8:
-        raise ValueError(f"malformed SOME/IP packet: protocol={protocol} length={length} packet_len={len(packet)}")
-    if return_code != 0:
-        raise ValueError(f"unexpected SOME/IP return_code=0x{return_code:02x}")
-    if expected_interface_version is not None and interface_version != expected_interface_version:
-        raise ValueError(
-            f"unexpected SOME/IP interface_version={interface_version} (expected {expected_interface_version})"
-        )
-    return service_id, method_id, message_type, interface_version, return_code, packet[16:]
-
-
-def _endpoint_option(address: str, port: int) -> bytes:
-    return struct.pack("!HBB4sBBH", 9, 0x04, 0, socket.inet_aton(address), 0, UDP_PROTOCOL, port)
 
 
 def _parse_sd_datagram(packet: bytes) -> list[_SdEntry]:
     try:
-        service_id, method_id, message_type, _, _, payload = _parse_someip(packet, expected_interface_version=1)
+        header, remaining = SOMEIPHeader.parse(packet)
+        if remaining:
+            return []
         if (
-            service_id != SD_SERVICE_ID
-            or method_id != SD_METHOD_ID
-            or message_type != SD_MESSAGE_TYPE
-            or len(payload) < 12
+            header.service_id != SD_SERVICE_ID
+            or header.method_id != SD_METHOD_ID
+            or header.interface_version != 1
+            or header.message_type != SOMEIPMessageType.NOTIFICATION
+            or header.return_code != SOMEIPReturnCode.E_OK
         ):
             return []
 
-        entries_length = struct.unpack_from("!I", payload, 4)[0]
-        entries_start = 8
-        entries_end = entries_start + entries_length
-        if entries_end + 4 > len(payload):
+        sd_header, sd_remaining = SOMEIPSDHeader.parse(header.payload)
+        if sd_remaining:
             return []
-        options_length = struct.unpack_from("!I", payload, entries_end)[0]
-        options_start = entries_end + 4
-        if options_start + options_length != len(payload):
-            return []
-
-        options: list[tuple[str, int, int] | None] = []
-        offset = options_start
-        while offset < len(payload):
-            option_length = struct.unpack_from("!H", payload, offset)[0]
-            option_end = offset + option_length + 3
-            if option_end > len(payload) or option_length < 1:
-                return []
-            option_type = payload[offset + 2]
-            parsed_option = None
-            if option_type == 0x04 and option_length == 9:
-                address = socket.inet_ntoa(payload[offset + 4 : offset + 8])
-                protocol = payload[offset + 9]
-                port = struct.unpack_from("!H", payload, offset + 10)[0]
-                parsed_option = (address, protocol, port)
-            options.append(parsed_option)
-            offset = option_end
+        sd_header = sd_header.resolve_options()
 
         result = []
-        if entries_length % 16 != 0:
-            return []
-        for offset in range(entries_start, entries_end, 16):
-            entry_type, index_1, index_2, counts = struct.unpack_from("!BBBB", payload, offset)
-            service_id, instance_id = struct.unpack_from("!HH", payload, offset + 4)
-            version_ttl = struct.unpack_from("!I", payload, offset + 8)[0]
-            major_version = version_ttl >> 24
-            ttl = version_ttl & 0xFFFFFF
-            option_indexes = list(range(index_1, index_1 + (counts >> 4)))
-            option_indexes.extend(range(index_2, index_2 + (counts & 0x0F)))
-            if any(index >= len(options) for index in option_indexes):
-                return []
-            endpoints = tuple(options[index] for index in option_indexes if options[index] is not None)
-            eventgroup_id = 0
-            eventgroup_counter = 0
-            if entry_type in (SD_SUBSCRIBE, SD_SUBSCRIBE_ACK):
-                reserved_and_counter = struct.unpack_from("!H", payload, offset + 12)[0]
-                if reserved_and_counter & 0xFFF0:
-                    return []
-                eventgroup_counter = reserved_and_counter & 0x0F
-                eventgroup_id = struct.unpack_from("!H", payload, offset + 14)[0]
+        for entry in sd_header.entries:
+            endpoints = tuple(
+                (str(option.address), int(option.l4proto), option.port)
+                for option in entry.options
+                if isinstance(option, IPv4EndpointOption)
+            )
             result.append(
                 _SdEntry(
-                    entry_type,
-                    service_id,
-                    instance_id,
-                    major_version,
-                    ttl,
-                    eventgroup_id,
-                    eventgroup_counter,
+                    int(entry.sd_type),
+                    entry.service_id,
+                    entry.instance_id,
+                    entry.major_version,
+                    entry.ttl,
+                    entry.eventgroup_id
+                    if entry.sd_type in (SOMEIPSDEntryType.Subscribe, SOMEIPSDEntryType.SubscribeAck)
+                    else 0,
+                    entry.eventgroup_counter
+                    if entry.sd_type in (SOMEIPSDEntryType.Subscribe, SOMEIPSDEntryType.SubscribeAck)
+                    else 0,
                     endpoints,
                 )
             )
@@ -228,33 +194,35 @@ def _parse_sd_datagram(packet: bytes) -> list[_SdEntry]:
         return []
 
 
-def _build_sd_entry(
-    entry_type: int,
+def _sd_entry(
+    sd_type: SOMEIPSDEntryType,
     service_id: int,
     instance_id: int,
     major_version: int,
     ttl: int,
     eventgroup_id: int = 0,
-    has_endpoint_option: bool = False,
     eventgroup_counter: int = 0,
-) -> bytes:
-    option_counts = 0x10 if has_endpoint_option else 0
-    entry = struct.pack(
-        "!BBBBHHB",
-        entry_type,
-        0,
-        0,
-        option_counts,
-        service_id,
-        instance_id,
-        major_version,
-    )
-    entry += ttl.to_bytes(3, "big")
-    if entry_type == SD_OFFER_SERVICE:
-        entry += struct.pack("!I", 0)
+    endpoint: Optional[IPv4EndpointOption] = None,
+) -> SOMEIPSDEntry:
+    """Construct an SOME/IP-SD entry via the TC8 dataclass.
+
+    For Subscribe/SubscribeAck ``minver_or_counter`` encodes the counter nibble
+    and the eventgroup id. For OfferService it is the minor version (0).
+    """
+    if sd_type in (SOMEIPSDEntryType.Subscribe, SOMEIPSDEntryType.SubscribeAck):
+        minver_or_counter = ((eventgroup_counter & 0x0F) << 16) | (eventgroup_id & 0xFFFF)
     else:
-        entry += struct.pack("!HH", eventgroup_counter & 0x0F, eventgroup_id)
-    return entry
+        minver_or_counter = 0
+    options: Sequence[IPv4EndpointOption] = (endpoint,) if endpoint is not None else ()
+    return SOMEIPSDEntry(
+        sd_type=sd_type,
+        service_id=service_id,
+        instance_id=instance_id,
+        major_version=major_version,
+        ttl=ttl,
+        minver_or_counter=minver_or_counter,
+        options_1=tuple(options),
+    )
 
 
 def _multicast_socket(local_ip: str) -> socket.socket:
@@ -417,11 +385,21 @@ class SomeIpHostPeer:
             self._session_id = self._session_id % 0xFFFF + 1
             return self._session_id
 
-    def _build_sd_packet(self, entry: bytes, options: bytes = b"") -> bytes:
-        payload = b"\x40\x00\x00\x00"
-        payload += struct.pack("!I", len(entry)) + entry
-        payload += struct.pack("!I", len(options)) + options
-        return _someip_packet(SD_SERVICE_ID, SD_METHOD_ID, payload, self._next_session_id())
+    def _build_sd_packet(self, entry: SOMEIPSDEntry) -> bytes:
+        """Wrap a single SD entry into a SOME/IP-SD NOTIFICATION datagram
+        using the shared TC8 codec. ``assign_option_indexes`` deduplicates
+        the entry's options into the header-level options array."""
+        sd_header = SOMEIPSDHeader(entries=(entry,)).assign_option_indexes()
+        return SOMEIPHeader(
+            service_id=SD_SERVICE_ID,
+            method_id=SD_METHOD_ID,
+            client_id=0,
+            session_id=self._next_session_id(),
+            interface_version=1,
+            message_type=SOMEIPMessageType.NOTIFICATION,
+            return_code=SOMEIPReturnCode.E_OK,
+            payload=sd_header.build(),
+        ).build()
 
     def _sd_dispatch_loop(self) -> None:
         while not self._stop.is_set():
@@ -433,13 +411,13 @@ class SomeIpHostPeer:
                 return
             for entry in _parse_sd_datagram(packet):
                 if (
-                    entry.entry_type == SD_SUBSCRIBE_ACK
+                    entry.entry_type == SOMEIPSDEntryType.SubscribeAck
                     and entry.service_id == self._cfg.tx_service_id
                     and entry.instance_id == self._cfg.tx_instance_id
                 ):
                     self._subscribe_acks.put(entry)
                 elif (
-                    entry.entry_type == SD_SUBSCRIBE
+                    entry.entry_type == SOMEIPSDEntryType.Subscribe
                     and entry.service_id == self._cfg.rx_service_id
                     and entry.instance_id == self._cfg.rx_instance_id
                 ):
@@ -448,21 +426,17 @@ class SomeIpHostPeer:
     # ------------------------------------------------------------- DUT -> host
 
     def _send_tx_subscribe(self) -> None:
-        subscribe = _build_sd_entry(
-            SD_SUBSCRIBE,
+        entry = _sd_entry(
+            SOMEIPSDEntryType.Subscribe,
             self._cfg.tx_service_id,
             self._cfg.tx_instance_id,
             self._cfg.major_version,
             SD_TTL_SECONDS,
-            self._cfg.tx_eventgroup_id,
-            has_endpoint_option=True,
+            eventgroup_id=self._cfg.tx_eventgroup_id,
+            endpoint=_udp_endpoint_option(self._cfg.host_ip, self._cfg.rx_notification_port),
         )
         self._sd_unicast_sock.sendto(
-            self._build_sd_packet(
-                subscribe,
-                _endpoint_option(self._cfg.host_ip, self._cfg.rx_notification_port),
-            ),
-            (self._cfg.dut_ip, SD_PORT),
+            self._build_sd_packet(entry), (self._cfg.dut_ip, SD_PORT)
         )
 
     def _dut_to_host_loop(self) -> None:
@@ -504,7 +478,7 @@ class SomeIpHostPeer:
                 continue
             for offer in _parse_sd_datagram(data):
                 if (
-                    offer.entry_type == SD_OFFER_SERVICE
+                    offer.entry_type == SOMEIPSDEntryType.OfferService
                     and offer.service_id == self._cfg.tx_service_id
                     and offer.instance_id == self._cfg.tx_instance_id
                     and offer.major_version == self._cfg.major_version
@@ -568,23 +542,27 @@ class SomeIpHostPeer:
                         self._record_error(f"TX notification recv failed: {exc}")
                     return
                 try:
-                    (
-                        service_id,
-                        method_id,
-                        message_type,
-                        interface_version,
-                        return_code,
-                        payload,
-                    ) = _parse_someip(data, expected_interface_version=self._cfg.major_version)
+                    header, remaining = SOMEIPHeader.parse(data)
                 except ValueError as exc:
                     self._record_error(f"invalid TX SOME/IP notification frame: {exc}")
                     return
+                if remaining:
+                    self._record_error(
+                        f"TX notification datagram has {len(remaining)} unparsed trailing bytes"
+                    )
+                    return
+                service_id = header.service_id
+                method_id = header.method_id
+                message_type = int(header.message_type)
+                interface_version = header.interface_version
+                return_code = int(header.return_code)
+                payload = header.payload
                 if (
                     service_id != self._cfg.tx_service_id
                     or method_id != self._cfg.tx_event_id
-                    or message_type != SOMEIP_NOTIFICATION
+                    or header.message_type != SOMEIPMessageType.NOTIFICATION
                     or interface_version != self._cfg.major_version
-                    or return_code != 0
+                    or header.return_code != SOMEIPReturnCode.E_OK
                 ):
                     self._record_error(
                         "unexpected TX notification header: "
@@ -631,19 +609,17 @@ class SomeIpHostPeer:
             self._record_error(f"host_to_dut_loop crashed: {exc}")
 
     def _send_offer(self) -> None:
-        entry = _build_sd_entry(
-            SD_OFFER_SERVICE,
+        entry = _sd_entry(
+            SOMEIPSDEntryType.OfferService,
             self._cfg.rx_service_id,
             self._cfg.rx_instance_id,
             self._cfg.major_version,
             SD_TTL_SECONDS,
-            has_endpoint_option=True,
+            endpoint=_udp_endpoint_option(self._cfg.host_ip, self._cfg.tx_notification_port),
         )
-        packet = self._build_sd_packet(
-            entry,
-            _endpoint_option(self._cfg.host_ip, self._cfg.tx_notification_port),
+        self._sd_unicast_sock.sendto(
+            self._build_sd_packet(entry), (SD_MULTICAST_ADDR, SD_PORT)
         )
-        self._sd_unicast_sock.sendto(packet, (SD_MULTICAST_ADDR, SD_PORT))
 
     def _offer_until_dut_subscribes(self) -> Optional[tuple[str, int, int]]:
         """Send OfferService on multicast every ``offer_cycle_s`` until the
@@ -678,17 +654,18 @@ class SomeIpHostPeer:
         return None
 
     def _send_subscribe_ack(self, eventgroup_counter: int) -> None:
-        entry = _build_sd_entry(
-            SD_SUBSCRIBE_ACK,
+        entry = _sd_entry(
+            SOMEIPSDEntryType.SubscribeAck,
             self._cfg.rx_service_id,
             self._cfg.rx_instance_id,
             self._cfg.major_version,
             SD_TTL_SECONDS,
-            self._cfg.rx_eventgroup_id,
+            eventgroup_id=self._cfg.rx_eventgroup_id,
             eventgroup_counter=eventgroup_counter,
         )
-        packet = self._build_sd_packet(entry)
-        self._sd_unicast_sock.sendto(packet, (self._cfg.dut_ip, SD_PORT))
+        self._sd_unicast_sock.sendto(
+            self._build_sd_packet(entry), (self._cfg.dut_ip, SD_PORT)
+        )
 
     def _send_notifications_to_dut(self, subscriber: tuple) -> None:
         subscriber_ip, subscriber_port = subscriber
@@ -696,11 +673,11 @@ class SomeIpHostPeer:
             if self._stop.is_set():
                 return
             payload = build_ping_body(i)
-            notification = _someip_packet(
-                self._cfg.rx_service_id,
-                self._cfg.rx_event_id,
-                payload,
-                session_id=(i + 1) & 0xFFFF or 1,
+            notification = _build_someip_notification(
+                service_id=self._cfg.rx_service_id,
+                method_id=self._cfg.rx_event_id,
+                payload=payload,
+                session_id=i + 1,
                 interface_version=self._cfg.major_version,
             )
             self._tx_notif_sock.sendto(notification, (subscriber_ip, subscriber_port))

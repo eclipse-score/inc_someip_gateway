@@ -58,7 +58,7 @@ General service-instance and versioning semantics remain owned by ``mw::com``.
    :safety: ASIL_B
    :security: NO
    :reqtype: Functional
-   :derived_from: feat_req__some_ip_gateway__event_forwarding, feat_req__com__event_type, feat_req__com__producer_consumer
+   :derived_from: feat_req__com__event_type, feat_req__com__producer_consumer
    :satisfied_by: comp__gatewayd
 
    For every ``local_service_instances`` entry in the SOME/IP configuration,
@@ -75,7 +75,7 @@ General service-instance and versioning semantics remain owned by ``mw::com``.
    :safety: ASIL_B
    :security: NO
    :reqtype: Functional
-   :derived_from: feat_req__some_ip_gateway__event_forwarding, feat_req__com__event_type, feat_req__com__producer_consumer
+   :derived_from: feat_req__com__event_type, feat_req__com__producer_consumer
    :satisfied_by: comp__gatewayd
 
    For every ``remote_service_instances`` entry in the SOME/IP configuration,

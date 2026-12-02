@@ -13,7 +13,10 @@
 
 """Feature integration test: bidirectional mw::com event exchange.
 
-Verifies feat_req__some_ip_gateway__event_forwarding:
+Verifies the gatewayd event-forwarding component requirements
+(``comp_req__gatewayd__forwards_local_events`` and
+``comp_req__gatewayd__forwards_remote_events``), which derive from the
+S-CORE-owned ``feat_req__com__event_type`` / ``feat_req__com__producer_consumer``:
 
 * TX direction (guest -> wire): the guest C++ ``event_exchange_app`` offers a
   local mw::com skeleton for ``/event_exchange/tx``. gatewayd subscribes via
@@ -73,7 +76,6 @@ def _wait_for_process_output(proc, needle: str, timeout_s: float, label: str) ->
 
 @add_test_properties(
     partially_verifies=[
-        "feat_req__some_ip_gateway__event_forwarding",
         "comp_req__gatewayd__forwards_local_events",
         "comp_req__gatewayd__forwards_remote_events",
     ],

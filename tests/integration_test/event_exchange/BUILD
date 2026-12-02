@@ -13,17 +13,17 @@
 
 # Bidirectional SOME/IP gateway event-exchange integration-test package.
 
-load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
-load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_python//python:defs.bzl", "py_library")
 load("@score_communication//bazel/tools:json_schema_validator.bzl", "validate_json_schema_test")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files")
 load("@score_tooling//:defs.bzl", "score_py_pytest")
 load("//bazel/tools:someip_config.bzl", "generate_someip_config_bin")
+load("//quality/integration_testing:integration_testing.bzl", "integration_test")
 
 exports_files([
     "config/app_mw_com_config.json",
     "config/gatewayd_mw_com_config.json",
-    "config/someipd_mw_com_config.json",
     "config/vsomeip.json",
     "config/mw_someip_config.json",
 ])
@@ -76,14 +76,6 @@ validate_json_schema_test(
 )
 
 validate_json_schema_test(
-    name = "someipd_mw_com_config_schema_valid",
-    size = "small",
-    json = "config/someipd_mw_com_config.json",
-    schema = "@score_communication//score/mw/com:config_schema",
-    tags = ["lint"],
-)
-
-validate_json_schema_test(
     name = "vsomeip_config_schema_valid",
     size = "small",
     json = "config/vsomeip.json",
@@ -103,12 +95,53 @@ py_library(
     imports = [".."],
     target_compatible_with = ["@platforms//os:linux"],
     visibility = ["//tests/integration_test:__subpackages__"],
+    deps = ["//tests/tc8_conformance:tc8-helpers-lib"],
 )
 
 score_py_pytest(
     name = "test_someip_peer",
-    size = "small",
+    size = "medium",
     srcs = ["test_someip_peer.py"],
     target_compatible_with = ["@platforms//os:linux"],
     deps = [":someip_peer"],
+)
+
+pkg_files(
+    name = "event-exchange-pkg",
+    testonly = True,
+    srcs = [
+        ":config/app_mw_com_config.json",
+        ":config/gatewayd_mw_com_config.json",
+        ":config/vsomeip.json",
+        ":event_exchange_app",
+        ":mw_someip_config_bin",
+        "//score/gatewayd",
+        "//score/serializer:null_serializer",
+        "//score/someipd",
+        "//score/someipd:etc/mw_com_config.json",
+        "//tests/integration_test:vsomeip-runtime-pkg",
+    ],
+    attributes = pkg_attributes(
+        mode = "0777",
+    ),
+    renames = {
+        "//score/someipd:etc/mw_com_config.json": "someipd_mw_com_config.json",
+    },
+)
+
+integration_test(
+    name = "test_event_exchange",
+    timeout = "moderate",
+    srcs = [
+        "//tests/integration_test:conftest.py",
+        "//tests/integration_test:util.py",
+        "test_event_exchange.py",
+    ],
+    filesystem = ":event-exchange-pkg",
+    deps = [
+        ":someip_peer",
+        "//tests/common:capture",
+        "@score_someip_gateway_pip//pytest",
+        "@score_tooling//python_basics/score_pytest:attribute_plugin",
+    ],
 )
