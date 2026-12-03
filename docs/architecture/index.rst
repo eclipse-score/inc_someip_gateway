@@ -34,6 +34,14 @@ The SOME/IP Gateway architecture separates safety-qualified processing from the 
 Used Components
 ---------------
 
+.. mod:: SOME/IP Gateway
+   :id: mod__someip_gateway
+   :version: 1
+   :security: NO
+   :safety: ASIL_B
+   :status: valid
+   :includes: comp__gatewayd, comp__gateway_ipc_binding, comp__socom, comp__serializer, comp__null_serializer, comp__someipd, comp__someip, comp__config
+
 - **ASIL_B Side (Gateway, IPC Binding, Abstraction, and Serialization)**:
 
   - :need:`comp__gatewayd` (``ASIL_B``): Bridges local ``mw::com`` application services with ``someipd`` over the IPC binding, framing or stripping the 16-byte SOME/IP header contiguously with the payload in shared memory and serializing or deserializing application samples. See :ref:`gatewayd_architecture`.
