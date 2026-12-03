@@ -29,6 +29,23 @@ exports_files([
 ])
 
 # ==============================================================================
+# Repository-wide C++ test entry point. Keep the labels explicit so Python,
+# schema-validation, and QEMU integration tests remain outside this suite.
+test_suite(
+    name = "qualification_tests",
+    tests = [
+        "//score/bridged_services/test:bridged_service_configs_test",
+        "//score/gateway_ipc_binding/benchmark:event_transmission_benchmark_context_test",
+        "//score/gateway_ipc_binding/test:gateway_ipc_binding_test",
+        "//score/serializer:null_serializer_test",
+        "//score/socom/test/stress:socom_stress_test",
+        "//score/socom/test/unit:socom_test",
+        "//score/someipd/test:gatewayd_services_test",
+        "//score/someipd/test:local_network_service_test",
+    ],
+    visibility = ["//visibility:public"],
+)
+
 # Documentation
 # ==============================================================================
 
