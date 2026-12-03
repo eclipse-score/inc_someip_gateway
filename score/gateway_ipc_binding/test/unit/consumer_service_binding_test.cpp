@@ -579,8 +579,7 @@ TEST_F(ConsumerServiceBindingTest, ReturnsFindFailedWithoutLeakingHandleWhenDisc
               MakeError(Mw_com_binding_error::runtime_error_service_find_failed));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(ConsumerServiceBindingTest, DISABLED_StartsDiscoveryOnceAndGuardsAgainstDuplicateStart) {
+TEST_F(ConsumerServiceBindingTest, StartsDiscoveryOnceAndGuardsAgainstDuplicateStart) {
     auto* const server_connector = ExpectServerConnectorCreated();
     EXPECT_CALL(*server_connector, enable()).Times(0);
 
@@ -957,9 +956,8 @@ TEST_F(ConsumerServiceBindingTest, RetainsZeroCopySampleGuardUntilSocomPayloadIs
     EXPECT_EQ(sample_deleter_calls.load(std::memory_order_acquire), 2U);
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(ConsumerServiceBindingTest,
-       DISABLED_DetachesBeforeUnsubscribingOnEmptyHandlesAndReconnectsWithResetSubscriptions) {
+       DetachesBeforeUnsubscribingOnEmptyHandlesAndReconnectsWithResetSubscriptions) {
     socom::Disabled_server_connector::Callbacks server_callbacks{};
     auto* const server_connector = ExpectServerConnectorCreated(&server_callbacks);
     auto* const ev0_first = ExpectSizedProxyEvent(kEvent0, kMinPeerSampleSize24);
@@ -1010,9 +1008,7 @@ TEST_F(ConsumerServiceBindingTest,
     (*locked_handler)();
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(ConsumerServiceBindingTest,
-       DISABLED_IgnoresDuplicateHandleAndReplacesDistinctHandleWhileAttached) {
+TEST_F(ConsumerServiceBindingTest, IgnoresDuplicateHandleAndReplacesDistinctHandleWhileAttached) {
     socom::Disabled_server_connector::Callbacks server_callbacks{};
     auto* const server_connector = ExpectServerConnectorCreated(&server_callbacks);
     auto* const ev0_first = ExpectSizedProxyEvent(kEvent0, kMinPeerSampleSize24);
@@ -1148,10 +1144,8 @@ TEST_F(ConsumerServiceBindingTest, SerializesConcurrentGetNewSamplesCallsForSame
     EXPECT_THAT(captured.payloads[1], ElementsAreArray(kReconnectBytes));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(
-    ConsumerServiceBindingTest,
-    DISABLED_DrainsGetNewSamplesBeforeForwardingAndDefersReentrantUnsubscribeUntilSamplesRelease) {
+TEST_F(ConsumerServiceBindingTest,
+       DrainsGetNewSamplesBeforeForwardingAndDefersReentrantUnsubscribeUntilSamplesRelease) {
     std::atomic<std::size_t> sample_deleter_calls{0U};
     ScopedSampleDeleterCounter const deleter_scope{sample_deleter_calls};
 
