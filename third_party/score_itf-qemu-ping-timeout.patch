@@ -1,13 +1,11 @@
-diff --git a/score/itf/plugins/qemu/checks.py b/score/itf/plugins/qemu/checks.py
-index e220cd4..ce98971 100644
---- a/score/itf/plugins/qemu/checks.py
-+++ b/score/itf/plugins/qemu/checks.py
-@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
-
-
+diff --git a/score/itf/compat/qemu.py b/score/itf/compat/qemu.py
+--- a/score/itf/compat/qemu.py
++++ b/score/itf/compat/qemu.py
+@@ -286,6 +286,6 @@ def boot_until_ready(target, max_attempts: int, run_checks) -> None:
  def pre_tests_phase(target):
--    _check_ping(target, check_timeout=10)
-+    _check_ping(target, check_timeout=30)
-     _check_ssh_is_up(target, check_timeout=5, check_n_retries=5)
-     _check_sftp_is_up(target)
-     # TODO Add more checks in pre_tests_phase
+     """The original QEMU readiness checks, invoked against a Session-backed Target facade."""
+-    assert target.ping(timeout=10), "Target is not pingable within expected time frame"
++    assert target.ping(timeout=30), "Target is not pingable within expected time frame"
+     with target.ssh(timeout=5, n_retries=5, retry_interval=2) as ssh:
+         result = ssh.execute_command("echo Qnx_S-core!")
+     assert result == 0, "Running SSH command on the target failed"
