@@ -81,6 +81,7 @@ Module / Feature Documentation
    requirements/index
    architecture/index.rst
    tc8_conformance/index.rst
+   verification_report/module_verification_report
 
 
 Component documentation
