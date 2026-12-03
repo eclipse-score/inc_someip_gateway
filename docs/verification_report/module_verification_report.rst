@@ -22,4 +22,5 @@ Verification Report
    :safety: ASIL_B
    :security: NO
    :realizes: wp__verification_module_ver_report
+   :belongs_to: mod__someip_gateway
    :version: 1
