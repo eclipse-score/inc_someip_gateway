@@ -405,6 +405,16 @@ http_archive(
     ],
 )
 
+# Opt-in stack (--//score/someipd:stack=opensomeip). vsomeip above stays the default.
+# bazel_dep stays 0.2.2, the version MODULE.bazel declares. The override commit
+# exports the score PAL sources and headers. Tag v0.2.2 does not.
+bazel_dep(name = "opensomeip", version = "0.2.2")
+git_override(
+    module_name = "opensomeip",
+    commit = "07adbb93a57432433f7726ced40cdb24fc17ede5",
+    remote = "https://github.com/vtz/opensomeip.git",
+)
+
 # ============================================================================
 # Integration Testing
 # ============================================================================
