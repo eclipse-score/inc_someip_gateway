@@ -44,8 +44,26 @@ STACK_DEFINES = select({
     "//conditions:default": [],
 })
 
+# Compiles the exported OpenSOME/IP sources against include/platform/score.
+# The host //:opensomeip target stays on the POSIX PAL. UdpSocket is not a
+# dependency: the PAL calls score::os::Socket for the file-descriptor surface.
+cc_library(
+    name = "opensomeip_score",
+    srcs = ["@opensomeip//:opensomeip_sources"],
+    linkopts = ["-pthread"],
+    visibility = ["//score/someipd:__subpackages__"],
+    deps = [
+        "@opensomeip//:opensomeip_header_includes",
+        "@score_baselibs//score/language/futurecpp",
+        "@score_baselibs//score/memory:endianness",
+        "@score_baselibs//score/os:fcntl",
+        "@score_baselibs//score/os:socket",
+        "@score_baselibs//score/os:unistd",
+    ],
+)
+
 STACK_DEPS = select({
-    ":stack_opensomeip": ["@opensomeip//:opensomeip"],
+    ":stack_opensomeip": ["//score/someipd:opensomeip_score"],
     "//conditions:default": ["@vsomeip"],
 })
 
