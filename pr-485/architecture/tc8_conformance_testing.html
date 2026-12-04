@@ -187,6 +187,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../verification_report/module_verification_report.html">
+    Verification Report
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../components.html">
     Components
   </a>
@@ -324,6 +331,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../tc8_conformance/index.html">
     TC8 SOME/IP Conformance Testing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../verification_report/module_verification_report.html">
+    Verification Report
   </a>
 </li>
 
@@ -536,8 +550,8 @@ after all three processes have started. Both processes are force-killed
 <p>Known failures of a stack are not marked on the test functions. They are listed in a
 known failures plugin of that stack. A stack that loads no plugin gets a plain pass or
 fail for those tests.</p>
-<p>The upstream targets load the plugin <code class="docutils literal notranslate"><span class="pre">someipd_known_failures.py</span></code> with
-<code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">someipd_known_failures</span></code>. It holds <code class="docutils literal notranslate"><span class="pre">KNOWN_FAILURES</span></code>, a dict from
+<p>The upstream targets load the plugin <code class="docutils literal notranslate"><span class="pre">vsomeip_known_failures.py</span></code> with
+<code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">vsomeip_known_failures</span></code>. It holds <code class="docutils literal notranslate"><span class="pre">KNOWN_FAILURES</span></code>, a dict from
 the test key to the reason text. The key is the pytest node id with the directory
 removed (<code class="docutils literal notranslate"><span class="pre">file.py::Class::test</span></code>, <code class="docutils literal notranslate"><span class="pre">file.py::test</span></code> outside a class, with a <code class="docutils literal notranslate"><span class="pre">[param]</span></code>
 id if parametrized). At collection,

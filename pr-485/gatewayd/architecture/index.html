@@ -186,6 +186,13 @@
 </li>
 
 
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../verification_report/module_verification_report.html">
+    Verification Report
+  </a>
+</li>
+
+
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../../components.html">
     Components
@@ -324,6 +331,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tc8_conformance/index.html">
     TC8 SOME/IP Conformance Testing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../verification_report/module_verification_report.html">
+    Verification Report
   </a>
 </li>
 
@@ -505,7 +519,7 @@
 </section>
 <section id="static-architecture">
 <h2>Static Architecture<a class="headerlink" href="#static-architecture" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-8f98e5d6">
+<div class="need_container docutils container" id="SNCB-d2e602f7">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_arc_sta table" id="comp_arc_sta__gatewayd_arch__static_view">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -524,7 +538,8 @@
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">belongs to: <span class="belongs_to"><span><a class="reference internal" href="../index.html#comp__gatewayd" title="comp_arc_sta__gatewayd_arch__static_view">comp__gatewayd</a></span></span></div>
 <div class="line">fulfils: <span class="fulfils"><span><a class="reference internal" href="../../requirements/component/gatewayd.html#comp_req__gatewayd__starts_from_config" title="comp_arc_sta__gatewayd_arch__static_view">comp_req__gatewayd__starts_from_config</a></span></span></div>
@@ -560,7 +575,7 @@
 </section>
 <section id="dynamic-architecture">
 <h2>Dynamic Architecture<a class="headerlink" href="#dynamic-architecture" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-e6c27e8d">
+<div class="need_container docutils container" id="SNCB-09d0a732">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_arc_dyn table" id="comp_arc_dyn__gatewayd_arch__event_flow">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -579,7 +594,8 @@
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">belongs to: <span class="belongs_to"><span><a class="reference internal" href="../index.html#comp__gatewayd" title="comp_arc_dyn__gatewayd_arch__event_flow">comp__gatewayd</a></span></span></div>
 <div class="line">fulfils: <span class="fulfils"><span><a class="reference internal" href="../../requirements/component/gatewayd.html#comp_req__gatewayd__starts_from_config" title="comp_arc_dyn__gatewayd_arch__event_flow">comp_req__gatewayd__starts_from_config</a></span></span></div>
@@ -616,7 +632,7 @@
 <section id="interfaces">
 <h2>Interfaces<a class="headerlink" href="#interfaces" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">gatewayd</span></code> is an executable daemon process and does not expose a C++ library header to external applications. Internally, <code class="docutils literal notranslate"><span class="pre">main.cpp</span></code> uses two adapter factory interfaces in namespace <code class="docutils literal notranslate"><span class="pre">score::someip_gateway::gatewayd</span></code>.</p>
-<div class="need_container docutils container" id="SNCB-ae425ba6">
+<div class="need_container docutils container" id="SNCB-ddbbc124">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gatewayd_arch__local_svc">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -635,7 +651,8 @@
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_language"><span class="needs_label">language: </span><span class="needs_data">cpp</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_language"><span class="needs_label">language: </span><span class="needs_data">cpp</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">fulfils: <span class="fulfils"><span><a class="reference internal" href="../../requirements/component/gatewayd.html#comp_req__gatewayd__starts_from_config" title="real_arc_int__gatewayd_arch__local_svc">comp_req__gatewayd__starts_from_config</a></span></span></div>
@@ -661,7 +678,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-269f072f">
+<div class="need_container docutils container" id="SNCB-5ee8fb1f">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gatewayd_arch__local_svc">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -680,7 +697,8 @@
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">implemented by: <span class="implements"><span><a class="reference internal" href="../index.html#comp__gatewayd" title="real_arc_int_op__gatewayd_arch__local_svc">comp__gatewayd</a></span></span></div>
 <div class="line">included by: <span class="included_by"><span><a class="reference internal" href="#real_arc_int__gatewayd_arch__local_svc" title="real_arc_int_op__gatewayd_arch__local_svc">real_arc_int__gatewayd_arch__local_svc</a></span></span></div>
@@ -709,7 +727,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-d8d0a55f">
+<div class="need_container docutils container" id="SNCB-275cfcf7">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gatewayd_arch__remote_svc">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -728,7 +746,8 @@
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_language"><span class="needs_label">language: </span><span class="needs_data">cpp</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_language"><span class="needs_label">language: </span><span class="needs_data">cpp</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">fulfils: <span class="fulfils"><span><a class="reference internal" href="../../requirements/component/gatewayd.html#comp_req__gatewayd__starts_from_config" title="real_arc_int__gatewayd_arch__remote_svc">comp_req__gatewayd__starts_from_config</a></span></span></div>
@@ -754,7 +773,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-9cc62984">
+<div class="need_container docutils container" id="SNCB-1fa4fedd">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gatewayd_arch__remote_svc">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -773,7 +792,8 @@
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">implemented by: <span class="implements"><span><a class="reference internal" href="../index.html#comp__gatewayd" title="real_arc_int_op__gatewayd_arch__remote_svc">comp__gatewayd</a></span></span></div>
 <div class="line">included by: <span class="included_by"><span><a class="reference internal" href="#real_arc_int__gatewayd_arch__remote_svc" title="real_arc_int_op__gatewayd_arch__remote_svc">real_arc_int__gatewayd_arch__remote_svc</a></span></span></div>
