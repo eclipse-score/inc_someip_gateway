@@ -19,6 +19,8 @@ _ITF_ARGS = [
     "tc8_itf_conftest",
     "-p",
     "attribute_plugin",
+    "-p",
+    "vsomeip_known_failures",
 ]
 
 _ITF_DEPS = [

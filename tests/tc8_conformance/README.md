@@ -68,6 +68,24 @@ conformance tests. Their `exclusive` tag makes Bazel run them without other
 tests running concurrently. To run only these tests, select the three targets
 explicitly as shown above.
 
+## Known failures
+
+Known failures of a stack are not marked on the test functions. They are listed in a
+known failures plugin of that stack. A stack that loads no plugin gets a plain pass or
+fail for those tests.
+
+The upstream targets load [vsomeip_known_failures.py](vsomeip_known_failures.py) with
+`-p vsomeip_known_failures`. It lists the tests that someipd with the vsomeip stack is known to
+fail, with a reason each. They run as strict xfail, so a listed test that passes is reported as a
+failure. An entry that matches no test of a collected file is a usage error.
+
+Another stack writes its own plugin (a dict `{"<key>": reason}`
+and a `pytest_collection_modifyitems` hook calling `apply_known_failures` from
+[helpers/known_failures.py](helpers/known_failures.py)) and loads it with `-p`. A stack
+with no known failures loads nothing. The key is the pytest node id with the directory
+removed (`file.py::Class::test`, `file.py::test` outside a class, with a `[param]` id if
+parametrized).
+
 ## Further Reading
 
 - Architecture, diagrams, and design rationale:
