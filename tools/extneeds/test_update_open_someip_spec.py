@@ -20,11 +20,16 @@ from types import SimpleNamespace
 from urllib.error import HTTPError
 from unittest.mock import patch
 
-from open_someip_spec_pin import extract_module_commit, replace_module_pin, validate_commit, validate_integrity
+from open_someip_spec_pin import (
+    extract_module_commit,
+    extract_spec_repo,
+    replace_module_pin,
+    validate_commit,
+    validate_integrity,
+)
 from update_open_someip_spec import (
     _bazel_source_dir,
     _fetch_upstream_file,
-    extract_spec_repo,
     validate_source_locations,
 )
 
@@ -84,10 +89,26 @@ class OpenSomeipPinUpdateTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "full 40-character"):
             validate_commit("deadbeef")
 
-    def test_extracts_the_source_repository_from_docs_config(self) -> None:
+    def test_extracts_the_source_repository_from_module_config(self) -> None:
         self.assertEqual(
-            "https://github.com/example/spec", extract_spec_repo('SPEC_REPO = "https://github.com/example/spec"\n')
+            "https://github.com/example/spec",
+            extract_spec_repo(
+                'download_archive(\n    name = "open_someip_spec",\n'
+                '    urls = ["https://github.com/example/spec/archive/'
+                f'{"a" * 40}.tar.gz"],\n)\n'
+            ),
         )
+
+    def test_extracts_the_source_repository_from_the_named_archive(self) -> None:
+        commit = "a" * 40
+        module = (
+            'download_archive(\n    name = "unrelated",\n'
+            f'    urls = ["https://github.com/other/spec/archive/{commit}.tar.gz"],\n)\n'
+            'download_archive(\n    name = "open_someip_spec",\n'
+            f'    urls = ["https://github.com/example/spec/archive/{commit}.tar.gz"],\n)\n'
+        )
+
+        self.assertEqual("https://github.com/example/spec", extract_spec_repo(module))
 
     def test_validates_requirement_locations_from_local_source_files(self) -> None:
         needs = {
