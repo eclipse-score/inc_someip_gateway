@@ -10,10 +10,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
-"""Known failures of the upstream DUT stack (someipd).
+"""Known failures of the vsomeip stack used by the upstream DUT (someipd).
 
 Keys are the pytest node id without its directory (``file.py::Class::test``, ``file.py::test``
-outside a class, with a ``[param]`` id if parametrized). Loaded with ``-p someipd_known_failures``.
+outside a class, with a ``[param]`` id if parametrized). Loaded with ``-p vsomeip_known_failures``.
 Another stack supplies its own list, or runs without one for plain pass or fail.
 """
 
@@ -50,11 +50,15 @@ KNOWN_FAILURES = {
     ),
     "test_sd_malformed.py::TestSDMalformedArrays::test_ets_123_length_of_entry_array_longer_than_message_allows": (
         "TC8-SDX-008 / OA ETS_123: a SubscribeEventgroup with an Entries Array length exceeding the total length of the message is expected to be "
-        "answered with a SubscribeEventgroupNAck. Observed: no NAck is received"
+        "answered with a SubscribeEventgroupNAck. Observed: no NAck is received. "
+        "AUTOSAR PRS_SOMEIPSD_00803 requires a message whose Entries Array exceeds the message size to be discarded "
+        "without further actions, which conflicts with this expectation."
     ),
     "test_sd_malformed.py::TestSDMalformedArrays::test_ets_124_length_of_entry_array_too_long": (
         "TC8-SDX-009 / OA ETS_124: a SubscribeEventgroup with an Entries Array length exceeding the total length of the message by at least 20 bytes is expected to be "
-        "answered with a SubscribeEventgroupNAck. Observed: no NAck is received"
+        "answered with a SubscribeEventgroupNAck. Observed: no NAck is received. "
+        "AUTOSAR PRS_SOMEIPSD_00803 requires a message whose Entries Array exceeds the message size to be discarded "
+        "without further actions, which conflicts with this expectation."
     ),
     "test_sd_malformed.py::TestSDMalformedArrays::test_ets_125_length_of_entry_array_too_short": (
         "TC8-SDX-010 / OA ETS_125: a SubscribeEventgroup with an Entries Array length less than the sum of the lengths indicated by each option is expected to be "

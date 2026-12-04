@@ -20,7 +20,7 @@ _ITF_ARGS = [
     "-p",
     "attribute_plugin",
     "-p",
-    "someipd_known_failures",
+    "vsomeip_known_failures",
 ]
 
 _ITF_DEPS = [

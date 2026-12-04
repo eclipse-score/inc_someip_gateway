@@ -65,7 +65,7 @@ score_py_pytest(
     srcs = ["helpers/test_helper_regressions.py"],
     # The known failures list and the test modules it names, for its static cross-check.
     data = [
-        "someipd_known_failures.py",
+        "vsomeip_known_failures.py",
     ] + glob(["test_*.py"]),
     target_compatible_with = ["@platforms//os:linux"],
     deps = [
@@ -144,8 +144,8 @@ filegroup(
 py_library(
     name = "tc8-itf-lib",
     srcs = [
-        "someipd_known_failures.py",
         "tc8_itf_conftest.py",
+        "vsomeip_known_failures.py",
     ],
     imports = ["."],
     target_compatible_with = ["@platforms//os:linux"],
