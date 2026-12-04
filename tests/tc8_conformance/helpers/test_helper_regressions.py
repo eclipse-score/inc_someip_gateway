@@ -24,7 +24,7 @@ from pathlib import Path
 import pytest
 
 import helpers.sd_sender as sd_sender
-import someipd_known_failures
+import vsomeip_known_failures
 from helpers.dut_lifecycle import _TargetProcess
 from helpers.known_failures import apply_known_failures
 from helpers.someip_assertions import assert_offer_has_ipv4_endpoint_option
@@ -173,8 +173,8 @@ class TestKnownFailuresKeys:
 
     def test_every_key_names_an_existing_test(self) -> None:
         # Test modules are runfiles data next to the plugin, independent of the working directory.
-        test_dir = Path(someipd_known_failures.__file__).resolve().parent
-        for key in someipd_known_failures.KNOWN_FAILURES:
+        test_dir = Path(vsomeip_known_failures.__file__).resolve().parent
+        for key in vsomeip_known_failures.KNOWN_FAILURES:
             file_name, _, test_name = key.split("[")[0].partition("::")
             module = test_dir / file_name
             assert module.is_file(), f"known failure key {key!r}: no such file {file_name}"

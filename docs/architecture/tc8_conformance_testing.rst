@@ -121,8 +121,8 @@ Known failures of a stack are not marked on the test functions. They are listed 
 known failures plugin of that stack. A stack that loads no plugin gets a plain pass or
 fail for those tests.
 
-The upstream targets load the plugin ``someipd_known_failures.py`` with
-``-p someipd_known_failures``. It holds ``KNOWN_FAILURES``, a dict from
+The upstream targets load the plugin ``vsomeip_known_failures.py`` with
+``-p vsomeip_known_failures``. It holds ``KNOWN_FAILURES``, a dict from
 the test key to the reason text. The key is the pytest node id with the directory
 removed (``file.py::Class::test``, ``file.py::test`` outside a class, with a ``[param]``
 id if parametrized). At collection,

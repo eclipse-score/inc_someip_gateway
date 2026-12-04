@@ -74,9 +74,9 @@ Known failures of a stack are not marked on the test functions. They are listed 
 known failures plugin of that stack. A stack that loads no plugin gets a plain pass or
 fail for those tests.
 
-The upstream targets load [someipd_known_failures.py](someipd_known_failures.py) with
-`-p someipd_known_failures`. It lists the tests that `someipd` is known to fail, with a
-reason each. They run as strict xfail, so a listed test that passes is reported as a
+The upstream targets load [vsomeip_known_failures.py](vsomeip_known_failures.py) with
+`-p vsomeip_known_failures`. It lists the tests that someipd with the vsomeip stack is known to
+fail, with a reason each. They run as strict xfail, so a listed test that passes is reported as a
 failure. An entry that matches no test of a collected file is a usage error.
 
 Another stack writes its own plugin (a dict `{"<key>": reason}`
