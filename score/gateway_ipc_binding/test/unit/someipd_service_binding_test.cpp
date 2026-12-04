@@ -128,6 +128,8 @@ using SomeipdServiceBindingTest = IpcBindingTestFixture;
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(SomeipdServiceBindingTest,
        DISABLED_WireTypesEnforceFieldEqualityInequalityAndCorruptedSizeBounds) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     static_assert(std::is_trivially_copyable_v<Bridged_event_size>);
     static_assert(std::is_trivially_copyable_v<Service_configuration>);
 
@@ -184,6 +186,8 @@ TEST_F(SomeipdServiceBindingTest,
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(SomeipdServiceBindingTest,
        DISABLED_ProviderCreateRejectsEmptyHandlerBeforeTouchingSkeletonFactory) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     EXPECT_CALL(skeleton_binding_factory_mock(), Create(_)).Times(0);
     EXPECT_CALL(service_discovery_mock(), OfferService(_)).Times(0);
@@ -198,6 +202,9 @@ TEST_F(SomeipdServiceBindingTest,
 }
 
 TEST_F(SomeipdServiceBindingTest, ProviderCreateRejectsInvalidInstanceSpecifiers) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     EXPECT_CALL(skeleton_binding_factory_mock(), Create(_)).Times(0);
     EXPECT_CALL(service_discovery_mock(), OfferService(_)).Times(0);
 
@@ -215,6 +222,9 @@ TEST_F(SomeipdServiceBindingTest, ProviderCreateRejectsInvalidInstanceSpecifiers
 }
 
 TEST_F(SomeipdServiceBindingTest, ProviderCreateReturnsCreationFailedWhenInstanceIsUndeployed) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     EXPECT_CALL(skeleton_binding_factory_mock(), Create(_)).Times(0);
     EXPECT_CALL(service_discovery_mock(), OfferService(_)).Times(0);
 
@@ -226,6 +236,9 @@ TEST_F(SomeipdServiceBindingTest, ProviderCreateReturnsCreationFailedWhenInstanc
 }
 
 TEST_F(SomeipdServiceBindingTest, ProviderCreateReturnsCreationFailedWhenSkeletonFactoryFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     ExpectSkeletonCreationFailure();
     EXPECT_CALL(service_discovery_mock(), OfferService(_)).Times(0);
@@ -238,6 +251,9 @@ TEST_F(SomeipdServiceBindingTest, ProviderCreateReturnsCreationFailedWhenSkeleto
 }
 
 TEST_F(SomeipdServiceBindingTest, ProviderCreateReturnsCreationFailedWhenRegisterHandlerFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     auto const skel_mocks = ExpectSkeletonWithMethod("AddServiceConfiguration");
     EXPECT_CALL(*skel_mocks.method, RegisterHandler(_))
@@ -255,6 +271,8 @@ TEST_F(SomeipdServiceBindingTest, ProviderCreateReturnsCreationFailedWhenRegiste
 }
 
 TEST_F(SomeipdServiceBindingTest, ProviderDestructorDoesNotStopOfferWhenNeverOffered) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     StubSomeipdInstanceResolved();
     auto const skel_mocks = ExpectSkeletonWithMethod("AddServiceConfiguration");
     EXPECT_CALL(service_discovery_mock(), OfferService(_)).Times(0);
@@ -270,6 +288,9 @@ TEST_F(SomeipdServiceBindingTest, ProviderDestructorDoesNotStopOfferWhenNeverOff
 
 TEST_F(SomeipdServiceBindingTest,
        ProviderOfferReturnsOfferFailedAndSkipsStopOfferWhenPrepareOfferFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     auto const skel_mocks = ExpectSkeletonWithMethod("AddServiceConfiguration");
     EXPECT_CALL(*skel_mocks.skeleton, PrepareOffer(_, _, _))
@@ -291,6 +312,9 @@ TEST_F(SomeipdServiceBindingTest,
 
 TEST_F(SomeipdServiceBindingTest,
        ProviderOfferReturnsOfferFailedAndSkipsStopOfferWhenServiceDiscoveryFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     (void)ExpectSkeletonWithMethod("AddServiceConfiguration");
     EXPECT_CALL(service_discovery_mock(), OfferService(_))
@@ -309,6 +333,8 @@ TEST_F(SomeipdServiceBindingTest,
 }
 
 TEST_F(SomeipdServiceBindingTest, ProviderOffersWithdrawsOnDestructionAndForwardsRpcResponses) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     StubSomeipdInstanceResolved();
     auto const skel_mocks = ExpectSkeletonWithMethod("AddServiceConfiguration");
 
@@ -367,6 +393,9 @@ TEST_F(SomeipdServiceBindingTest, ProviderOffersWithdrawsOnDestructionAndForward
 }
 
 TEST_F(SomeipdServiceBindingTest, ConsumerCreateRejectsInvalidAndUndeployedSpecifiers) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const cfg = MakePopulatedConfiguration();
     EXPECT_CALL(service_discovery_mock(),
                 StartFindService(_, An<score::mw::com::impl::InstanceSpecifier>()))
@@ -391,6 +420,9 @@ TEST_F(SomeipdServiceBindingTest, ConsumerCreateRejectsInvalidAndUndeployedSpeci
 }
 
 TEST_F(SomeipdServiceBindingTest, ConsumerCreateReturnsFindFailedWhenStartFindServiceFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     auto const cfg = MakePopulatedConfiguration();
     auto const expected_specifier =
@@ -410,6 +442,8 @@ TEST_F(SomeipdServiceBindingTest, ConsumerCreateReturnsFindFailedWhenStartFindSe
 }
 
 TEST_F(SomeipdServiceBindingTest, ConsumerConnectsSynchronouslyWhenDiscoveryFiresInsideCreate) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     StubSomeipdInstanceResolved();
     auto const cfg = MakePopulatedConfiguration();
     auto const handle = MakeSomeipdHandle(kSomeipdSpecifier, kFirstPeerInstanceId);
@@ -437,6 +471,8 @@ TEST_F(SomeipdServiceBindingTest, ConsumerConnectsSynchronouslyWhenDiscoveryFire
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(SomeipdServiceBindingTest,
        DISABLED_ConsumerTracksDiscoveryTransitionsIgnoresDuplicateActiveHandleAndReconnects) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     auto const cfg = MakePopulatedConfiguration();
     auto const h1 = MakeSomeipdHandle(kSomeipdSpecifier, kFirstPeerInstanceId);
@@ -512,6 +548,9 @@ TEST_F(SomeipdServiceBindingTest,
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(SomeipdServiceBindingTest,
        DISABLED_ConsumerDoesNotRetainProxyWhenCreateOrRpcFailsAndRetriesSameHandle) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     auto const cfg = MakePopulatedConfiguration();
     auto const h1 = MakeSomeipdHandle(kSomeipdSpecifier, kFirstPeerInstanceId);
@@ -574,6 +613,8 @@ TEST_F(SomeipdServiceBindingTest,
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(SomeipdServiceBindingTest,
        DISABLED_ConsumerReleasesInternalLocksAcrossProxyCreateAndAddServiceConfigurationRpc) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     auto const cfg = MakePopulatedConfiguration();
     auto const h1 = MakeSomeipdHandle(kSomeipdSpecifier, kFirstPeerInstanceId);

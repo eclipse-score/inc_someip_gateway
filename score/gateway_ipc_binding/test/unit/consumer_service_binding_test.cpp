@@ -479,6 +479,9 @@ class ConsumerServiceBindingTest : public IpcBindingTestFixture {
 };
 
 TEST_F(ConsumerServiceBindingTest, RejectsInvalidOrUndeployedSpecifierBeforeConnectorCreation) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     EXPECT_CALL(service_discovery_mock(),
                 StartFindService(_, An<score::mw::com::impl::InstanceSpecifier>()))
         .Times(0);
@@ -500,6 +503,9 @@ TEST_F(ConsumerServiceBindingTest, RejectsInvalidOrUndeployedSpecifierBeforeConn
 }
 
 TEST_F(ConsumerServiceBindingTest, PropagatesConnectorSetupFailureWithExactInterfaceDefinition) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubInstanceResolved(kValidBridgedSpecifier, {kEvent0, kEvent1});
     auto const cfg = MakeTwoEventConsumerConfig();
 
@@ -532,6 +538,8 @@ TEST_F(ConsumerServiceBindingTest, PropagatesConnectorSetupFailureWithExactInter
 }
 
 TEST_F(ConsumerServiceBindingTest, HandlesUnsupportedServerConnectorCallbacksSafely) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     socom::Disabled_server_connector::Callbacks callbacks{};
     auto* const server_connector = ExpectServerConnectorCreated(&callbacks);
     EXPECT_CALL(*server_connector, enable()).Times(0);
@@ -562,6 +570,9 @@ TEST_F(ConsumerServiceBindingTest, HandlesUnsupportedServerConnectorCallbacksSaf
 }
 
 TEST_F(ConsumerServiceBindingTest, ReturnsFindFailedWithoutLeakingHandleWhenDiscoveryFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto* const server_connector = ExpectServerConnectorCreated();
     EXPECT_CALL(*server_connector, enable()).Times(0);
     EXPECT_CALL(service_discovery_mock(), StartFindService(_, MakeExpectedSpecifier()))
@@ -581,6 +592,8 @@ TEST_F(ConsumerServiceBindingTest, ReturnsFindFailedWithoutLeakingHandleWhenDisc
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(ConsumerServiceBindingTest, DISABLED_StartsDiscoveryOnceAndGuardsAgainstDuplicateStart) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto* const server_connector = ExpectServerConnectorCreated();
     EXPECT_CALL(*server_connector, enable()).Times(0);
 
@@ -608,6 +621,9 @@ TEST_F(ConsumerServiceBindingTest, DISABLED_StartsDiscoveryOnceAndGuardsAgainstD
 }
 
 TEST_F(ConsumerServiceBindingTest, HandlesSynchronousFindNotificationInsideStartFindService) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__connects_service_connectors");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     auto* const server_connector = ExpectServerConnectorCreated();
     EXPECT_CALL(*server_connector, enable()).Times(1).WillOnce(Return(server_connector));
     EXPECT_CALL(*server_connector, disable()).Times(1).WillOnce(Return(server_connector));
@@ -632,6 +648,9 @@ TEST_F(ConsumerServiceBindingTest, HandlesSynchronousFindNotificationInsideStart
 }
 
 TEST_F(ConsumerServiceBindingTest, EnforcesPeerSampleSizeBoundariesAndAdoptsLargerPeerPayloadSize) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_mismatched_peer");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "boundary-values");
     StubInstanceResolved(kValidBridgedSpecifier, {kEvent0, kEvent1});
     auto const cfg =
         MakeTwoEventConsumerConfig(kConfiguredPayloadSize16, kZeroConfiguredPayloadSize);
@@ -699,6 +718,9 @@ TEST_F(ConsumerServiceBindingTest, EnforcesPeerSampleSizeBoundariesAndAdoptsLarg
 }
 
 TEST_F(ConsumerServiceBindingTest, RecoversAfterProxyCreationOrMissingPeerEventFailure) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_mismatched_peer");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubInstanceResolved(kValidBridgedSpecifier, {kEvent0, kEvent1});
     auto const cfg = MakeTwoEventConsumerConfig();
 
@@ -736,6 +758,9 @@ TEST_F(ConsumerServiceBindingTest, RecoversAfterProxyCreationOrMissingPeerEventF
 
 TEST_F(ConsumerServiceBindingTest,
        ReconcilesMultiEventSubscriptionsAcrossSynchronousEnableAndUnsubscribe) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__propagates_subscriptions");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     StubInstanceResolved(kValidBridgedSpecifier, {kEvent0, kEvent1});
     auto const cfg =
         MakeTwoEventConsumerConfig(kEvent0MaxPayload, kEvent1MaxPayload, kCustomSampleCount);
@@ -781,6 +806,8 @@ TEST_F(ConsumerServiceBindingTest,
 }
 
 TEST_F(ConsumerServiceBindingTest, RollsBackSubscriptionWhenSetReceiveHandlerFails) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto cfg = MakeServiceConfig(Role::consumer);
     cfg.max_sample_count = kCustomSampleCount;
 
@@ -830,6 +857,9 @@ TEST_F(ConsumerServiceBindingTest, RollsBackSubscriptionWhenSetReceiveHandlerFai
 }
 
 TEST_F(ConsumerServiceBindingTest, ForwardsExactPayloadBytesAndDropsOutOfBoundsOrNullSamples) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__forwards_event_payloads");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "boundary-values");
     StubInstanceResolved(kValidBridgedSpecifier, {kEvent0, kEvent1});
     auto const cfg = MakeTwoEventConsumerConfig(kEvent0MaxPayload, kConfiguredPayloadSize16);
     socom::Disabled_server_connector::Callbacks server_callbacks{};
@@ -895,6 +925,9 @@ TEST_F(ConsumerServiceBindingTest, ForwardsExactPayloadBytesAndDropsOutOfBoundsO
 }
 
 TEST_F(ConsumerServiceBindingTest, RetainsZeroCopySampleGuardUntilSocomPayloadIsDestroyed) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__forwards_event_payloads");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     std::atomic<std::size_t> sample_deleter_calls{0U};
     ScopedSampleDeleterCounter const deleter_scope{sample_deleter_calls};
 
@@ -960,6 +993,8 @@ TEST_F(ConsumerServiceBindingTest, RetainsZeroCopySampleGuardUntilSocomPayloadIs
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(ConsumerServiceBindingTest,
        DISABLED_DetachesBeforeUnsubscribingOnEmptyHandlesAndReconnectsWithResetSubscriptions) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     socom::Disabled_server_connector::Callbacks server_callbacks{};
     auto* const server_connector = ExpectServerConnectorCreated(&server_callbacks);
     auto* const ev0_first = ExpectSizedProxyEvent(kEvent0, kMinPeerSampleSize24);
@@ -1013,6 +1048,8 @@ TEST_F(ConsumerServiceBindingTest,
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(ConsumerServiceBindingTest,
        DISABLED_IgnoresDuplicateHandleAndReplacesDistinctHandleWhileAttached) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     socom::Disabled_server_connector::Callbacks server_callbacks{};
     auto* const server_connector = ExpectServerConnectorCreated(&server_callbacks);
     auto* const ev0_first = ExpectSizedProxyEvent(kEvent0, kMinPeerSampleSize24);
@@ -1055,6 +1092,8 @@ TEST_F(ConsumerServiceBindingTest,
 // Serializing concurrent notifications prevents GetNewSamples() calls from racing or dropping
 // reads.
 TEST_F(ConsumerServiceBindingTest, SerializesConcurrentGetNewSamplesCallsForSameEvent) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     socom::Disabled_server_connector::Callbacks server_callbacks{};
     auto* const server_connector = ExpectServerConnectorCreated(&server_callbacks);
     EXPECT_CALL(*server_connector, enable()).Times(1).WillOnce(Return(server_connector));
@@ -1152,6 +1191,8 @@ TEST_F(ConsumerServiceBindingTest, SerializesConcurrentGetNewSamplesCallsForSame
 TEST_F(
     ConsumerServiceBindingTest,
     DISABLED_DrainsGetNewSamplesBeforeForwardingAndDefersReentrantUnsubscribeUntilSamplesRelease) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     std::atomic<std::size_t> sample_deleter_calls{0U};
     ScopedSampleDeleterCounter const deleter_scope{sample_deleter_calls};
 

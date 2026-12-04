@@ -55,6 +55,8 @@ struct SizingCase {
 };
 
 TEST(SampleLayoutTest, AlignmentAndAddressedSizeBoundaries) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     constexpr std::array<SizingCase, kAlignmentCaseCount> kCases{{
         {0U, 8U, 8U},
         {1U, 9U, 16U},
@@ -81,6 +83,8 @@ TEST(SampleLayoutTest, AlignmentAndAddressedSizeBoundaries) {
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST(SampleLayoutTest, DISABLED_OverflowBoundariesSaturateToSizeMax) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     constexpr std::array<SizingCase, kOverflowCaseCount> kOverflowCases{{
         // kMax_payload_length (UINT32_MAX) fits comfortably in 64-bit size_t without saturation.
         {kMax_payload_length, 0x100000007ULL, 0x100000008ULL},
@@ -113,6 +117,9 @@ TEST(SampleLayoutTest, DISABLED_OverflowBoundariesSaturateToSizeMax) {
 }
 
 TEST(SampleLayoutTest, PrefixFramingWritesHostLengthZeroesReservedAndPreservesPayload) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__forwards_event_payloads");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     alignas(kExpectedAlignment) std::array<std::byte, kSentinelBufferSize> buffer{};
 
     // Sign-bit multi-byte length (0x807F0100) over 0xAA-filled recycled slot buffer.
