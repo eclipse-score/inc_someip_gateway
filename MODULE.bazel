@@ -334,6 +334,8 @@ git_override(
 # ============================================================================
 # Base Libraries
 # ============================================================================
+bazel_dep(name = "nlohmann_json", version = "3.12.0.bcr.1")
+
 bazel_dep(name = "score_baselibs", version = "0.2.18")
 git_override(
     module_name = "score_baselibs",
@@ -402,6 +404,42 @@ http_archive(
     strip_prefix = "vsomeip-3.6.1",
     urls = [
         "https://github.com/COVESA/vsomeip/archive/refs/tags/3.6.1.tar.gz",
+    ],
+)
+
+# ============================================================================
+# CycloneDDS Integration
+# ============================================================================
+http_archive(
+    name = "cyclonedds",
+    urls = ["https://github.com/eclipse-cyclonedds/cyclonedds/archive/179ae6fe82c9954c73aa5e31bd28f994a853dcf1.tar.gz"],
+    sha256 = "abba6a307de895601be3493666b8d0f58c80a5d286411463ce60a1fcb8497c85",
+    strip_prefix = "cyclonedds-179ae6fe82c9954c73aa5e31bd28f994a853dcf1",
+    build_file = "//:third_party/cyclonedds.BUILD.bazel",
+    patch_cmds = [
+        """cat > src/ddsrt/src/netstat/qnx/netstat.c << 'EOF'
+#include "dds/ddsrt/netstat.h"
+#include "dds/ddsrt/retcode.h"
+#include "dds/ddsrt/heap.h"
+#include "dds/ddsrt/string.h"
+
+dds_return_t ddsrt_netstat_get (struct ddsrt_netstat_control *control, struct ddsrt_netstat *stats) {
+  (void)control;
+  (void)stats;
+  return DDS_RETCODE_UNSUPPORTED;
+}
+
+dds_return_t ddsrt_netstat_new (struct ddsrt_netstat_control **control, const char *device) {
+  (void)device;
+  *control = NULL;
+  return DDS_RETCODE_UNSUPPORTED;
+}
+
+dds_return_t ddsrt_netstat_free (struct ddsrt_netstat_control *control) {
+  (void)control;
+  return DDS_RETCODE_OK;
+}
+EOF"""
     ],
 )
 
