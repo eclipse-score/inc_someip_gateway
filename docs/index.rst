@@ -84,13 +84,13 @@ Module / Feature Documentation
    verification_report/module_verification_report
 
 
-Component documentation
--------------------------------
+Component Documentation
+-----------------------
 
 .. toctree::
    :maxdepth: 1
 
-   components
+   components.rst
 
 
 Examples
