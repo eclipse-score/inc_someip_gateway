@@ -109,11 +109,13 @@ Specification (AUTOSAR PRS_SOMEIP_SD).
    The conformance test suite shall verify that ``someipd`` transmits
    SOME/IP-SD OfferService entries on the configured multicast group
    with correct service ID, instance ID, major/minor version, and TTL
-   fields upon startup. It shall also verify that the SD Session ID
-   increases with each message and restarts at 0x0001 after 0xFFFF.
+   fields upon startup.
 
    Note: Traces to AUTOSAR SOME/IP Service Discovery Protocol
    Specification R24-11, section 5.1.2.5.2 (Offer Service Entry).
+
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someipsd_47`, :need:`stkh_req__extspec__someipsd_253`.
 
 .. comp_req:: TC8 SD Cyclic Offer Timing
    :id: comp_req__tc8_conformance__sd_cyclic_timing
@@ -131,6 +133,9 @@ Specification (AUTOSAR PRS_SOMEIP_SD).
    apart within the OA ParamToleranceTime.
 
    Note: Traces to OA TC8 SOMEIPSRV_SD_BEHAVIOR_02.
+
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someipsd_79`, :need:`stkh_req__extspec__someipsd_81`.
 
 .. comp_req:: TC8 SD Multicast Response to FindService
    :id: comp_req__tc8_conformance__sd_find_mcast_rsp
@@ -151,6 +156,10 @@ Specification (AUTOSAR PRS_SOMEIP_SD).
    Note: Traces to OA TC8 SOMEIPSRV_SD_BEHAVIOR_03 and
    SOMEIPSRV_SD_BEHAVIOR_04.
 
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someipsd_83`, :need:`stkh_req__extspec__someipsd_90`,
+   :need:`stkh_req__extspec__someipsd_91`, :need:`stkh_req__extspec__someipsd_824`.
+
 .. comp_req:: TC8 SD FindService Response
    :id: comp_req__tc8_conformance__sd_find_response
    :status: valid
@@ -168,6 +177,10 @@ Specification (AUTOSAR PRS_SOMEIP_SD).
 
    Note: Traces to AUTOSAR SOME/IP Service Discovery Protocol
    Specification R24-11, section 5.1.4.2 (Server Answer Behavior).
+
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someipsd_83`, :need:`stkh_req__extspec__someipsd_90`,
+   :need:`stkh_req__extspec__someipsd_91`, :need:`stkh_req__extspec__someipsd_824`.
 
 .. comp_req:: TC8 SD Subscribe Eventgroup Lifecycle
    :id: comp_req__tc8_conformance__sd_sub_lifecycle
@@ -193,6 +206,13 @@ Specification (AUTOSAR PRS_SOMEIP_SD).
    Entry), 5.1.3.1.3 (Subscribe Eventgroup Acknowledgement), and
    5.1.3.1.4 (Subscribe Eventgroup Negative Acknowledgement).
 
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someipsd_321`, :need:`stkh_req__extspec__someipsd_322`,
+   :need:`stkh_req__extspec__someipsd_332`, :need:`stkh_req__extspec__someipsd_333`,
+   :need:`stkh_req__extspec__someipsd_613`, :need:`stkh_req__extspec__someipsd_614`,
+   :need:`stkh_req__extspec__someipsd_763`, :need:`stkh_req__extspec__someipsd_618`,
+   :need:`stkh_req__extspec__someipsd_619`.
+
 .. comp_req:: TC8 SD Subscription TTL Expiry
    :id: comp_req__tc8_conformance__sd_ttl_expiry
    :status: valid
@@ -208,6 +228,13 @@ Specification (AUTOSAR PRS_SOMEIP_SD).
    after the subscription TTL expires: when a tester subscribes with TTL = 3 and no
    renewal is sent, no further SOME/IP notifications shall be received beyond 2 seconds
    after the TTL expiry, conforming to OA TC8 SOMEIP_ETS_095.
+
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someipsd_321`, :need:`stkh_req__extspec__someipsd_322`,
+   :need:`stkh_req__extspec__someipsd_332`, :need:`stkh_req__extspec__someipsd_333`,
+   :need:`stkh_req__extspec__someipsd_613`, :need:`stkh_req__extspec__someipsd_614`,
+   :need:`stkh_req__extspec__someipsd_763`, :need:`stkh_req__extspec__someipsd_618`,
+   :need:`stkh_req__extspec__someipsd_619`.
 
 .. comp_req:: TC8 SD Initial Delay and Repetitions Phase
    :id: comp_req__tc8_conformance__sd_phases_timing
@@ -230,6 +257,12 @@ Specification (AUTOSAR PRS_SOMEIP_SD).
    wait delay and the main phase transition are not defined by this OA
    test and are out of scope.
 
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someipsd_62`, :need:`stkh_req__extspec__someipsd_63`,
+   :need:`stkh_req__extspec__someipsd_64`, :need:`stkh_req__extspec__someipsd_67`,
+   :need:`stkh_req__extspec__someipsd_73`, :need:`stkh_req__extspec__someipsd_75`,
+   :need:`stkh_req__extspec__someipsd_76`.
+
 .. comp_req:: TC8 SD IPv4 Endpoint Option Validation
    :id: comp_req__tc8_conformance__sd_endpoint_option
    :status: valid
@@ -249,6 +282,11 @@ Specification (AUTOSAR PRS_SOMEIP_SD).
    Note: Traces to AUTOSAR SOME/IP Service Discovery Protocol
    Specification R24-11, section 5.1.2.4.3 (IPv4 Endpoint Option).
 
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someipsd_127`, :need:`stkh_req__extspec__someipsd_128`,
+   :need:`stkh_req__extspec__someipsd_129`, :need:`stkh_req__extspec__someipsd_681`,
+   :need:`stkh_req__extspec__someipsd_849`, :need:`stkh_req__extspec__someipsd_850`.
+
 .. comp_req:: TC8 SD Reboot Detection
    :id: comp_req__tc8_conformance__sd_reboot
    :status: valid
@@ -263,13 +301,15 @@ Specification (AUTOSAR PRS_SOMEIP_SD).
    The conformance test suite shall verify that ``someipd`` resets its
    SD state upon restart: the reboot flag (SD flags byte bit 7) shall
    be set in the first SD message after restart, and the SD session ID
-   shall reset to a low value (≤ 2). It shall also verify that
-   ``someipd`` detects the reboot of a peer, shown by the reboot flag
-   set and a lower Session ID.
+   shall reset to a low value (≤ 2).
 
    Note: Traces to AUTOSAR SOME/IP Service Discovery Protocol
    Specification R24-11, section 5.1.2.2 (SOME/IP-SD Header, Reboot
    Flag and Session ID handling).
+
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someipsd_41`, :need:`stkh_req__extspec__someipsd_765`,
+   :need:`stkh_req__extspec__someipsd_863`, :need:`stkh_req__extspec__someipsd_871`.
 
 .. comp_req:: TC8 SD Multicast Eventgroup Option
    :id: comp_req__tc8_conformance__sd_mcast_eg
@@ -290,6 +330,10 @@ Specification (AUTOSAR PRS_SOMEIP_SD).
    Note: Traces to AUTOSAR SOME/IP Service Discovery Protocol
    Specification R24-11, section 5.1.3.1.3 (Subscribe Eventgroup
    Acknowledgement Entry, multicast endpoint option).
+
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someipsd_723`, :need:`stkh_req__extspec__someipsd_724`,
+   :need:`stkh_req__extspec__someipsd_763`, :need:`stkh_req__extspec__someipsd_854`.
 
 Component Requirements: SOME/IP Message Format
 -----------------------------------------------
@@ -314,6 +358,11 @@ Component Requirements: SOME/IP Message Format
    4.1.2.5 (Protocol Version), 4.1.2.7 (Message Type), and 4.1.2.4
    (Request ID, Client ID / Session ID).
 
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someip_79`, :need:`stkh_req__extspec__someip_83`,
+   :need:`stkh_req__extspec__someip_90`, :need:`stkh_req__extspec__someip_95`,
+   :need:`stkh_req__extspec__someip_141`.
+
 .. comp_req:: TC8 SOME/IP Error Return Codes
    :id: comp_req__tc8_conformance__msg_error_codes
    :status: valid
@@ -334,6 +383,10 @@ Component Requirements: SOME/IP Message Format
    Note: Traces to AUTOSAR SOME/IP Protocol Specification R24-11, section
    4.1.2.8 (Return Code) and section 4.2.6.1 (Return Codes,
    requirement PRS_SOMEIP_00191).
+
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someip_144`, :need:`stkh_req__extspec__someip_371`,
+   :need:`stkh_req__extspec__someip_816`.
 
 Component Requirements: Event Notification
 -------------------------------------------
@@ -358,3 +411,7 @@ Component Requirements: Event Notification
    4.2.4 (Notification Events), and AUTOSAR SOME/IP Service Discovery
    Protocol Specification R24-11, section 5.1.3.1.1 (Subscribe
    Eventgroup Entry).
+
+   Supporting Open SOME/IP requirements:
+   :need:`stkh_req__extspec__someip_361`, :need:`stkh_req__extspec__someip_807`,
+   :need:`stkh_req__extspec__someipsd_1297`.
