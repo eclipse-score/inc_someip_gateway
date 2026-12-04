@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         bazel-config: ["x86_64-linux", "aarch64-linux"]
-    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@419f87cb66c1a0eb444416ae47c4c97bdc5732fc # bazel/v0.1.0
+    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@c89b37515bcf01b3da45c99daedc4b74982e6f29 # bazel/v0.1.1
     with:
       # TODO: build all targets ( //... ) once python toolchain issue is resolved.
       build-targets: //score/... //tests/...
