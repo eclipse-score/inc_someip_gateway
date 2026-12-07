@@ -1,0 +1,18 @@
+@startuml
+autonumber
+participant "Provider" as A
+participant "Gatewayd A" as G
+participant "DDSD A" as D
+participant "DDSD B" as E
+participant "Gatewayd B" as H
+participant "Consumer" as B
+A -> G: Native event
+G -> G: Allocate transport slot and serialize
+G -> D: SendSample generation and CDR
+D -> E: DDS serialized publication
+E -> E: Take CDR and copy fragments into transport slot
+E -> H: SendSample generation and CDR
+H -> H: Validate admission and allocate native sample
+H -> H: Validate CDR and deserialize
+H -> B: GenericSkeleton Send
+@enduml

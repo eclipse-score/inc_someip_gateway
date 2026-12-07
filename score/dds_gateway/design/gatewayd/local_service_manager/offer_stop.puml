@@ -1,0 +1,24 @@
+@startuml
+hide footbox
+autonumber
+participant "mw::com discovery" as D
+participant LocalServiceManager as M
+participant LocalServiceInstance as I
+participant SocomTransport as T
+D -> M : OnDiscoveryChanged(handles)
+alt handles nonempty
+opt first discovery
+M -> I : BindProxy
+end
+M -> I : Subscribe
+M -> M : UpdateSnapshotEntry(true)
+M -> T : SendAvailability(index,true)
+M -> I : Reconcile forwarding
+else empty handles
+M -> I : DisableForwarding
+M -> M : unavailable; not ready
+M -> I : DrainForwarding (without publication mutex)
+M -> M : ready
+M -> T : SendAvailability(index,false)
+end
+@enduml

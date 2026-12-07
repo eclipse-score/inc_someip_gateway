@@ -1,0 +1,138 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class ParticipantAnchor {
+  ParticipantAnchor()
+}
+class CycloneDdsParticipant {
+  CycloneDdsParticipant()
+  ~CycloneDdsParticipant()
+  Dispatcher()
+  CycloneDdsParticipant()
+  create_publisher()
+  create_subscriber()
+  create_topic()
+  get_participant_guid()
+  participant_anchor_
+  domain_id_
+  registered_topic_names_
+}
+class CycloneDdsDataReader {
+  CycloneDdsDataReader()
+  ~CycloneDdsDataReader()
+  NativeHandle()
+  SetSerializedSampleSink()
+  DispatchData()
+  DispatchLiveliness()
+  set_data_available_callback()
+  set_liveliness_changed_callback()
+  StopCallbacksAndDrain()
+  dispatch_samples()
+  anchor_
+  reader_handle_
+  sample_sink_
+  callback_mutex_
+  configuration_frozen_
+  callback_
+  user_ctx_
+  admin_buffer_
+  liveliness_callback_
+  liveliness_user_ctx_
+  callback_drain_
+}
+class CycloneDdsDispatcher {
+  CycloneDdsDispatcher()
+  ~CycloneDdsDispatcher()
+  Register()
+  Unregister()
+  Start()
+  StopAndDrain()
+  Run()
+  waitset_
+  stop_guard_
+  readers_
+  mutex_
+  worker_
+  stopping_
+  lifecycle_cv_
+  joining_
+  started_
+  triggered_
+}
+class Entry {
+}
+class CycloneDdsDataWriter {
+  CycloneDdsDataWriter()
+  ~CycloneDdsDataWriter()
+  write_cdr()
+  write_cdr()
+  anchor_
+  writer_handle_
+  write_mutex_
+}
+class CycloneDdsTopic {
+  ~CycloneDdsTopic()
+  CycloneDdsTopic()
+  CycloneDdsTopic()
+  build_dynamic_type()
+  register_dynamic_type()
+  create_topic_descriptor()
+  create_topic_entity()
+  get_entity_sertype()
+  get_name()
+  get_handle()
+  get_sertype()
+  get_data_type()
+  anchor_
+  owned_topic_name_
+  m_topic_name_
+  m_data_type_
+  m_dynamic_type_
+  m_type_info_
+  m_topic_descriptor_
+  m_topic_handle_
+  m_sertype_
+  m_owns_dynamic_type_
+}
+class CycloneDdsPublisher {
+  CycloneDdsPublisher()
+  ~CycloneDdsPublisher()
+  CycloneDdsPublisher()
+  CycloneDdsPublisher()
+  create_datawriter()
+  anchor_
+  publisher_handle_
+}
+class CycloneDdsSubscriber {
+  CycloneDdsSubscriber()
+  ~CycloneDdsSubscriber()
+  CycloneDdsSubscriber()
+  CycloneDdsSubscriber()
+  create_datareader()
+  anchor_
+  subscriber_handle_
+}
+class CycloneDdsStack {
+  CycloneDdsStack()
+  StartDispatch()
+  StopDispatchAndDrain()
+  ~CycloneDdsStack()
+  CycloneDdsStack()
+  CycloneDdsStack()
+  create_participant()
+  dispatchers_
+}
+CycloneDdsDataReader o-- ParticipantAnchor : anchor_
+CycloneDdsDataWriter o-- ParticipantAnchor : anchor_
+CycloneDdsParticipant o-- ParticipantAnchor : participant_anchor_
+CycloneDdsPublisher o-- ParticipantAnchor : anchor_
+CycloneDdsSubscriber o-- ParticipantAnchor : anchor_
+CycloneDdsTopic o-- ParticipantAnchor : anchor_
+IDdsDataReader <|-- CycloneDdsDataReader
+IDdsDataWriter <|-- CycloneDdsDataWriter
+IDdsParticipant <|-- CycloneDdsParticipant
+IDdsPublisher <|-- CycloneDdsPublisher
+IDdsStack <|-- CycloneDdsStack
+IDdsSubscriber <|-- CycloneDdsSubscriber
+IDdsTopic <|-- CycloneDdsTopic
+@enduml

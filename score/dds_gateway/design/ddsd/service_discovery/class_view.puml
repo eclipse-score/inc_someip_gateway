@@ -1,0 +1,55 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class AvailabilityRoute {
+}
+class AdminSubscriberContext {
+}
+class AdminTopicSubscriber {
+  AdminTopicSubscriber()
+  AdminTopicSubscriber()
+  AdminTopicSubscriber()
+  availability_indices_
+  contexts_
+}
+class AdminTopicPublisher {
+  AdminTopicPublisher()
+  AdminTopicPublisher()
+  AdminTopicPublisher()
+  find_admin_topic()
+  prepare_payload()
+  publish_payload_to_topic()
+  PublishAvailability()
+  NextEpochFor()
+  route_domain_index_
+  domains_
+  admin_topic_contexts_
+  epoch_mutex_
+  epoch_sequence_by_key_
+  epoch_base_
+}
+class AvailabilityState {
+}
+class AdminTopicKey {
+}
+class AdminTopicSample {
+}
+class AdminTopicConfig {
+}
+class AdminTopicContext {
+}
+class ServiceAvailabilityRegistry {
+  ServiceAvailabilityRegistry()
+  ServiceAvailabilityRegistry()
+  ServiceAvailabilityRegistry()
+  Initialize()
+  Update()
+  Get()
+  Size()
+  mutex_
+  entries_
+}
+class Entry {
+}
+AdminTopicSubscriber *-- AdminSubscriberContext : contexts_
+@enduml

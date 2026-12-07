@@ -1,0 +1,31 @@
+@startuml
+hide footbox
+autonumber
+participant "SOCom client callback" as C
+participant SocomTransport as S
+participant DdsPublishService as P
+participant "CycloneDdsDataWriter (domain 0)" as W0
+participant "CycloneDdsDataWriter (domain 1)" as W1
+participant CycloneDDS as D
+C -> S: OnDdsDataIpc(provider, service, event, payload)
+S -> P: OnGatewayMessage(...)
+P -> P: CallbackAdmission; check payload >= 4 bytes
+alt admitted and valid payload
+P -> P: match ProviderKey and EventId
+P -> W0: write_cdr(payload, size)
+W0 -> W0: lock writer mutex
+W0 -> D: ddsi_serdata_from_ser_iov(...)
+W0 -> D: dds_writecdr(...)
+W0 --> P: DdsStatus
+opt failure
+P -> P: log error
+end
+P -> W1: write_cdr(same payload, size)
+W1 -> D: construct serdata and write
+W1 --> P: DdsStatus
+else rejected
+P -> P: return without publication
+end
+P --> S: return
+S --> C: borrowed payload lifetime ends
+@enduml

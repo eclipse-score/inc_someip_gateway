@@ -1,0 +1,25 @@
+@startuml
+hide footbox
+autonumber
+participant "Local provider" as A
+participant LocalServiceManager as L
+participant SocomTransport as T
+participant "DDSD" as D
+T -> L : OnDdsdDisconnected(epoch)
+L -> L : connected=false; disable forwarding
+alt local provider stops while disconnected
+A -> L : discovery callback(empty handles)
+L -> L : disable / drain; snapshot=false
+L -> T : SendAvailability(index,false)
+else local provider stays offered
+L -> L : retain current available snapshot
+end
+D -> T : native heartbeat progress (poll)
+T -> L : OnDdsdConnected(new epoch)
+D -> T : SOCom request current logical state
+L -> L : connected=true
+loop pending and ready entries only
+L -> T : SendAvailability(index,current state)
+end
+L -> L : reconcile each forwarding gate
+@enduml

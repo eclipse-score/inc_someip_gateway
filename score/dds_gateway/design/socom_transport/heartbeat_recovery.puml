@@ -1,0 +1,18 @@
+@startuml
+ autonumber
+ participant "Peer native GS" as P
+ participant "Heartbeat polling worker" as H
+ participant "Connection monitor" as W
+ participant "Service resources" as T
+ P -> H: Session A, increasing sequence (poll)
+ H -> W: Fresh revision
+ W -> T: Validate revision, open admission, queue sync
+ note over P,H: New session or timeout
+ H -> H: Close peer admission, invalidate revision
+ H -> W: Lifecycle change
+ W -> T: Invalidate tokens, report unavailable
+ P -> H: Fresh sequence progress (poll)
+ H -> W: Fresh revision
+ W -> W: Revalidate after cleanup
+ W -> T: Open admission, queue current state sync
+@enduml

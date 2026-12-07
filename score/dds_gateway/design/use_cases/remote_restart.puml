@@ -1,0 +1,19 @@
+@startuml
+autonumber
+participant "Gatewayd A" as G
+participant "DDSD A" as D
+participant "DDSD B" as E
+participant "Gatewayd B" as H
+participant "Consumer" as B
+E -> E: Detect negative Admin writer liveliness change
+E -> E: Apply synthetic unavailable epoch if accepted
+E -> H: Synchronize unavailable snapshot
+H -> H: Close admission and drain
+H -> B: StopOfferService
+D -> G: Restart and exchange heartbeats
+D -> G: Request current state
+G -> D: Current available snapshot
+D -> E: Fresh Admin AVAILABLE
+E -> H: Synchronize available snapshot
+H -> B: OfferService if successful
+@enduml

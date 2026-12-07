@@ -1,0 +1,15 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class DynamicSerializer {
+  Deserialize()
+}
+class ISerializer {
+  ~ISerializer()
+  serialize()
+}
+class IDeserializer {
+  ~IDeserializer()
+  deserialize()
+}
+@enduml

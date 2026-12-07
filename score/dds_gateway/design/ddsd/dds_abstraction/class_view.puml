@@ -1,0 +1,59 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class ParticipantConfig {
+}
+class IDdsStack {
+  ~IDdsStack()
+  StartDispatch()
+  StopDispatchAndDrain()
+  create_participant()
+}
+class TopicConfig {
+}
+class IDdsParticipant {
+  ~IDdsParticipant()
+  create_publisher()
+  create_subscriber()
+  create_topic()
+  get_participant_guid()
+}
+class DataWriterConfig {
+}
+class IDdsDataWriter {
+  ~IDdsDataWriter()
+  write_cdr()
+  write_cdr()
+}
+class IDdsPublisher {
+  ~IDdsPublisher()
+  create_datawriter()
+}
+class SerializedSampleView {
+}
+class DataReaderConfig {
+}
+class IDdsDataReader {
+  ~IDdsDataReader()
+  SetSerializedSampleSink()
+  set_data_available_callback()
+  set_liveliness_changed_callback()
+  StopCallbacksAndDrain()
+}
+class IDdsSubscriber {
+  ~IDdsSubscriber()
+  create_datareader()
+}
+class IDdsTopic {
+  ~IDdsTopic()
+  get_name()
+}
+class ISerializedSampleSink {
+  ~ISerializedSampleSink()
+  Acquire()
+  Commit()
+  Abort()
+}
+class Buffer {
+}
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+autonumber
+participant "GatewayRuntime" as R
+participant "SOCom transport" as T
+participant "LocalServiceManager" as L
+participant "RemoteServiceManager" as M
+participant "mw::com discovery" as A
+participant "DDSD" as D
+R -> T: PrepareStorage: resource table, binding, connectors, native heartbeat GS
+R -> L: Initialize local instances and snapshots
+R -> M: Initialize persistent GenericSkeletons
+R -> T: Register callbacks
+R -> L: StartDiscovery
+L -> A: StartFindService
+A -> L: Existing offer (may be synchronous)
+L -> L: Bind proxy and subscribe events
+L -> T: SendAvailability: register current logical state
+R -> T: Start: enable persistent servers, activate binding, heartbeat and monitor workers
+D -> T: Native heartbeat sequence progress (poll)
+D -> T: SOCom request token
+T -> D: Current snapshot with generation
+D -> T: ACK
+T -> R: Link-up callback on heartbeat establishment (independent of ACK)
+@enduml

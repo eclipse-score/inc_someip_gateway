@@ -1,0 +1,45 @@
+@startuml
+hide footbox
+autonumber
+actor Main
+participant DdsdRuntime as R
+participant TypeRegistry as T
+participant DdsdTopology as D
+participant SocomTransport as S
+participant AdminTopicPublisher as A
+participant DdsPublishService as P
+participant DdsSubscribeService as Q
+participant AdminTopicSubscriber as B
+Main -> R: Create(config, stack, capacity)
+R -> T: BuildTypeRegistry(config, capacity)
+R -> D: BuildDomains(config, stack)
+R -> D: BuildTopics(config, domains, registry)
+opt explicit discovery enabled
+R -> D: admin::CreateAll(domains, config)
+end
+R -> S: Create(kDdsd, transport config)
+R -> S: PrepareStorage(config, registry, capacity)
+note right of S: Native heartbeat deployment and GS prepared
+R -> A: construct
+R -> S: SetAvailabilityHandler(...)
+R -> P: Create(config, domains, topics, capacity)
+R -> S: SetDataHandler(...)
+R -> Q: Create(config, domains, topics, transport, capacity)
+opt receive routes and admin topics
+R -> B: subscribe_admin_topic(...)
+end
+R --> Main: prepared runtime or error
+Main -> R: Start()
+R -> S: Start() (heartbeat and monitor workers)
+alt transport started
+R -> D: stack.StartDispatch()
+alt dispatch failed
+R -> D: stack.StopDispatchAndDrain()
+R -> S: StopIngressAndDrain()
+else success
+R --> Main: Running
+end
+else transport failed
+R --> Main: Failed
+end
+@enduml

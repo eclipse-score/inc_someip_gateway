@@ -1,0 +1,16 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class DdsPublishService {
+  Create()
+  OnGatewayMessage()
+  StopAndDrain()
+  ~DdsPublishService()
+  DdsPublishService()
+  DdsPublishService()
+  callback_drain_
+  routes_
+}
+class WriterRoute {
+}
+@enduml

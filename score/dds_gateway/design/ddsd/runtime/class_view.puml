@@ -1,0 +1,36 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class DdsdRuntime {
+  Create()
+  Start()
+  StopAndDrain()
+  ~DdsdRuntime()
+  DdsdRuntime()
+  Capacity()
+  lifecycle_mutex_
+  lifecycle_cv_
+  lifecycle_
+  shutdown_succeeded_
+  type_registry_
+  capacity_
+  stack_
+  domains_
+  topics_
+  transport_
+  publisher_
+  subscriber_
+  admin_topics_
+  availability_registry_
+  admin_publisher_
+  admin_subscriber_
+}
+class Lifecycle {
+}
+DdsdRuntime *-- AdminTopicPublisher : admin_publisher_
+DdsdRuntime *-- AdminTopicSubscriber : admin_subscriber_
+DdsdRuntime *-- DdsPublishService : publisher_
+DdsdRuntime *-- DdsSubscribeService : subscriber_
+DdsdRuntime *-- IDdsStack : stack_
+DdsdRuntime *-- SocomTransport : transport_
+@enduml

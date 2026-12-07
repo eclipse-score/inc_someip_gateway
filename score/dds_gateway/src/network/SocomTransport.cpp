@@ -34,14 +34,6 @@
 #include <mutex>
 #include <optional>
 #include <random>
-#include <score/gateway_ipc_binding/gateway_ipc_binding_client.hpp>
-#include <score/gateway_ipc_binding/gateway_ipc_binding_mw_com.hpp>
-#include <score/gateway_ipc_binding/gateway_ipc_binding_server.hpp>
-#include <score/socom/client_connector.hpp>
-#include <score/socom/error.hpp>
-#include <score/socom/runtime.hpp>
-#include <score/socom/server_connector.hpp>
-#include <score/socom/service_interface_definition.hpp>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -51,11 +43,19 @@
 #include "score/assert.hpp"
 #include "score/dds_gateway/include/configparser/Config.h"
 #include "score/dds_gateway/include/error/DdsGwError.h"
+#include "score/gateway_ipc_binding/gateway_ipc_binding_client.hpp"
+#include "score/gateway_ipc_binding/gateway_ipc_binding_mw_com.hpp"
+#include "score/gateway_ipc_binding/gateway_ipc_binding_server.hpp"
 #include "score/json/json_parser.h"
 #include "score/mw/com/impl/generic_proxy.h"
 #include "score/mw/com/impl/generic_skeleton.h"
 #include "score/mw/com/runtime.h"
 #include "score/mw/log/logging.h"
+#include "score/socom/client_connector.hpp"
+#include "score/socom/error.hpp"
+#include "score/socom/runtime.hpp"
+#include "score/socom/server_connector.hpp"
+#include "score/socom/service_interface_definition.hpp"
 
 namespace dds_gateway::network {
 namespace {

@@ -1,0 +1,24 @@
+@startuml
+autonumber
+participant "SOCom" as T
+participant "GatewayRuntime" as R
+participant "RemoteServiceManager" as M
+participant "RemoteServiceInstance" as I
+participant "GenericSkeleton" as S
+participant "DynamicSerializer" as D
+participant "mw::com Consumer" as A
+T -> R: Accepted AVAILABLE snapshot
+R -> M: OnAvailability(key,true)
+M -> I: Offer()
+I -> S: OfferService()
+I -> I: Open delivery admission
+T -> R: Validated CDR
+R -> M: OnData(key,event,CDR)
+M -> I: ForwardEvent
+I -> I: Acquire delivery admission
+I -> S: Allocate native sample
+I -> D: Deserialize into native slot
+I -> S: Send native sample
+S -> A: Event notification
+I -> I: Release admission
+@enduml

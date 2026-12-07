@@ -1,0 +1,29 @@
+@startuml
+hide footbox
+autonumber
+participant "DDS Admin reader" as D
+participant OnAdminSampleAvailable as C
+participant "Availability registry" as R
+participant "SOCom availability sender" as T
+D -> C : serialized samples
+loop each sample
+C -> C : DecodeAdminTopicSample
+alt decode succeeds
+C -> C : insert known key
+C -> R : Update(key,state,epoch)
+alt accepted
+C -> C : lookup ServiceKey / check provider
+alt configured and expected
+C -> T : SendAvailability(index,state)
+T --> C : result
+else unknown or unexpected
+C -> C : skip forwarding
+end
+else stale/rejected
+C -> C : skip forwarding
+end
+else malformed
+C -> C : log and continue
+end
+end
+@enduml

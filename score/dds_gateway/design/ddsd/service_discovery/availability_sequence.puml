@@ -1,0 +1,27 @@
+@startuml
+hide footbox
+autonumber
+participant SocomTransport as L
+participant AdminTopicPublisher as P
+participant "Admin writer(s)" as W
+participant "Remote admin reader" as R
+participant AdminTopicSubscriber as A
+participant ServiceAvailabilityRegistry as G
+participant "Remote SocomTransport" as S
+L -> P: PublishAvailability(service, instance, provider, state)
+P -> P: find_admin_topic; prepare_payload
+loop matched domain contexts
+P -> W: write_cdr(encoded sample)
+W -> R: DDS sample
+end
+R -> A: OnAdminSampleAvailable(ctx, samples, count)
+loop samples
+A -> A: DecodeAdminTopicSample; remember key
+A -> G: Update(key, state, epoch)
+alt accepted and configured service/provider
+A -> S: SendAvailability(index, state == Available)
+else decode failure, stale or unconfigured
+A -> A: no forwarding
+end
+end
+@enduml

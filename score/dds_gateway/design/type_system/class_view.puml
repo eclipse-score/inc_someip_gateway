@@ -1,0 +1,60 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class TypeRegistry {
+  TypeRegistry()
+  ~TypeRegistry()
+  TypeRegistry()
+  TypeRegistry()
+  Add()
+  Find()
+  Size()
+  MaxCdrSize()
+  GetMaxCdrSize()
+  types_
+  max_cdr_size_
+}
+class TypeCompiler {
+}
+class CdrMemberLayout {
+}
+class DynamicMember {
+}
+class DynamicType {
+  ~DynamicType()
+  DynamicType()
+  DynamicType()
+  Id()
+  Name()
+  DdsTypeName()
+  DefaultRepresentation()
+  Alignment()
+  SizeBounds()
+  Members()
+  id_
+  name_
+  dds_type_name_
+  representation_
+  alignment_
+  members_
+  bounds_
+}
+class DataTypeKind {
+}
+class DataRepresentation {
+}
+class TypeSizeBounds {
+}
+class IDataType {
+  ~IDataType()
+  Id()
+  Name()
+  DdsTypeName()
+  DefaultRepresentation()
+  Alignment()
+  SizeBounds()
+  DefaultSerializedSize()
+}
+IDataType <|-- DynamicType
+TypeRegistry *-- DynamicType : types_
+@enduml

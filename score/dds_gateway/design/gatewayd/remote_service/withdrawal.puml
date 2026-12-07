@@ -1,0 +1,17 @@
+@startuml
+autonumber
+participant "SOCom" as T
+participant "RemoteServiceManager" as M
+participant "RemoteServiceInstance" as I
+participant "GenericSkeleton" as S
+T -> M: UNAVAILABLE
+M -> I: StopOffer
+I -> I: Close admission
+I -> I: Wait for in-flight deliveries
+I -> S: StopOfferService
+I -> I: Retain skeleton; offered=false
+T -> M: Fresh AVAILABLE
+M -> I: Offer
+I -> S: OfferService
+I -> I: Open admission
+@enduml

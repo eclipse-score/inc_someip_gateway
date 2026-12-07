@@ -1,0 +1,25 @@
+@startuml
+hide footbox
+autonumber
+actor Main
+participant DdsdRuntime as R
+participant IDdsStack as D
+participant SocomTransport as S
+participant "Admin reader(s)" as A
+participant DdsSubscribeService as Q
+participant DdsPublishService as P
+Main -> R: StopAndDrain()
+R -> R: wait for Starting/Stopping to finish
+R -> D: StopDispatchAndDrain()
+R -> S: StopIngressAndDrain()
+loop each admin reader
+R -> A: StopCallbacksAndDrain()
+end
+R -> Q: StopAndDrain()
+R -> P: StopAndDrain()
+R -> S: ReleaseResources()
+R --> Main: Stopped
+note over R: A reported drain failure stops the sequence
+and leaves lifecycle Failed.
+end note
+@enduml

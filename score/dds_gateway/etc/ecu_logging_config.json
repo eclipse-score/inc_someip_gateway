@@ -1,7 +1,0 @@
-{
- "ecuId": "ECU1",
-    "appId": "log",
-    "logLevel": "kInfo",
-    "logMode": "kConsole",
-    "logLevelThresholdConsole": "kInfo"
-}

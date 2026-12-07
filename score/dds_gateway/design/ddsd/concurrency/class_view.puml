@@ -1,0 +1,38 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class CallbackDrain {
+  CallbackDrain()
+  CallbackDrain()
+  fetch_add()
+  if()
+  in_flight_
+  mutex_
+  cv_
+}
+class CallbackAdmission {
+  bool()
+  admitted_
+}
+class CycloneDdsDispatcher {
+  CycloneDdsDispatcher()
+  ~CycloneDdsDispatcher()
+  Register()
+  Unregister()
+  Start()
+  StopAndDrain()
+  Run()
+  waitset_
+  stop_guard_
+  readers_
+  mutex_
+  worker_
+  stopping_
+  lifecycle_cv_
+  joining_
+  started_
+  triggered_
+}
+class Entry {
+}
+@enduml

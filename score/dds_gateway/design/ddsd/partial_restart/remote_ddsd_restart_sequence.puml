@@ -1,0 +1,17 @@
+@startuml
+autonumber
+participant "ECU A DDSD" as A
+participant "ECU B Admin subscriber" as B
+participant "ECU B SOCom" as T
+participant "ECU B Gatewayd" as G
+A -> B: AVAILABLE
+B -> T: Register true
+T -> G: Snapshot true; offer skeleton
+B -> B: Negative liveliness change; sweep domain
+B -> T: Register false
+T -> G: Snapshot false; drain and withdraw
+A -> B: Restart: fresh AVAILABLE
+B -> B: Validate epoch and provider
+B -> T: Register true
+T -> G: Snapshot true; reoffer
+@enduml
