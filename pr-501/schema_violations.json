@@ -1,6 +1,6 @@
 {
-  "validation_summary": "Schema validation completed with 0 warning(s) in 0.271 seconds. Validated 11259 needs/s.",
-  "validated_needs_per_second": 11259,
+  "validation_summary": "Schema validation completed with 0 warning(s) in 0.274 seconds. Validated 11136 needs/s.",
+  "validated_needs_per_second": 11136,
   "validated_needs_count": 3048,
   "validation_warnings": {}
 }
