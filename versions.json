@@ -74,5 +74,9 @@
   {
     "version": "pr-501",
     "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-501/"
+  },
+  {
+    "version": "pr-502",
+    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-502/"
   }
 ]
