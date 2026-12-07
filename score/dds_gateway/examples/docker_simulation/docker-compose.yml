@@ -1,0 +1,22 @@
+
+services:
+  ecu1_sender:
+    build:
+      context: .
+      network: host
+    container_name: ecu1_sender
+    environment:
+      # Point CycloneDDS to our new docker-friendly XML
+      - CYCLONEDDS_URI=file:///app/docker_dds.xml
+    # Allocate generous shared memory for the LoLa Provider
+    shm_size: '256mb'
+
+  ecu2_receiver:
+    build:
+      context: .
+      network: host
+    container_name: ecu2_receiver
+    environment:
+      - CYCLONEDDS_URI=file:///app/docker_dds.xml
+    # Allocate generous shared memory for the LoLa Consumer
+    shm_size: '256mb'

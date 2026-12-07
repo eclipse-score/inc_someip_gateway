@@ -1,0 +1,92 @@
+{
+  "provider_id": 20001,
+  "ipc": {
+    "channel_name": "set_by_the_test",
+    "max_ipc_message_bytes": 32768,
+    "min_slots_per_service": 2,
+    "max_slots_per_service": 16,
+    "max_total_shm_bytes": 0
+  },
+  "dataTypes": [
+    {
+      "id": "DoorStatus",
+      "dds_type_name": "com::example::DoorStatus",
+      "default_representation": "XCDR1",
+      "typeDefinition": [
+        { "name": "door_id", "kind": "uint8" },
+        { "name": "is_open", "kind": "bool" }
+      ]
+    },
+    {
+      "id": "AlignmentProbe",
+      "dds_type_name": "test::AlignmentProbe",
+      "default_representation": "XCDR1",
+      "typeDefinition": [
+        { "name": "u8_first", "kind": "uint8" },
+        { "name": "u32", "kind": "uint32" },
+        { "name": "u8_second", "kind": "uint8" },
+        { "name": "u16", "kind": "uint16" },
+        { "name": "u64", "kind": "uint64" },
+        { "name": "flag", "kind": "bool" }
+      ]
+    }
+  ],
+  "mwcomToDdsRoutes": [
+    {
+      "instance_specifier": "app_a/DoorStatus",
+      "service_id": 100,
+      "instance_id": 1,
+      "events": [
+        {
+          "event_id": 1,
+          "event_name": "DoorEvent",
+          "data_type_id": "DoorStatus",
+          "queue_depth": 1,
+          "dds_endpoint": { "domain_ids": [0], "topic_name": "test/app_a/door" }
+        }
+      ]
+    },
+    {
+      "instance_specifier": "probe/Probe1",
+      "service_id": 200,
+      "instance_id": 1,
+      "events": [
+        {
+          "event_id": 1,
+          "event_name": "DoorEvent",
+          "data_type_id": "DoorStatus",
+          "queue_depth": 1,
+          "dds_endpoint": { "domain_ids": [0], "topic_name": "test/probe1/door" }
+        },
+        {
+          "event_id": 2,
+          "event_name": "ProbeEvent",
+          "data_type_id": "AlignmentProbe",
+          "queue_depth": 1,
+          "dds_endpoint": { "domain_ids": [0], "topic_name": "test/probe1/probe" }
+        }
+      ]
+    },
+    {
+      "instance_specifier": "probe/Probe2",
+      "service_id": 200,
+      "instance_id": 2,
+      "events": [
+        {
+          "event_id": 1,
+          "event_name": "DoorEvent",
+          "data_type_id": "DoorStatus",
+          "queue_depth": 1,
+          "dds_endpoint": { "domain_ids": [0], "topic_name": "test/probe2/door" }
+        },
+        {
+          "event_id": 2,
+          "event_name": "ProbeEvent",
+          "data_type_id": "AlignmentProbe",
+          "queue_depth": 1,
+          "dds_endpoint": { "domain_ids": [0], "topic_name": "test/probe2/probe" }
+        }
+      ]
+    }
+  ]
+}
