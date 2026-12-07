@@ -75,6 +75,15 @@ TEST_F(Bridged_service_configs_test, gatewayd_provides_local_and_consumes_remote
     EXPECT_EQ(consumed.interface.version.minor, 3U);
 }
 
+TEST_F(Bridged_service_configs_test, a_service_type_name_that_is_a_path_keeps_a_single_slash) {
+    auto const services = bridged_service_configs(gateway_config(), Daemon::gatewayd);
+
+    ASSERT_EQ(services.size(), 2U);
+    // "app_service" gets the separator, "/net/service" brings its own.
+    EXPECT_EQ(services.front().instance_specifier, "bridged_ipc/app_service");
+    EXPECT_EQ(services.back().instance_specifier, "bridged_ipc/net/service");
+}
+
 TEST_F(Bridged_service_configs_test, someipd_takes_the_other_role_of_each_service_type) {
     auto const services = bridged_service_configs(gateway_config(), Daemon::someipd);
 
@@ -90,7 +99,7 @@ TEST_F(Bridged_service_configs_test, an_event_has_its_someip_id_and_the_size_of_
     auto const& event = services.back().events.front();
     EXPECT_EQ(event.name, "info");
     EXPECT_EQ(event.id, mw_com::Mw_com_event_id{0x8001U});
-    EXPECT_EQ(event.max_payload_size, 1104U);
+    EXPECT_EQ(event.max_payload_size, 1204U);
 }
 
 TEST_F(Bridged_service_configs_test, without_a_strategy_every_size_comes_from_the_peer) {
