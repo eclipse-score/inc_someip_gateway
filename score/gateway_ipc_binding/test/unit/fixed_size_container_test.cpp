@@ -116,8 +116,7 @@ void ExpectEqNoexceptWhenFixed(C const& lhs, C const& rhs) {
     }
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST(FixedSizeContainerTest, DISABLED_DefaultAndValueInitializationZeroSizeAndStorage) {
+TEST(FixedSizeContainerTest, DefaultAndValueInitializationZeroSizeAndStorage) {
     ByteContainer unbraced;
     EXPECT_EQ(unbraced.size, kZeroCapacity);
     EXPECT_TRUE(unbraced.empty());
@@ -149,8 +148,7 @@ TEST(FixedSizeContainerTest, DISABLED_DefaultAndValueInitializationZeroSizeAndSt
     EXPECT_TRUE(zero_cap.empty());
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST(FixedSizeContainerTest, DISABLED_ArrayConstructionCopiesElementsAndZeroesTrailingSlots) {
+TEST(FixedSizeContainerTest, ArrayConstructionCopiesElementsAndZeroesTrailingSlots) {
     alignas(WordContainer) std::array<std::byte, sizeof(WordContainer)> dirty_storage{};
 
     dirty_storage.fill(kDirtyStorageByte);
@@ -188,8 +186,7 @@ TEST(FixedSizeContainerTest, DISABLED_ArrayConstructionCopiesElementsAndZeroesTr
     full->~WordContainer();
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST(FixedSizeContainerTest, DISABLED_InitializerListConstructionAcrossCapacitySeams) {
+TEST(FixedSizeContainerTest, InitializerListConstructionAcrossCapacitySeams) {
     alignas(WordContainer) std::array<std::byte, sizeof(WordContainer)> dirty_storage{};
 
     dirty_storage.fill(kDirtyStorageByte);
@@ -235,9 +232,7 @@ TEST(FixedSizeContainerTest, DISABLED_InitializerListConstructionAcrossCapacityS
     EXPECT_EQ(full_list.data[3], kWord3);
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST(FixedSizeContainerTest,
-     DISABLED_EqualityAndInequalityRespectActivePrefixSignBitAndCorruptedSize) {
+TEST(FixedSizeContainerTest, EqualityAndInequalityRespectActivePrefixSignBitAndCorruptedSize) {
     EXPECT_TRUE((HasInequalityOperator<ByteContainer>::value));
 
     ByteContainer lhs{kLowByte, kMaxSignedPositiveByte};
