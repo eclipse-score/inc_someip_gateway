@@ -40,6 +40,7 @@ Used Components
    :security: NO
    :safety: ASIL_B
    :status: valid
+   :maturity: preview
    :includes: comp__gatewayd, comp__gateway_ipc_binding, comp__socom, comp__serializer, comp__null_serializer, comp__someipd, comp__someip, comp__config
 
 - **ASIL_B Side (Gateway, IPC Binding, Abstraction, and Serialization)**:
