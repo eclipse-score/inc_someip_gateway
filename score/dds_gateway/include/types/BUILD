@@ -8,7 +8,6 @@ cc_library(
         "GatewayTypes.h",
         "TypeHelpers.h",
     ],
-    includes = ["../.."],
     visibility = ["//visibility:public"],
 )
 cc_library(
@@ -16,7 +15,6 @@ cc_library(
     hdrs = [
         "TypeRegistry.h",
     ],
-    includes = ["../.."],
     visibility = ["//visibility:public"],
     deps = [
         ":dds_types_lib",
@@ -30,7 +28,6 @@ cc_library(
         "TypeCompiler.h",
         "TypeRegistryBuilder.h",
     ],
-    includes = ["../.."],
     visibility = ["//visibility:public"],
     deps = [
         ":dds_types_lib",

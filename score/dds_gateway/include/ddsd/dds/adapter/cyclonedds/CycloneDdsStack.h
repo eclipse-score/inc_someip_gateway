@@ -13,7 +13,7 @@
 #ifndef CYCLONEDDS_ADAPTER_CYCLONEDDSSTACK_H
 #define CYCLONEDDS_ADAPTER_CYCLONEDDSSTACK_H
 
-#include "dds/IDdsStack.h"
+#include "score/dds_gateway/include/ddsd/dds/IDdsStack.h"
 #include <vector>
 #include "score/dds_gateway/include/ddsd/dds/adapter/cyclonedds/CycloneDdsParticipant.h"
 

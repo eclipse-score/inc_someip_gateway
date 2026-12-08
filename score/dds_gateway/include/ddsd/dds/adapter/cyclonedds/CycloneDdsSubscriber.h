@@ -14,7 +14,7 @@
 #ifndef DDS_GATEWAY_DDSD_DDS_ADAPTER_CYCLONEDDS_CYCLONEDDSSUBSCRIBER_H
 #define DDS_GATEWAY_DDSD_DDS_ADAPTER_CYCLONEDDS_CYCLONEDDSSUBSCRIBER_H
 
-#include "dds/IDdsSubscriber.h"
+#include "score/dds_gateway/include/ddsd/dds/IDdsSubscriber.h"
 #include "score/dds_gateway/include/ddsd/dds/adapter/cyclonedds/CycloneDdsParticipant.h"
 extern "C" {
 #include <dds/dds.h>

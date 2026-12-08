@@ -17,7 +17,7 @@
 #include <memory>
 #include "score/dds_gateway/include/ddsd/dds/adapter/cyclonedds/CycloneDdsDispatcher.h"
 
-#include "dds/IDdsParticipant.h"
+#include "score/dds_gateway/include/ddsd/dds/IDdsParticipant.h"
 #include "score/mw/log/logging.h"
 #include <unordered_set>
 #include <string>

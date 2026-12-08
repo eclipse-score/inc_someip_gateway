@@ -10,7 +10,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
-#include "dds/factory/DdsStackFactory.h"
+#include "score/dds_gateway/include/ddsd/dds/factory/DdsStackFactory.h"
 #include "score/dds_gateway/include/configparser/ConfigParser.h"
 #include "score/dds_gateway/include/ddsd/DdsdRuntime.h"
 #include "score/dds_gateway/include/types/TypeRegistryBuilder.h"

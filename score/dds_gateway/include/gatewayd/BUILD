@@ -9,7 +9,6 @@ cc_library(
         "RemoteServiceInstance.h",
         "RemoteServiceManager.h",
     ],
-    includes = ["../.."],
     visibility = ["//visibility:public"],
     deps = [
         "//score/dds_gateway/include/runtime:runtime_capacity_header",

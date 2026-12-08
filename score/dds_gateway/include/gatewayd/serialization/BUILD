@@ -4,7 +4,6 @@ cc_library(
     hdrs = [
         "DynamicSerializer.h",
     ],
-    includes = ["../../.."],
     visibility = ["//visibility:public"],
     deps = [
         "//score/dds_gateway/include/types:dds_types_lib",
@@ -16,7 +15,6 @@ cc_library(
     hdrs = [
         "DynamicSerializer.h",
     ],
-    includes = ["../../.."],
     visibility = ["//visibility:public"],
     deps = [
         "//score/dds_gateway/include/types:dds_types_lib",

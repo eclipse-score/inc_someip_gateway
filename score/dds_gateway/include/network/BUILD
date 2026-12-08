@@ -10,7 +10,6 @@ cc_library(
         "TransportSender.h",
         "TransportSample.h",
     ],
-    includes = ["../.."],
     visibility = ["//visibility:public"],
     deps = [
         "//score/dds_gateway/include/runtime:runtime_capacity_header",
@@ -25,7 +24,6 @@ cc_library(
     hdrs = [
         "SocomTransport.h",
     ],
-    includes = ["../.."],
     visibility = ["//visibility:public"],
     deps = [
         ":GatewayTransport_headers",

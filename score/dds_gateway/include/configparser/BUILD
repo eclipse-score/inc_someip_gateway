@@ -5,7 +5,6 @@ cc_library(
         "Config.h",
         "ConfigParser.h",
     ],
-    includes = ["../.."],
     visibility = ["//visibility:public"],
     deps = [
         "@score_baselibs//score/result",

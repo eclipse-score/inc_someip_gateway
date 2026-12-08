@@ -2,7 +2,6 @@ load("@rules_cc//cc:defs.bzl", "cc_library")
 cc_library(
     name = "configparser_lib",
     srcs = ["ConfigParser.cpp"],
-    includes = [".."],
     visibility = ["//visibility:public"],
     deps = [
         "@score_baselibs//score/json",

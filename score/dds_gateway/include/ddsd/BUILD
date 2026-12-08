@@ -20,7 +20,6 @@ cc_library(
         "DdsSubscribeService.h",
         "SocomSampleSink.h",
     ],
-    includes = ["include"],
     visibility = ["//visibility:public"],
     deps = [
         ":callback_drain_header",
@@ -36,7 +35,6 @@ cc_library(
     hdrs = [
         "DdsdRuntime.h",
     ],
-    includes = ["include"],
     visibility = ["//visibility:public"],
     deps = [
         ":Ddsd_headers",

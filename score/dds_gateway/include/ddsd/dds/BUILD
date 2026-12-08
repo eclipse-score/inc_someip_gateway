@@ -16,16 +16,12 @@ cc_library(
     deps = [
         "@score_communication//score/mw/com:com",
     ],
-    includes = ["include"],
 
     visibility = ["//visibility:public"],
 )
 cc_library(
     name = "dds_types_lib",
     hdrs = ["IDataType.h"],
-    includes = [
-        "..",
-    ],
     visibility = ["//visibility:public"],
     deps = [
         "@score_communication//score/mw/com:com",

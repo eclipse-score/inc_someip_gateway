@@ -6,7 +6,6 @@ cc_library(
         "DdsStackFactory.h",
     ],
 
-    includes = ["include"],
 
     deps = [
         "//score/dds_gateway/include/ddsd/dds:dds_interfaces",

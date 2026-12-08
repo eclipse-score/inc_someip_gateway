@@ -5,6 +5,5 @@ cc_library(
     hdrs = [
         "RuntimeCapacity.h",
     ],
-    includes = ["../.."],
     visibility = ["//visibility:public"],
 )

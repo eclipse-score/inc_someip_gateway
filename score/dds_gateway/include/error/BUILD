@@ -4,7 +4,6 @@ cc_library(
     hdrs = [
         "DdsGwError.h",
     ],
-    includes = [".."],
     visibility = ["//visibility:public"],
      deps = [
         "@score_baselibs//score/result",

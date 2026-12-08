@@ -13,7 +13,6 @@ cc_library(
         "CycloneDdsSubscriber.h",
     ],
 
-    includes = ["include"],
 
     deps = [
         "//score/dds_gateway/include/ddsd:callback_drain_header",

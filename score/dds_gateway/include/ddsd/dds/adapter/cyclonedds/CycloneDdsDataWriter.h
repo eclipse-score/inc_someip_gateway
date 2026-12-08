@@ -17,9 +17,8 @@
 #include <cstddef>
 #include <mutex>
 
-#include "dds/IDdsPublisher.h"
+#include "score/dds_gateway/include/ddsd/dds/IDdsPublisher.h"
 #include "score/dds_gateway/include/ddsd/dds/adapter/cyclonedds/CycloneDdsParticipant.h"
-//#include "dds/IDdsDataWriter.h"
 extern "C" {
 #include <dds/dds.h>
 }

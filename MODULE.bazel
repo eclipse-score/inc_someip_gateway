@@ -333,9 +333,6 @@ git_override(
 # ============================================================================
 # Base Libraries
 # ============================================================================
-bazel_dep(name = "nlohmann_json", version = "3.12.0.bcr.1")
-
-
 bazel_dep(name = "score_baselibs", version = "0.2.18")
 git_override(
     module_name = "score_baselibs",
