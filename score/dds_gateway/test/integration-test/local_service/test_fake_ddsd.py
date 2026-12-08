@@ -82,7 +82,7 @@ class WithFakeDdsd(kit.LocalServiceTestCase):
                 return {kit.xcdr1_bytes(layout, value).hex() for value in kit.published_values(publisher, type_name)}
 
             # The publisher prints a value right after sending it: its line may still be on the way.
-            self.assertTrue(publisher.wait_until(lambda: cdr in expected(), timeout=2.0),
+            self.assertTrue(publisher.wait_until(lambda: cdr in expected()),
                             "{} {} is not the XCDR1 of any published value; expected one of {}".format(
                                 type_name, cdr, sorted(expected())[:3]))
 

@@ -25,11 +25,11 @@
 #  * fake_ddsd_test:         with a fake ddsd (the real transport in the ddsd role, no DDS):
 #                            the link, the offers, and the serialized XCDR1 bytes.
 #
-# Tags:
-#  * "local": several cooperating processes that use /dev/shm (LoLa and the transport's
-#    shared memory) and abstract unix sockets: they must run outside the sandbox.
-#  * "exclusive": LoLa's shared-memory names of the test services are global on the
-#    machine, so no other test may run at the same time.
+# Isolation: each test runs in Bazel's sandbox. The sandbox gives the test a private /dev/shm
+# and /tmp (.bazelrc: --sandbox_tmpfs_path) for LoLa's and the transport's shared memory, and
+# the tag "block-network" gives it a private network namespace, which also makes the abstract
+# Unix sockets private. So the tests can run in parallel, like the tests of
+# score/gateway_ipc_binding.
 
 load("@rules_cc//cc:defs.bzl", "cc_binary")
 load("@rules_python//python:defs.bzl", "py_library", "py_test")
@@ -97,10 +97,7 @@ py_test(
     args = _COMMON_ARGS,
     data = _COMMON_DATA,
     main = "test_local_service.py",
-    tags = [
-        "exclusive",
-        "local",
-    ],
+    tags = ["block-network"],
     deps = [":local_service_kit"],
 )
 
@@ -118,10 +115,7 @@ py_test(
         _PROBE,
     ],
     main = "test_discovery_threads.py",
-    tags = [
-        "exclusive",
-        "local",
-    ],
+    tags = ["block-network"],
     deps = [":local_service_kit"],
 )
 
@@ -139,10 +133,7 @@ py_test(
         _PROBE,
     ],
     main = "test_sample_logs.py",
-    tags = [
-        "exclusive",
-        "local",
-    ],
+    tags = ["block-network"],
     deps = [":local_service_kit"],
 )
 
@@ -162,9 +153,6 @@ py_test(
         _PROBE,
     ],
     main = "test_fake_ddsd.py",
-    tags = [
-        "exclusive",
-        "local",
-    ],
+    tags = ["block-network"],
     deps = [":local_service_kit"],
 )

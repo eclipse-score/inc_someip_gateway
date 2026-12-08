@@ -75,7 +75,7 @@ class SamplesFromMwcom(kit.LocalServiceTestCase):
             self.assertEqual(size, layout["size"], "native size of {}".format(type_name))
             self.assertEqual(len(dump), layout["size"])
             # The publisher prints a value right after sending it: its line may still be on the way.
-            self.assertTrue(publisher.wait_until(lambda: value in published_values(publisher, type_name), timeout=2.0),
+            self.assertTrue(publisher.wait_until(lambda: value in published_values(publisher, type_name)),
                             "gatewayd decoded {} {}, which {} never published".format(type_name, value, publisher.name))
             for offset, expected in native_bytes(layout, value).items():
                 self.assertEqual(dump[offset:offset + len(expected)].hex(" "), expected.hex(" "),
