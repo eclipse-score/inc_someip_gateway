@@ -84,8 +84,9 @@ void Routing::SetLocalOffer(score::mw_someip_config::ServiceType const& service_
     auto const service = service_type.service_id();
     bool const changed =
         offered ? wanted_offers_.insert(service).second : (wanted_offers_.erase(service) != 0U);
-    if (!changed || !IsRegistered() || (services_with_events_.count(service) == 0U)) {
-        // Nothing to do, or SetupOfferings() applies the wish later.
+    if (!changed ||
+        (offered && (!IsRegistered() || (services_with_events_.count(service) == 0U)))) {
+        // Defer offers only; withdrawals must also clear vsomeip's pending offers.
         return;
     }
     for (auto const* const instance : *service_type.local_service_instances()) {
