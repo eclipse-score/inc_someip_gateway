@@ -297,7 +297,7 @@ exports_files(["flamegraph.pl", "stackcollapse-perf.pl"])
 # Documentation
 # ============================================================================
 bazel_dep(name = "download_utils", version = "1.2.2", dev_dependency = False)
-bazel_dep(name = "score_docs_as_code", version = "9.2.0")
+bazel_dep(name = "score_docs_as_code", version = "10.0.0")
 bazel_dep(name = "score_platform", version = "0.7.9")
 bazel_dep(name = "score_process_description", version = "2.2.5")
 
