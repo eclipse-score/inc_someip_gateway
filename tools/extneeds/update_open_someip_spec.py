@@ -22,20 +22,11 @@ import subprocess
 from pathlib import Path
 from urllib import error, request
 
-from open_someip_spec_pin import replace_module_pin, validate_commit, validate_integrity
+from open_someip_spec_pin import extract_spec_repo, replace_module_pin, validate_commit, validate_integrity
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE_BAZEL = ROOT / "MODULE.bazel"
-DOCS_CONF = ROOT / "docs" / "conf.py"
-SPEC_REPO_PATTERN = re.compile(r'(?m)^SPEC_REPO = "(?P<repo>https://github\.com/[^\"]+)"$')
 SOURCE_DOC_PATTERN = re.compile(r"[a-z0-9-]+")
-
-
-def extract_spec_repo(content: str) -> str:
-    matches = list(SPEC_REPO_PATTERN.finditer(content))
-    if len(matches) != 1:
-        raise ValueError(f"expected exactly one Open SOME/IP repository URL in docs/conf.py; found {len(matches)}")
-    return matches[0].group("repo").rstrip("/")
 
 
 def _fetch_upstream_file(url: str) -> bytes:
@@ -124,17 +115,16 @@ def _bazel_source_dir(bazel_args: list[str]) -> Path:
     return source_dir
 
 
-def _archive_integrity(commit: str, docs_content: str) -> str:
-    archive = _fetch_upstream_file(f"{extract_spec_repo(docs_content)}/archive/{commit}.tar.gz")
+def _archive_integrity(commit: str, module_content: str) -> str:
+    archive = _fetch_upstream_file(f"{extract_spec_repo(module_content)}/archive/{commit}.tar.gz")
     return "sha256-" + base64.b64encode(hashlib.sha256(archive).digest()).decode()
 
 
 def _update_module_pin(commit: str, integrity: str | None) -> None:
     module_content = MODULE_BAZEL.read_text(encoding="utf-8")
-    docs_content = DOCS_CONF.read_text(encoding="utf-8")
 
     if integrity is None:
-        integrity = _archive_integrity(commit, docs_content)
+        integrity = _archive_integrity(commit, module_content)
         print(f"Computed archive integrity {integrity}; review it in the MODULE.bazel diff.", flush=True)
     updated_module = replace_module_pin(module_content, commit, integrity)
 
@@ -211,7 +201,7 @@ def main() -> None:
 
     print(
         f"Updated the Open SOME/IP archive pin to {args.commit} in MODULE.bazel. "
-        "The requirements generator reads its source-link commit from that pin.",
+        "The requirements generator reads its source-link repository and commit from that file.",
         flush=True,
     )
     try:
