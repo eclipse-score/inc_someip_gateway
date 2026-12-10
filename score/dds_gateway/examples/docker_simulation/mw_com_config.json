@@ -1,0 +1,238 @@
+{
+  "global": {
+    "applicationID": 20001
+  },
+  "serviceTypes": [
+    {
+      "serviceTypeName": "/apps/DoorStatus",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 100,
+          "events": [
+            {
+              "eventName": "DoorEvent",
+              "eventId": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "serviceTypeName": "/apps/WindowService",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 101,
+          "events": [
+            {
+              "eventName": "WindowEvent",
+              "eventId": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "serviceTypeName": "/gateway/DdsMessageTransfer",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 200,
+          "events": [
+            {
+              "eventName": "message",
+              "eventId": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "serviceTypeName": "/score/someip/SomeipdService",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 6400,
+          "methods": [
+            {
+              "methodName": "AddServiceConfiguration",
+              "methodId": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "serviceInstances": [
+    {
+      "instanceSpecifier": "app_a/DoorStatus",
+      "serviceTypeName": "/apps/DoorStatus",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 1,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            {
+              "eventName": "DoorEvent",
+              "numberOfSampleSlots": 5,
+              "maxSubscribers": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "instanceSpecifier": "app_a/WindowService",
+      "serviceTypeName": "/apps/WindowService",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 1,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            {
+              "eventName": "WindowEvent",
+              "numberOfSampleSlots": 5,
+              "maxSubscribers": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "instanceSpecifier": "app_b/DoorStatus",
+      "serviceTypeName": "/apps/DoorStatus",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 4,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            {
+              "eventName": "DoorEvent",
+              "numberOfSampleSlots": 5,
+              "maxSubscribers": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "instanceSpecifier": "app_b/WindowService",
+      "serviceTypeName": "/apps/WindowService",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 5,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            {
+              "eventName": "WindowEvent",
+              "numberOfSampleSlots": 5,
+              "maxSubscribers": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "instanceSpecifier": "gatewayd/ddsd_messages",
+      "serviceTypeName": "/gateway/DdsMessageTransfer",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 2,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            {
+              "eventName": "message",
+              "numberOfSampleSlots": 10,
+              "maxSubscribers": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "instanceSpecifier": "ddsd/gatewayd_messages",
+      "serviceTypeName": "/gateway/DdsMessageTransfer",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 3,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            {
+              "eventName": "message",
+              "numberOfSampleSlots": 10,
+              "maxSubscribers": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "instanceSpecifier": "dds_gateway_ipc",
+      "serviceTypeName": "/score/someip/SomeipdService",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 1,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "methods": [
+            {
+              "methodName": "AddServiceConfiguration",
+              "queueSize": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

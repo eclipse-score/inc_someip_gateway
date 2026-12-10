@@ -1,0 +1,103 @@
+{
+  "limits": {
+    "max_types": 8,
+    "max_fields_per_type": 8,
+    "max_routes": 8,
+    "max_mwcom_sample_bytes": 4096
+  },
+
+  "dataTypes": [
+    {
+      "id": "DoorStatus",
+      "dds_type_name": "com::example::DoorStatus",
+      "default_representation": "XCDR1",
+      "typeDefinition": [
+        { "name": "door_id", "kind": "uint8" },
+        { "name": "is_open", "kind": "bool" }
+      ]
+    },
+    {
+      "id": "WindowStatus",
+      "dds_type_name": "com::example::WindowStatus",
+      "default_representation": "XCDR1",
+      "typeDefinition": [
+        { "name": "window_id", "kind": "uint8" },
+        { "name": "is_open", "kind": "bool" }
+      ]
+    }
+  ],
+
+  "ddsToMwcomRoutes": [
+    {
+      "instance_specifier": "app_b/DoorStatus",
+      "service_id": 100,
+      "events": [
+        {
+          "event_id": 1,
+          "event_name": "DoorEvent",
+          "data_type_id": "DoorStatus",
+          "queue_depth": 1,
+          "source": {
+            "domain_id": 0,
+            "topic_name": "vehicle/door_status_from_dds"
+          }
+        }
+      ]
+    },
+    {
+      "instance_specifier": "app_b/WindowService",
+      "service_id": 101,
+      "events": [
+        {
+          "event_id": 1,
+          "event_name": "WindowEvent",
+          "data_type_id": "WindowStatus",
+          "queue_depth": 1,
+          "source": {
+            "domain_id": 0,
+            "topic_name": "vehicle/window_status_from_dds"
+          }
+        }
+      ]
+    }
+  ],
+
+  "//": "App A (app_a/DoorStatus, DoorEvent) -> gatewayd -> DDS domain 0, topic vehicle/door_status",
+  "mwcomToDdsRoutes": [
+    {
+      "instance_specifier": "app_a/DoorStatus",
+      "service_id": 100,
+      "events": [
+        {
+          "event_id": 1,
+          "event_name": "DoorEvent",
+          "data_type_id": "DoorStatus",
+          "queue_depth": 1,
+          "destination": {
+            "domain_id": 0,
+            "topic_name": "vehicle/door_status"
+          }
+        }
+      ]
+    },
+    {
+      "instance_specifier": "app_a/WindowService",
+      "service_id": 101,
+      "events": [
+        {
+          "event_id": 1,
+          "event_name": "WindowEvent",
+          "data_type_id": "WindowStatus",
+          "queue_depth": 1,
+          "destination": {
+            "domain_id": 0,
+            "topic_name": "vehicle/window_status"
+          }
+        }
+      ]
+    }
+  ]
+}
+
+
+      

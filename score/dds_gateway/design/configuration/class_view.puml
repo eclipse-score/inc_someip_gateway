@@ -1,0 +1,47 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class DdsEndpoint {
+}
+class MwcomEndpoint {
+}
+class AdminTopicInfo {
+}
+class ExplicitServiceDiscoveryConfig {
+}
+class RouteInfo {
+}
+class EventGroup {
+}
+class ServiceGroup {
+}
+class TypeDefinition {
+}
+class TypeSizing {
+}
+class ParsedConfig {
+}
+class ParsedGatewayConfiguration {
+}
+class ConfigParser {
+  Parse()
+  ParseTransport()
+  ParseTypes()
+  ParseRoutes()
+  ParseExplicitServiceDiscovery()
+  BuildServiceGroups()
+  BuildTransportKeys()
+  Validate()
+  BuildCapacity()
+}
+class RuntimeCapacity {
+}
+class SdKey {
+}
+class TransportRole {
+}
+class TransportConfig {
+}
+class TransportDirection {
+}
+@enduml

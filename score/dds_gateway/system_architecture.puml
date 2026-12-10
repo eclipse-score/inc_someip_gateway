@@ -1,0 +1,46 @@
+@startuml
+
+left to right direction
+
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #526475
+skinparam ArrowThickness 1.5
+skinparam componentStyle rectangle
+
+skinparam component {
+    BackgroundColor #E8EDF3
+    BorderColor #64748B
+    FontColor #243447
+}
+
+component "mw::com\nApplication" as App1
+
+component "Gatewayd\n(ASIL-B)" as GW1 #CCE8E4
+
+component "DDSD\n(QM)" as DDS1 #F8E4C5
+
+cloud "Ethernet\nDDS / RTPS" as Network #DFE9F7
+
+component "DDSD\n(QM)" as DDS2 #F8E4C5
+
+component "Gatewayd\n(ASIL-B)" as GW2 #CCE8E4
+
+component "mw::com\nApplication" as App2
+
+App1 <--> GW1 : mw::com\n(LoLa)
+
+GW1 <--> DDS1 : SOCom (mw::com)\n+ native heartbeat SHM
+
+DDS1 <--> Network
+
+Network <--> DDS2
+
+DDS2 <--> GW2 : SOCom (mw::com)\n+ native heartbeat SHM
+
+GW2 <--> App2 : mw::com\n(LoLa)
+
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+participant "Data callback" as D
+participant RemoteServiceInstance as I
+participant "Availability callback" as W
+participant GenericSkeleton as S
+D -> I: BeginDelivery
+D -> S: Allocate
+W -> I: StopOffer
+I -> I: Close admission and wait
+D -> S: Deserialize and Send
+D -> I: EndDelivery
+I -> S: StopOfferService
+I --> W: Withdrawal complete
+@enduml

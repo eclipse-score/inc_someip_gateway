@@ -1,0 +1,40 @@
+@startuml
+hide footbox
+autonumber
+participant CycloneDdsDispatcher as D
+participant CycloneDdsDataReader as R
+participant CycloneDDS as C
+participant SocomSampleSink as S
+participant SocomTransport as T
+participant "SOCom peer" as P
+D -> R: DispatchData()
+R -> C: dds_takecdr(..., 1, ...)
+alt valid sample
+R -> S: Acquire(total_size, target)
+S -> T: MaxPayloadBytes(index)
+S -> T: Allocate(index, event)
+alt acquired
+S --> R: writable payload region
+loop each serialized fragment
+R -> C: ddsi_serdata_to_ser_ref(...)
+R -> R: validate fragment and memcpy
+R -> C: ddsi_serdata_to_ser_unref(...)
+end
+R -> C: ddsi_serdata_unref(sd)
+alt all fragments valid
+R -> S: Commit(copied)
+S -> T: SendSample(index, event, move(sample), bytes)
+T -> P: SOCom event send (if admitted)
+T --> S: result
+else invalid fragment
+R -> S: Abort()
+end
+else allocation rejected
+R -> C: ddsi_serdata_unref(sd)
+end
+else invalid data
+R -> C: ddsi_serdata_unref(sd)
+else no sample or take error
+R --> D: no forwarding
+end
+@enduml

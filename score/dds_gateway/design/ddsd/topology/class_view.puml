@@ -1,0 +1,15 @@
+@startuml
+class DomainContext
+class DdsdRuntime
+class IDdsStack
+class IDdsParticipant
+class IDdsPublisher
+class IDdsSubscriber
+class IDdsTopic
+DdsdRuntime *-- DomainContext
+DomainContext --> IDdsParticipant
+DomainContext --> IDdsPublisher
+DomainContext --> IDdsSubscriber
+IDdsStack ..> IDdsParticipant : creates
+IDdsParticipant ..> IDdsTopic : creates
+@enduml

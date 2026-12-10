@@ -1,0 +1,28 @@
+@startuml
+hide footbox
+autonumber
+participant GenericProxy as P
+participant LocalServiceInstance as I
+participant DynamicSerializer as S
+participant SocomTransport as T
+P -> I : receive handler / OnEvent
+I -> P : GetNewSamples
+loop native samples
+P -> I : sample callback
+I -> I : BeginForward
+alt admitted
+I -> T : Allocate(service_index)
+alt allocation succeeds
+I -> S : Serialize(native, CDR span)
+alt serialization succeeds
+I -> T : SendSerialized(index,event,sample,size)
+else failure
+I -> I : release sample by scope
+end
+end
+I -> I : EndForward
+else not admitted
+I -> I : skip sample
+end
+end
+@enduml

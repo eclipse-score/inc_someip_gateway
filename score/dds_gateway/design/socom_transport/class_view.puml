@@ -1,0 +1,142 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class SocomTransport {
+  Create()
+  ~SocomTransport()
+  SocomTransport()
+  PrepareStorage()
+  SetAvailabilityHandler()
+  SetDataHandler()
+  SetLinkDownHandler()
+  SetLinkUpHandler()
+  Start()
+  StopIngressAndDrain()
+  ReleaseResources()
+  StopAndDrain()
+  SendAvailability()
+  Allocate()
+  SendSample()
+  MaxPayloadBytes()
+  IsReady()
+  SocomTransport()
+  ValidateConfiguration()
+  CreateRuntime()
+  CreateSharedMemoryConfiguration()
+  CreateBinding()
+  CreateDataConnectors()
+  CreateDiscoveryConnectors()
+  ActivateBinding()
+  RollbackStartup()
+  ResubscribeIfNeeded()
+  ReevaluateReadiness()
+  OnDdsDataIpc()
+  OnAvailabilityIpc()
+  OnDdsdDisconnected()
+  OnDdsdConnected()
+  TryEnterCallback()
+  LeaveCallback()
+  TryEnterSend()
+  LeaveSend()
+  RegisterOutstandingSample()
+  ReleaseOutstandingSample()
+  ReleaseSampleLease()
+  StartConnectionMonitor()
+  StopConnectionMonitor()
+  ConnectionMonitorLoop()
+  role_
+  config_
+  impl_
+  availability_handler_
+  data_handler_
+  link_down_handler_
+  link_up_handler_
+  lifecycle_mutex_
+  callback_mutex_
+  sd_mutex_
+  callback_drained_
+  in_flight_callbacks_
+  accepting_callbacks_
+  send_mutex_
+  send_drained_
+  in_flight_sends_
+  accepting_sends_
+  outstanding_samples_
+  connection_monitor_thread_
+  connection_monitor_stop_
+  connection_monitor_mutex_
+  connection_monitor_cv_
+  connected_
+  subscribed_
+  peer_subscribed_
+  prepared_
+  started_
+  stopping_
+  ingress_stopped_
+  resources_released_
+}
+class Impl {
+  PrepareHeartbeat()
+  TryBindHeartbeat()
+  RunHeartbeat()
+  StopHeartbeat()
+  DestroyHeartbeat()
+  heartbeat_revision
+  heartbeat_fresh
+  heartbeat_thread
+}
+class TransportSender {
+  TransportSender()
+  ~TransportSender()
+  TransportSender()
+  Allocate()
+  SendSample()
+  MaxPayloadBytes()
+  IsReady()
+}
+class TransportReceiver {
+  TransportReceiver()
+  ~TransportReceiver()
+  TransportReceiver()
+  SetDataHandler()
+  SetAvailabilityHandler()
+}
+class ISocomControl {
+  ~ISocomControl()
+  ISocomControl()
+  PrepareStorage()
+  SetLinkDownHandler()
+  SetLinkUpHandler()
+  Start()
+  StopIngressAndDrain()
+  ReleaseResources()
+  StopAndDrain()
+  ISocomControl()
+}
+class IAvailabilitySender {
+  IAvailabilitySender()
+  ~IAvailabilitySender()
+  IAvailabilitySender()
+  SendAvailability()
+}
+class TransportSample {
+  TransportSample()
+  TransportSample()
+  ~TransportSample()
+  IsValid()
+  wdata()
+  TransportSample()
+  Reset()
+  payload_
+  owner_
+  release_
+  service_index_
+  event_
+  generation_
+}
+IAvailabilitySender <|-- SocomTransport
+ISocomControl <|-- SocomTransport
+SocomTransport *-- Impl : impl_
+TransportReceiver <|-- SocomTransport
+TransportSender <|-- SocomTransport
+@enduml

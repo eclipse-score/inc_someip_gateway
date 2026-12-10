@@ -1,0 +1,38 @@
+@startuml
+hide footbox
+skinparam classAttributeIconSize 0
+class SubscribeRouteContext {
+}
+class DdsSubscribeService {
+  StopAndDrain()
+  ~DdsSubscribeService()
+  DdsSubscribeService()
+  DdsSubscribeService()
+  transport_
+  callback_drain_
+  route_contexts_
+  readers_
+}
+class SocomSampleSink {
+  if()
+  MaxPayloadBytes()
+  if()
+  Allocate()
+  if()
+  emplace()
+  wdata()
+  sizeof()
+  if()
+  data()
+  size()
+  reset()
+  expected_
+  has_value()
+  index_
+  event_
+  sample_
+  expected_
+}
+DdsSubscribeService *-- IDdsDataReader : readers_
+DdsSubscribeService *-- SubscribeRouteContext : route_contexts_
+@enduml

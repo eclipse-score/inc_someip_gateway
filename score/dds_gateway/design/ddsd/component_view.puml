@@ -1,0 +1,43 @@
+@startuml
+skinparam componentStyle rectangle
+top to bottom direction
+package "DDSD — QM" {
+component "DdsdRuntime" as R
+component "Configuration parser" as C
+component "TypeRegistry" as T
+component "DDS topology" as O
+component "SocomTransport" as X
+component "DdsPublishService" as P
+component "DdsSubscribeService" as S
+component "AdminTopicPublisher" as A
+component "AdminTopicSubscriber" as B
+component "ServiceAvailabilityRegistry" as V
+component "DDS abstraction" as I
+component "CycloneDDS adapter" as Y
+component "WaitSet dispatcher" as W
+}
+component "Gatewayd" as G
+component "DDS network" as N
+G --> X : SOCom
+R --> C
+R --> T
+R --> O
+R --> X
+R --> P
+R --> S
+R --> A
+R --> B
+X --> P : samples
+S --> X : samples
+X --> A : local availability
+B --> V : registry update
+B --> X : accepted availability
+O --> I
+P --> I
+S --> I
+A --> I
+B --> I
+I --> Y
+Y --> W
+Y --> N : RTPS
+@enduml

@@ -1,0 +1,53 @@
+# Bounded string datatype example
+
+This complete gateway JSON illustrates the mapping. Match instance specifiers, event names and native type layout in the mw::com manifest. It is a source-derived example, not an executed scenario. 
+
+```json
+{
+  "provider_id": 20001,
+  "dataTypes": [
+    {
+      "id": "Label",
+      "dds_type_name": "example::Label",
+      "default_representation": "XCDR1",
+      "typeDefinition": [
+        {
+          "name": "id",
+          "kind": "uint32"
+        },
+        {
+          "name": "label",
+          "kind": "string",
+          "max_length": 16
+        }
+      ]
+    }
+  ],
+  "mwcomToDdsRoutes": [
+    {
+      "instance_specifier": "app/Service100_1",
+      "service_id": 100,
+      "instance_id": 1,
+      "events": [
+        {
+          "event_id": 1,
+          "event_name": "Event1",
+          "data_type_id": "Label",
+          "queue_depth": 2,
+          "dds_endpoint": {
+            "domain_ids": [
+              0
+            ],
+            "topic_name": "vehicle/s100_i1_e1"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Implementation references
+
+- [`src/configparser/ConfigParser.cpp`](../../src/configparser/ConfigParser.cpp)
+- [`src/types/TypeCompiler.cpp`](../../src/types/TypeCompiler.cpp)

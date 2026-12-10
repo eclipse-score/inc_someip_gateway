@@ -1,0 +1,18 @@
+@startuml
+autonumber
+participant "Application owner" as A
+participant "Publisher transport" as P
+participant "Receiver transport" as R
+participant "Receiver application" as B
+R -> P: Request token 7
+P -> R: Snapshot available generation 10
+R -> B: Available
+R -> P: ACK token 7 generation 10
+A -> P: Withdraw then reoffer
+P -> P: Generation 12 and old ACK invalid
+P -> R: Snapshot available generation 12
+R -> B: Unavailable then available
+R -> P: ACK token 7 generation 12
+A -> P: Attempt send old generation 10
+P -> P: Reject stale sample
+@enduml

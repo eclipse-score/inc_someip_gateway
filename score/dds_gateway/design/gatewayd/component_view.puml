@@ -1,0 +1,37 @@
+@startuml
+skinparam componentStyle rectangle
+top to bottom direction
+package "Gatewayd — ASIL-B target" {
+component "GatewayRuntime" as R
+component "Configuration parser" as C
+component "TypeRegistry" as T
+component "LocalServiceManager" as L
+component "LocalServiceInstance" as I
+component "GenericProxy" as P
+component "DynamicSerializer" as S
+component "RemoteServiceManager" as M
+component "RemoteServiceInstance" as N
+component "GenericSkeleton" as K
+component "SocomTransport" as X
+}
+component "mw::com applications" as A
+component "DDSD" as D
+R --> C
+R --> T
+R --> L
+R --> M
+R --> X
+L --> I
+A --> P : LoLa
+I --> P
+I --> S
+T --> S : type metadata
+I --> X : serialized sample
+X --> M : availability / data
+M --> N
+N --> K
+K --> A : LoLa
+X --> D : SOCom
+legend
+endlegend
+@enduml

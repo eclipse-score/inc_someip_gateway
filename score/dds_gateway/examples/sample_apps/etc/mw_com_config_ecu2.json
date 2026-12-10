@@ -1,0 +1,101 @@
+{
+  "global": {
+    "applicationID": 20001
+  },
+  "serviceTypes": [
+    {
+      "//": "Must match app_a/etc/mw_com_config.json's copy of this type exactly -- same serviceId/eventId.",
+      "serviceTypeName": "/apps/DoorStatus",
+      "version": { "major": 1, "minor": 0 },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 100,
+          "events": [
+            { "eventName": "DoorEvent", "eventId": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "//": "Internal gatewayd<->ddsd channel (dds_message_transfer.h). One service type, two instances below -- gatewayd is Skeleton on one, Proxy on the other.",
+      "serviceTypeName": "/gateway/DdsMessageTransfer",
+      "version": { "major": 1, "minor": 0 },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 200,
+          "events": [
+            { "eventName": "message", "eventId": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "serviceInstances": [
+    {
+      "//": "Proxy side (send path): gatewayd's MwToDdsService subscribes here. Must match app_a/etc/mw_com_config.json.",
+      "instanceSpecifier": "app_a/DoorStatus",
+      "serviceTypeName": "/apps/DoorStatus",
+      "version": { "major": 1, "minor": 0 },
+      "instances": [
+        {
+          "instanceId": 1,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            { "eventName": "DoorEvent", "numberOfSampleSlots": 5, "maxSubscribers": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "//": "Skeleton side (receive path): gatewayd's DdsToMwService offers this. Must match app_b/etc/mw_com_config.json.",
+      "instanceSpecifier": "app_b/DoorStatus",
+      "serviceTypeName": "/apps/DoorStatus",
+      "version": { "major": 1, "minor": 0 },
+      "instances": [
+        {
+          "instanceId": 4,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            { "eventName": "DoorEvent", "numberOfSampleSlots": 5, "maxSubscribers": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "//": "Skeleton side: gatewayd offers this; ddsd subscribes as Proxy (send path).",
+      "instanceSpecifier": "gatewayd/ddsd_messages",
+      "serviceTypeName": "/gateway/DdsMessageTransfer",
+      "version": { "major": 1, "minor": 0 },
+      "instances": [
+        {
+          "instanceId": 2,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            { "eventName": "message", "numberOfSampleSlots": 10, "maxSubscribers": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "//": "Proxy side: gatewayd's DdsToMwService subscribes here; ddsd offers this as Skeleton (receive path).",
+      "instanceSpecifier": "ddsd/gatewayd_messages",
+      "serviceTypeName": "/gateway/DdsMessageTransfer",
+      "version": { "major": 1, "minor": 0 },
+      "instances": [
+        {
+          "instanceId": 3,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            { "eventName": "message", "numberOfSampleSlots": 10, "maxSubscribers": 2 }
+          ]
+        }
+      ]
+    }
+  ]
+}

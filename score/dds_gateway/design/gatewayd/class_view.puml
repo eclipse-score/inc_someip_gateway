@@ -1,0 +1,48 @@
+@startuml
+skinparam classAttributeIconSize 0
+class GatewayRuntime {
++Start()
++Shutdown()
+-PrepareRuntimeStorage()
+-RegisterTransportCallbacks()
+}
+class LocalServiceManager {
++Initialize()
++StartDiscovery()
++OnDdsdConnected()
++OnDdsdDisconnected()
+-HandleOffer()
+-HandleStopOffer()
+-PublishSnapshotEntry()
+}
+class LocalServiceInstance {
++BindProxy()
++Subscribe()
++DisableForwarding()
++DrainForwarding()
+-ForwardSample()
+}
+class RemoteServiceManager
+class RemoteServiceInstance
+class GenericSkeleton
+class GenericProxy
+class SocomTransport
+class TypeRegistry
+class DynamicSerializer
+class ParsedConfig
+GatewayRuntime *-- LocalServiceManager
+GatewayRuntime *-- RemoteServiceManager
+GatewayRuntime *-- SocomTransport
+GatewayRuntime *-- TypeRegistry
+GatewayRuntime *-- DynamicSerializer
+GatewayRuntime *-- ParsedConfig
+LocalServiceManager *-- "0..*" LocalServiceInstance
+LocalServiceInstance *-- "0..1" GenericProxy
+LocalServiceInstance --> SocomTransport : borrowed
+LocalServiceInstance --> DynamicSerializer : borrowed
+LocalServiceManager --> TypeRegistry : borrowed
+RemoteServiceManager ..> RemoteServiceInstance : architectural
+RemoteServiceInstance ..> GenericSkeleton : architectural
+legend
+endlegend
+@enduml

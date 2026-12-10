@@ -1,0 +1,47 @@
+# *******************************************************************************
+# Copyright (c) 2024 Your Name/Company
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
+package(
+    default_visibility = ["//visibility:public"],
+)
+
+load("@rules_foreign_cc//foreign_cc:defs.bzl", "cmake")
+filegroup(
+    name = "cyclonedds",
+    srcs = glob(["**"]),
+    visibility = ["//visibility:public"],
+)
+
+cmake(
+    name = "ddsc",
+    lib_source = ":cyclonedds",
+    lib_name = "ddsc",
+    # --- CHANGED TO STATIC ---
+    out_static_libs = [
+        "libddsc.a",
+    ],
+    cache_entries = {
+        "BUILD_SHARED_LIBS": "OFF",
+        "ENABLE_SSL": "OFF",
+        "ENABLE_SECURITY": "OFF",
+        "BUILD_DDSPERF": "OFF",
+        "BUILD_EXAMPLES": "OFF",
+        "BUILD_TESTING": "OFF",
+        "ENABLE_ICEORYX": "OFF",
+        "ENABLE_TYPE_DISCOVERY": "ON", 
+        "ENABLE_TYPELIB": "ON",
+        "BUILD_IDLC": "OFF",
+    },
+    visibility = ["//visibility:public"],
+    # Pass C flags to the compiler to disable -Werror, as CycloneDDS treats warnings as errors by default.
+    copts = ["-Wno-error"],
+)

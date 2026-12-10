@@ -405,6 +405,17 @@ http_archive(
 )
 
 # ============================================================================
+# CycloneDDS Integration
+# ============================================================================
+http_archive(
+    name = "cyclonedds",
+    urls = ["https://github.com/eclipse-cyclonedds/cyclonedds/archive/179ae6fe82c9954c73aa5e31bd28f994a853dcf1.tar.gz"],
+    sha256 = "abba6a307de895601be3493666b8d0f58c80a5d286411463ce60a1fcb8497c85",
+    strip_prefix = "cyclonedds-179ae6fe82c9954c73aa5e31bd28f994a853dcf1",
+    build_file = "//:third_party/cyclonedds.BUILD.bazel",
+)
+
+# ============================================================================
 # Integration Testing
 # ============================================================================
 bazel_dep(name = "os_images", version = "1.0", dev_dependency = True)

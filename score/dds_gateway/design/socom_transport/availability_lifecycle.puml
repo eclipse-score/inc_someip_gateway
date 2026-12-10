@@ -1,0 +1,21 @@
+@startuml
+autonumber
+participant "Application owner" as A
+participant "Publisher transport" as P
+participant "Control worker" as W
+participant "Receiver transport" as C
+participant "Receiver runtime" as R
+A -> P: SendAvailability(true)
+P -> P: Record state and generation; queue index
+C -> W: REQUEST(token)
+W -> P: Publish current state
+P -> C: SNAPSHOT(token,generation,true)
+C -> R: OnAvailability(true)
+C -> P: ACK(token,generation)
+A -> P: Allocate / SendSample after readiness
+P -> C: Data with generation
+A -> P: SendAvailability(false)
+P -> C: SNAPSHOT(token,new generation,false)
+C -> R: OnAvailability(false)
+C -> P: ACK
+@enduml

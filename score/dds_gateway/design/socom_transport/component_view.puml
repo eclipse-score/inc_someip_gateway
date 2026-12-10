@@ -1,0 +1,28 @@
+@startuml
+package Gatewayd {
+ component "Local manager" as L
+ component "SocomTransport" as G
+ component "Remote manager" as R
+ component "Control worker" as W
+ component "Native heartbeat GP/GS + worker" as H
+}
+package DDSD {
+ component "SocomTransport" as D
+ component "DDS publisher" as P
+ component "DDS subscriber" as S
+ component "Control worker" as V
+ component "Native heartbeat GP/GS + worker" as J
+}
+L --> G
+G --> R
+G --> D : data g2d
+D --> G : data d2g
+D --> P
+S --> D
+G -- W
+D -- V
+W <--> V : shared control
+G -- H
+D -- J
+H <--> J : dedicated heartbeat SHM
+@enduml
