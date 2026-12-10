@@ -507,7 +507,7 @@ IPC bridge implementations through four primary abstractions:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">Disabled_server_connector</span></code> / <code class="docutils literal notranslate"><span class="pre">Enabled_server_connector</span></code>: Provider-side state-typed endpoints for offering services, allocating and publishing event updates, and handling method calls.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Payload</span></code> / <code class="docutils literal notranslate"><span class="pre">Writable_payload</span></code>: Move-only buffer handles managing a contiguous byte span, an RAII release callback, and an optional shared-memory slot handle (used in the SOME/IP Gateway to hold the 16-byte SOME/IP header followed contiguously by payload bytes for zero-copy transport).</p></li>
 </ul>
-<div class="need_container docutils container" id="SNCB-fcb1bf6e">
+<div class="need_container docutils container" id="SNCB-4beb1373">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__socom">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -537,7 +537,7 @@ IPC bridge implementations through four primary abstractions:</p>
 <div class="line">implements: <span class="implements"><span><a class="reference internal" href="design/30_structural_view.html#real_arc_int_op__socom_design__alloc_payload" title="comp__socom">real_arc_int_op__socom_design__alloc_payload</a>, <a class="reference internal" href="design/30_structural_view.html#real_arc_int_op__socom_design__call_method" title="comp__socom">real_arc_int_op__socom_design__call_method</a>, <a class="reference internal" href="design/30_structural_view.html#real_arc_int_op__socom_design__enable_srv" title="comp__socom">real_arc_int_op__socom_design__enable_srv</a>, <a class="reference internal" href="design/30_structural_view.html#real_arc_int_op__socom_design__make_client" title="comp__socom">real_arc_int_op__socom_design__make_client</a>, <a class="reference internal" href="design/30_structural_view.html#real_arc_int_op__socom_design__make_server" title="comp__socom">real_arc_int_op__socom_design__make_server</a>, <a class="reference internal" href="design/30_structural_view.html#real_arc_int_op__socom_design__payload_span" title="comp__socom">real_arc_int_op__socom_design__payload_span</a>, <a class="reference internal" href="design/30_structural_view.html#real_arc_int_op__socom_design__sub_event" title="comp__socom">real_arc_int_op__socom_design__sub_event</a>, <a class="reference internal" href="design/30_structural_view.html#real_arc_int_op__socom_design__update_event" title="comp__socom">real_arc_int_op__socom_design__update_event</a></span></span></div>
 <div class="line">included by: <span class="includes"><span><a class="reference internal" href="../architecture/index.html#mod__someip_gateway" title="comp__socom">mod__someip_gateway</a></span></span></div>
 </span></div>
-<div class="score-coverage line"><span class="needs_label">coverage: </span><span class="needs_data">lines 97% · branches 84% · files 22/29</span></div>
+<div class="score-coverage line"><span class="needs_label">coverage: </span><span class="needs_data">lines 97% · branches 83% · files 22/29</span></div>
 </div>
 </td>
 <td class="meta" colspan="3"></td>

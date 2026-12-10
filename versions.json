@@ -1,7 +1,8 @@
 [
   {
     "version": "main",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/main/"
+    "url": "https://eclipse-score.github.io/inc_someip_gateway/main/",
+    "name": "main (3a0108a)"
   },
   {
     "version": "pr-322",
