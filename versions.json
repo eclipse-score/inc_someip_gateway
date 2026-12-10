@@ -12,10 +12,6 @@
     "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-396/"
   },
   {
-    "version": "pr-420",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-420/"
-  },
-  {
     "version": "pr-421",
     "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-421/"
   },
@@ -70,13 +66,5 @@
   {
     "version": "pr-487",
     "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-487/"
-  },
-  {
-    "version": "pr-506",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-506/"
-  },
-  {
-    "version": "pr-507",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-507/"
   }
 ]
