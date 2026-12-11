@@ -36,13 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/css/score_design.css?v=f381fa98" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/libs/html/datatables.min.css?v=4b4fd840" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=5e1b6797" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=803738c0" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=c1bc121d" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
@@ -58,8 +57,6 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
     <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
-    <script src="../../_static/sphinx-needs/libs/html/datatables.min.js?v=8a4aee21"></script>
-    <script src="../../_static/sphinx-needs/libs/html/datatables_loader.js?v=a2cae175"></script>
     <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'gateway_ipc_binding/architecture/index';</script>
     <script>
@@ -182,6 +179,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tc8_conformance/index.html">
     TC8 SOME/IP Conformance Testing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../verification_report/module_verification_report.html">
+    Verification Report
   </a>
 </li>
 
@@ -324,6 +328,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tc8_conformance/index.html">
     TC8 SOME/IP Conformance Testing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../verification_report/module_verification_report.html">
+    Verification Report
   </a>
 </li>
 
@@ -722,6 +733,9 @@ call and returns <code class="docutils literal notranslate"><span class="pre">fa
 already registered with <code class="docutils literal notranslate"><span class="pre">runtime::AddConfiguration</span></code> stays in <code class="docutils literal notranslate"><span class="pre">someipd</span></code> until <code class="docutils literal notranslate"><span class="pre">someipd</span></code> restarts, because
 <code class="docutils literal notranslate"><span class="pre">mw::com</span></code> cannot remove a configuration.</p></li>
 <li><p><strong>Restarts and ownership</strong>: <code class="docutils literal notranslate"><span class="pre">someipd</span></code> keeps a <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code>’s services alive when that <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code> stops.
+Their SOME/IP offers do not stay, though: <code class="docutils literal notranslate"><span class="pre">someipd</span></code> withdraws the offer of a local service while its
+bridged service is unavailable and offers it again when it is back
+(<a class="reference internal" href="../../requirements/component/someipd.html#comp_req__someipd__offer_follows_availability" title="comp_req__someipd__offer_follows_availability"><em class="xref need">someipd offers a local serv... (comp_req__someipd__offer_follows_availability)</em></a>).
 When a restarted <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code> reconnects and sends the exact same configuration bytes and event sizes,
 <code class="docutils literal notranslate"><span class="pre">someipd</span></code> accepts the call immediately without recreating the services. Any <em>different</em> call that reuses a
 <code class="docutils literal notranslate"><span class="pre">service_id</span></code> from an already-accepted call is rejected: each service belongs to one <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code> and cannot
@@ -847,7 +861,7 @@ already-registered <code class="docutils literal notranslate"><span class="pre">
 </section>
 <section id="static-architecture">
 <h2>Static Architecture<a class="headerlink" href="#static-architecture" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-f48c42b4">
+<div class="need_container docutils container" id="SNCB-6f71b237">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_arc_sta table" id="comp_arc_sta__gib_arch__static_view">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -866,7 +880,8 @@ already-registered <code class="docutils literal notranslate"><span class="pre">
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">belongs to: <span class="belongs_to"><span><a class="reference internal" href="../index.html#comp__gateway_ipc_binding" title="comp_arc_sta__gib_arch__static_view">comp__gateway_ipc_binding</a></span></span></div>
 <div class="line">fulfils: <span class="fulfils"><span><a class="reference internal" href="../../requirements/component/gateway_ipc_binding.html#comp_req__gib__connects_service_connectors" title="comp_arc_sta__gib_arch__static_view">comp_req__gib__connects_service_connectors</a>, <a class="reference internal" href="../../requirements/component/gateway_ipc_binding.html#comp_req__gib__forwards_event_payloads" title="comp_arc_sta__gib_arch__static_view">comp_req__gib__forwards_event_payloads</a>, <a class="reference internal" href="../../requirements/component/gateway_ipc_binding.html#comp_req__gib__propagates_subscriptions" title="comp_arc_sta__gib_arch__static_view">comp_req__gib__propagates_subscriptions</a></span></span></div>
@@ -902,7 +917,7 @@ already-registered <code class="docutils literal notranslate"><span class="pre">
 </section>
 <section id="dynamic-architecture">
 <h2>Dynamic Architecture<a class="headerlink" href="#dynamic-architecture" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-c1a62b9c">
+<div class="need_container docutils container" id="SNCB-da7a3d20">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_arc_dyn table" id="comp_arc_dyn__gib_arch__startup_and_events">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -921,7 +936,8 @@ already-registered <code class="docutils literal notranslate"><span class="pre">
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">belongs to: <span class="belongs_to"><span><a class="reference internal" href="../index.html#comp__gateway_ipc_binding" title="comp_arc_dyn__gib_arch__startup_and_events">comp__gateway_ipc_binding</a></span></span></div>
 <div class="line">fulfils: <span class="fulfils"><span><a class="reference internal" href="../../requirements/component/gateway_ipc_binding.html#comp_req__gib__connects_service_connectors" title="comp_arc_dyn__gib_arch__startup_and_events">comp_req__gib__connects_service_connectors</a>, <a class="reference internal" href="../../requirements/component/gateway_ipc_binding.html#comp_req__gib__forwards_event_payloads" title="comp_arc_dyn__gib_arch__startup_and_events">comp_req__gib__forwards_event_payloads</a>, <a class="reference internal" href="../../requirements/component/gateway_ipc_binding.html#comp_req__gib__propagates_subscriptions" title="comp_arc_dyn__gib_arch__startup_and_events">comp_req__gib__propagates_subscriptions</a></span></span></div>
@@ -1023,7 +1039,7 @@ the disable and destroys the connector outside the handler.</p></li>
 <code class="docutils literal notranslate"><span class="pre">gateway_ipc_binding_client.hpp</span></code> and <code class="docutils literal notranslate"><span class="pre">gateway_ipc_binding_server.hpp</span></code>. They expose only
 implementation-independent lifecycle operations. The <code class="docutils literal notranslate"><span class="pre">gateway_ipc_binding_mw_com.hpp</span></code> header adds the
 mw::com configuration types and the mw::com-specific free factory functions.</p>
-<div class="need_container docutils container" id="SNCB-21e7e50f">
+<div class="need_container docutils container" id="SNCB-435f9422">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gib_arch__client">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1042,7 +1058,8 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_language"><span class="needs_label">language: </span><span class="needs_data">cpp</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_language"><span class="needs_label">language: </span><span class="needs_data">cpp</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">fulfils: <span class="fulfils"><span><a class="reference internal" href="../../requirements/component/gateway_ipc_binding.html#comp_req__gib__connects_service_connectors" title="real_arc_int__gib_arch__client">comp_req__gib__connects_service_connectors</a></span></span></div>
@@ -1068,7 +1085,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-dfe35656">
+<div class="need_container docutils container" id="SNCB-f391df78">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__create_client">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1087,7 +1104,8 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">implemented by: <span class="implements"><span><a class="reference internal" href="../index.html#comp__gateway_ipc_binding" title="real_arc_int_op__gib_arch__create_client">comp__gateway_ipc_binding</a></span></span></div>
 <div class="line">used by: <span class="uses"><span><a class="reference internal" href="../../gatewayd/index.html#comp__gatewayd" title="real_arc_int_op__gib_arch__create_client">comp__gatewayd</a></span></span></div>
@@ -1113,7 +1131,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-6a8f1f16">
+<div class="need_container docutils container" id="SNCB-ed5a3e2a">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__is_connected">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1132,7 +1150,8 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">implemented by: <span class="implements"><span><a class="reference internal" href="../index.html#comp__gateway_ipc_binding" title="real_arc_int_op__gib_arch__is_connected">comp__gateway_ipc_binding</a></span></span></div>
 <div class="line">used by: <span class="uses"><span><a class="reference internal" href="../../gatewayd/index.html#comp__gatewayd" title="real_arc_int_op__gib_arch__is_connected">comp__gatewayd</a></span></span></div>
@@ -1158,7 +1177,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-553a35b6">
+<div class="need_container docutils container" id="SNCB-31a80bd6">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gib_arch__server">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1177,7 +1196,8 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_language"><span class="needs_label">language: </span><span class="needs_data">cpp</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_language"><span class="needs_label">language: </span><span class="needs_data">cpp</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">fulfils: <span class="fulfils"><span><a class="reference internal" href="../../requirements/component/gateway_ipc_binding.html#comp_req__gib__connects_service_connectors" title="real_arc_int__gib_arch__server">comp_req__gib__connects_service_connectors</a></span></span></div>
@@ -1203,7 +1223,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-07f8510c">
+<div class="need_container docutils container" id="SNCB-21ca7007">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__create_server">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1222,7 +1242,8 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">implemented by: <span class="implements"><span><a class="reference internal" href="../index.html#comp__gateway_ipc_binding" title="real_arc_int_op__gib_arch__create_server">comp__gateway_ipc_binding</a></span></span></div>
 <div class="line">included by: <span class="included_by"><span><a class="reference internal" href="#real_arc_int__gib_arch__server" title="real_arc_int_op__gib_arch__create_server">real_arc_int__gib_arch__server</a></span></span></div>
@@ -1247,7 +1268,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-d0d4c155">
+<div class="need_container docutils container" id="SNCB-9ceee2f2">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__start_server">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1266,7 +1287,8 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">implemented by: <span class="implements"><span><a class="reference internal" href="../index.html#comp__gateway_ipc_binding" title="real_arc_int_op__gib_arch__start_server">comp__gateway_ipc_binding</a></span></span></div>
 <div class="line">included by: <span class="included_by"><span><a class="reference internal" href="#real_arc_int__gib_arch__server" title="real_arc_int_op__gib_arch__start_server">real_arc_int__gib_arch__server</a></span></span></div>
@@ -1291,7 +1313,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-422342af">
+<div class="need_container docutils container" id="SNCB-675be151">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gib_arch__someipd_svc">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1310,7 +1332,8 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_language"><span class="needs_label">language: </span><span class="needs_data">cpp</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_language"><span class="needs_label">language: </span><span class="needs_data">cpp</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">fulfils: <span class="fulfils"><span><a class="reference internal" href="../../requirements/component/gateway_ipc_binding.html#comp_req__gib__connects_service_connectors" title="real_arc_int__gib_arch__someipd_svc">comp_req__gib__connects_service_connectors</a></span></span></div>
@@ -1336,7 +1359,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-0342b820">
+<div class="need_container docutils container" id="SNCB-979c69e1">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__add_svc_cfg">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1355,7 +1378,8 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">implemented by: <span class="implements"><span><a class="reference internal" href="../index.html#comp__gateway_ipc_binding" title="real_arc_int_op__gib_arch__add_svc_cfg">comp__gateway_ipc_binding</a></span></span></div>
 <div class="line">included by: <span class="included_by"><span><a class="reference internal" href="#real_arc_int__gib_arch__someipd_svc" title="real_arc_int_op__gib_arch__add_svc_cfg">real_arc_int__gib_arch__someipd_svc</a></span></span></div>

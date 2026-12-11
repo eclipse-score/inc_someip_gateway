@@ -36,13 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../_static/css/score_design.css?v=f381fa98" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-needs/libs/html/datatables.min.css?v=4b4fd840" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-needs/common_css/needstable.css?v=5e1b6797" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-needs/modern.css?v=803738c0" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-needs/modern.css?v=c1bc121d" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
@@ -58,8 +57,6 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script src="../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
     <script src="../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
-    <script src="../_static/sphinx-needs/libs/html/datatables.min.js?v=8a4aee21"></script>
-    <script src="../_static/sphinx-needs/libs/html/datatables_loader.js?v=a2cae175"></script>
     <script src="../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'gatewayd/index';</script>
     <script>
@@ -182,6 +179,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../tc8_conformance/index.html">
     TC8 SOME/IP Conformance Testing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../verification_report/module_verification_report.html">
+    Verification Report
   </a>
 </li>
 
@@ -324,6 +328,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../tc8_conformance/index.html">
     TC8 SOME/IP Conformance Testing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../verification_report/module_verification_report.html">
+    Verification Report
   </a>
 </li>
 
@@ -497,7 +508,7 @@ the <code class="docutils literal notranslate"><span class="pre">score_com_seria
 <li><p><code class="docutils literal notranslate"><span class="pre">LocalServiceInstance</span></code>: Application-to-network adapter that discovers locally provided <code class="docutils literal notranslate"><span class="pre">mw::com</span></code> services via <code class="docutils literal notranslate"><span class="pre">GenericProxy</span></code>, frames the 16-byte SOME/IP header and serializes application event samples into shared memory, and publishes them to <code class="docutils literal notranslate"><span class="pre">someipd</span></code> through a <code class="docutils literal notranslate"><span class="pre">socom</span></code> server connector.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">RemoteServiceInstance</span></code>: Network-to-application adapter that offers a local <code class="docutils literal notranslate"><span class="pre">mw::com::GenericSkeleton</span></code> on the ECU, subscribes to remote SOME/IP events from <code class="docutils literal notranslate"><span class="pre">someipd</span></code> through a <code class="docutils literal notranslate"><span class="pre">socom</span></code> client connector, strips the 16-byte SOME/IP header, and publishes deserialized samples to local consumers.</p></li>
 </ul>
-<div class="need_container docutils container" id="SNCB-05c78e67">
+<div class="need_container docutils container" id="SNCB-80468686">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__gatewayd">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -516,7 +527,8 @@ the <code class="docutils literal notranslate"><span class="pre">score_com_seria
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_bazel_target"><span class="needs_label">bazel_target: </span><span class="needs_data">&#64;&#64;//score/gatewayd:gatewayd</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_someip_gateway</span></span></div>
+<div class="line"><span class="needs_bazel_target"><span class="needs_label">bazel_target: </span><span class="needs_data">&#64;&#64;//score/gatewayd:gatewayd</span></span></div>
 <div class="line"><span class="needs_bazel_type"><span class="needs_label">bazel_type: </span><span class="needs_data">cc_binary</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
@@ -525,8 +537,9 @@ the <code class="docutils literal notranslate"><span class="pre">score_com_seria
 <div class="line">satisfies: <span class="satisfied_by"><span><a class="reference internal" href="../requirements/component/gatewayd.html#comp_req__gatewayd__drops_failed_samples" title="comp__gatewayd">comp_req__gatewayd__drops_failed_samples</a>, <a class="reference internal" href="../requirements/component/gatewayd.html#comp_req__gatewayd__forwards_local_events" title="comp__gatewayd">comp_req__gatewayd__forwards_local_events</a>, <a class="reference internal" href="../requirements/component/gatewayd.html#comp_req__gatewayd__offers_remote_events" title="comp__gatewayd">comp_req__gatewayd__offers_remote_events</a>, <a class="reference internal" href="../requirements/component/gatewayd.html#comp_req__gatewayd__prints_usage" title="comp__gatewayd">comp_req__gatewayd__prints_usage</a>, <a class="reference internal" href="../requirements/component/gatewayd.html#comp_req__gatewayd__reports_failed_setup" title="comp__gatewayd">comp_req__gatewayd__reports_failed_setup</a>, <a class="reference internal" href="../requirements/component/gatewayd.html#comp_req__gatewayd__starts_from_config" title="comp__gatewayd">comp_req__gatewayd__starts_from_config</a></span></span></div>
 <div class="line">implements: <span class="implements"><span><a class="reference internal" href="architecture/index.html#real_arc_int_op__gatewayd_arch__local_svc" title="comp__gatewayd">real_arc_int_op__gatewayd_arch__local_svc</a>, <a class="reference internal" href="architecture/index.html#real_arc_int_op__gatewayd_arch__remote_svc" title="comp__gatewayd">real_arc_int_op__gatewayd_arch__remote_svc</a></span></span></div>
 <div class="line">uses: <span class="uses"><span><a class="reference internal" href="../gateway_ipc_binding/architecture/index.html#real_arc_int_op__gib_arch__create_client" title="comp__gatewayd">real_arc_int_op__gib_arch__create_client</a>, <a class="reference internal" href="../gateway_ipc_binding/architecture/index.html#real_arc_int_op__gib_arch__is_connected" title="comp__gatewayd">real_arc_int_op__gib_arch__is_connected</a>, <a class="reference internal" href="../socom/design/30_structural_view.html#real_arc_int_op__socom_design__alloc_payload" title="comp__gatewayd">real_arc_int_op__socom_design__alloc_payload</a>, <a class="reference internal" href="../socom/design/30_structural_view.html#real_arc_int_op__socom_design__enable_srv" title="comp__gatewayd">real_arc_int_op__socom_design__enable_srv</a>, <a class="reference internal" href="../socom/design/30_structural_view.html#real_arc_int_op__socom_design__make_client" title="comp__gatewayd">real_arc_int_op__socom_design__make_client</a>, <a class="reference internal" href="../socom/design/30_structural_view.html#real_arc_int_op__socom_design__make_server" title="comp__gatewayd">real_arc_int_op__socom_design__make_server</a>, <a class="reference internal" href="../socom/design/30_structural_view.html#real_arc_int_op__socom_design__payload_span" title="comp__gatewayd">real_arc_int_op__socom_design__payload_span</a>, <a class="reference internal" href="../socom/design/30_structural_view.html#real_arc_int_op__socom_design__sub_event" title="comp__gatewayd">real_arc_int_op__socom_design__sub_event</a>, <a class="reference internal" href="../socom/design/30_structural_view.html#real_arc_int_op__socom_design__update_event" title="comp__gatewayd">real_arc_int_op__socom_design__update_event</a></span></span></div>
+<div class="line">included by: <span class="includes"><span><a class="reference internal" href="../architecture/index.html#mod__someip_gateway" title="comp__gatewayd">mod__someip_gateway</a></span></span></div>
 </span></div>
-<div class="score-coverage line"><span class="needs_label">coverage: </span><span class="needs_data">lines 74% · branches 66% · files 3/5</span></div>
+<div class="score-coverage line"><span class="needs_label">coverage: </span><span class="needs_data">lines 76% · branches 68% · files 3/5</span></div>
 </div>
 </td>
 <td class="meta" colspan="3"></td>
