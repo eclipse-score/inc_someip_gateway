@@ -253,6 +253,9 @@ class RemoteServiceInstanceTest : public ServiceInstanceTestFixture {
 };
 
 TEST_F(RemoteServiceInstanceTest, CreateAsyncRemoteServiceCreatesOffersAndAppendsInstance) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__starts_from_config");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     auto const cfg = BuildConfig(
         {EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize}},
         ServiceConfigParams{kServiceTypeName, kServiceId, kSignBitMajorVersion,
@@ -343,6 +346,8 @@ TEST_F(RemoteServiceInstanceTest, CreateAsyncRemoteServiceCreatesOffersAndAppend
 }
 
 TEST_F(RemoteServiceInstanceTest, HandlesSynchronousAvailableCallbackDuringConnectorCreation) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     StubInstanceResolved(kRemoteSpecifier, {kEventSerialized});
     auto const skel_mocks = ExpectSkeletonWithEvent(kEventSerialized);
     (void)skel_mocks;
@@ -377,6 +382,9 @@ TEST_F(RemoteServiceInstanceTest, HandlesSynchronousAvailableCallbackDuringConne
 }
 
 TEST_F(RemoteServiceInstanceTest, ForwardsZeroBytePayloadOnHeaderOnlyFrame) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__offers_remote_events");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "boundary-values");
     serializer::PreSerializedData<kMaxMessageSize> sample_slot{};
     sample_slot.size = kSentinelSampleSize;
     void const* sent_ptr{nullptr};
@@ -416,6 +424,9 @@ TEST_F(RemoteServiceInstanceTest, ForwardsZeroBytePayloadOnHeaderOnlyFrame) {
 }
 
 TEST_F(RemoteServiceInstanceTest, StripsHeaderAndDeserializesSignBitBoundaryPayload) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__offers_remote_events");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     constexpr std::array<std::uint8_t, someip::kSomeipFullHeaderSize + kFourBytePayloadSize>
         kCanonicalWireFrame{
             0x12U, 0x34U, 0x80U, 0x01U, 0x00U, 0x00U, 0x00U, 0x0CU, 0xFFU, 0xFFU,
@@ -464,6 +475,9 @@ TEST_F(RemoteServiceInstanceTest, StripsHeaderAndDeserializesSignBitBoundaryPayl
 }
 
 TEST_F(RemoteServiceInstanceTest, EnforcesMaxMessageSizeBoundaryOnInboundFrames) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__drops_failed_samples");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "boundary-values");
     std::array<std::uint8_t, kMaxMessageSize> exact_max_bytes{};
     std::array<std::byte, kMaxMessageSize> expected_max_bytes{};
     for (std::size_t i{0U}; i < kMaxMessageSize; ++i) {
@@ -553,6 +567,9 @@ TEST_F(RemoteServiceInstanceTest, EnforcesMaxMessageSizeBoundaryOnInboundFrames)
 }
 
 TEST_F(RemoteServiceInstanceTest, DropsFrameWhenSampleAllocationFailsAndRecovers) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__drops_failed_samples");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     serializer::PreSerializedData<kMaxMessageSize> sample_slot{};
     constexpr std::array<std::uint8_t, kFourBytePayloadSize> kValidPayload{0x10U, 0x20U, 0x30U,
                                                                            0x40U};
@@ -609,6 +626,9 @@ TEST_F(RemoteServiceInstanceTest, DropsFrameWhenSampleAllocationFailsAndRecovers
 }
 
 TEST_F(RemoteServiceInstanceTest, CreateReturnsBindingFailureWhenOfferServiceFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubInstanceResolved(kRemoteSpecifier, {kEventSerialized});
     auto const skel_mocks = ExpectSkeletonWithEvent(kEventSerialized);
     (void)skel_mocks;
@@ -631,6 +651,9 @@ TEST_F(RemoteServiceInstanceTest, CreateReturnsBindingFailureWhenOfferServiceFai
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest, DISABLED_CreateWithdrawsOfferWhenClientConnectorCreationFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     ::testing::MockFunction<void()> after_create_returned{};
     StubInstanceResolved(kRemoteSpecifier, {kEventSerialized});
     auto const skel_mocks = ExpectSkeletonWithEvent(kEventSerialized);
@@ -659,6 +682,9 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_CreateWithdrawsOfferWhenClientConnect
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest,
        DISABLED_CreateAsyncRemoteServiceReturnsBindingFailureOnOfferOrConnectorFailure) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubInstanceResolved(kRemoteSpecifier, {kEventSerialized});
     std::vector<std::unique_ptr<RemoteServiceInstance>> instances{};
 
@@ -695,6 +721,8 @@ TEST_F(RemoteServiceInstanceTest,
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest, DISABLED_CreateRejectsEmptyEventsVector) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "boundary-values");
     auto const empty_events_cfg = BuildConfig({});
     StubInstanceResolved(kRemoteSpecifier, {kEventSerialized});
     auto const skel_mocks = ExpectSkeletonWithEvent(kEventSerialized);
@@ -717,6 +745,9 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_CreateRejectsEmptyEventsVector) {
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest,
        DISABLED_CreateAsyncRemoteServiceRejectsInvalidSemanticConfiguration) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const empty_events_cfg = BuildConfig({});
     auto const unresolved_specifier_cfg =
         BuildConfig({EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize}},
@@ -786,6 +817,8 @@ TEST_F(RemoteServiceInstanceTest,
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest,
        DISABLED_DestructorStopsOfferingServiceAndDestroysClientConnector) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     ::testing::MockFunction<void(std::string_view)> checkpoint{};
     StubInstanceResolved(kRemoteSpecifier, {kEventSerialized});
     auto const skel_mocks = ExpectSkeletonWithEvent(kEventSerialized);
@@ -832,6 +865,9 @@ TEST_F(RemoteServiceInstanceTest,
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest, DISABLED_DropsTruncatedFramesAndRecoversOnSubsequentValidFrame) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__drops_failed_samples");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "boundary-values");
     serializer::PreSerializedData<kMaxMessageSize> sample_slot{};
     constexpr std::array<std::uint8_t, kFourBytePayloadSize> kFirstPayload{0x11U, 0x22U, 0x33U,
                                                                            0x44U};
@@ -921,6 +957,9 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_DropsTruncatedFramesAndRecoversOnSubs
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest, DISABLED_CreateRejectsNullConfigurationFields) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const null_name_cfg = BuildConfigWithRawServiceType({false, true});
     auto const null_events_cfg = BuildConfigWithRawServiceType({true, false});
 
@@ -968,6 +1007,9 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_CreateRejectsNullConfigurationFields)
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest, DISABLED_CreateAsyncRemoteServiceRejectsNullConfigurationFields) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__reports_failed_setup");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const null_name_cfg = BuildConfigWithRawServiceType({false, true});
     auto const null_events_cfg = BuildConfigWithRawServiceType({true, false});
 
@@ -1002,6 +1044,9 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_CreateAsyncRemoteServiceRejectsNullCo
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest,
        DISABLED_SubscribesOnlyEventsPresentOnSkeletonAndDropsSkippedOrUnknownIds) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__drops_failed_samples");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventMissingInIpc, kEventMissingInIpcId, kMissingIpcEventMaxSize},
@@ -1079,6 +1124,9 @@ TEST_F(RemoteServiceInstanceTest,
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest,
        DISABLED_SubscribesOnlyEventsWithSerializerAndDropsSkippedEventUpdates) {
+    RecordProperty("PartiallyVerifies", "comp_req__gatewayd__drops_failed_samples");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventNoSerializer, kEventNoSerializerId, std::nullopt},
@@ -1144,6 +1192,8 @@ TEST_F(RemoteServiceInstanceTest,
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest,
        DISABLED_DestructorStopsInFlightCallbacksBeforeEventContextsDestruction) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     serializer::PreSerializedData<kMaxMessageSize> sample_slot{};
     constexpr std::array<std::uint8_t, kFourBytePayloadSize> kInFlightPayload{0x51U, 0x52U, 0x53U,
                                                                               0x54U};
@@ -1211,6 +1261,8 @@ TEST_F(RemoteServiceInstanceTest,
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(RemoteServiceInstanceTest,
        DISABLED_AvailableCallbackContinuesSubscribingRemainingEventsWhenOneSubscribeFails) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     struct SkeletonEventCapture {
         std::size_t allocate_calls{0U};
         std::size_t send_calls{0U};
