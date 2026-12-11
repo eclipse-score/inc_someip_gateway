@@ -17,10 +17,16 @@ and the multi-handle ``_TargetProcess.poll()`` fix. No DUT/QEMU is involved;
 everything here runs against fakes/pure functions.
 """
 
+import ast
 import ipaddress
+from pathlib import Path
+
+import pytest
 
 import helpers.sd_sender as sd_sender
+import vsomeip_known_failures
 from helpers.dut_lifecycle import _TargetProcess
+from helpers.known_failures import apply_known_failures
 from helpers.someip_assertions import assert_offer_has_ipv4_endpoint_option
 from helpers.someip_types import (
     IPv4EndpointOption,
@@ -112,3 +118,66 @@ class TestTargetProcessPollAllHandles:
             stub_proc=self._FakeAsyncProcess(running=True),
         )
         assert proc.poll() is None
+
+
+class TestApplyKnownFailures:
+    """The per-stack known failures list marks matching tests as strict xfail."""
+
+    class _FakeItem:
+        def __init__(self, file_name: str, rest: str) -> None:
+            self.path = Path("/some/dir") / file_name
+            self.nodeid = f"tests/{file_name}::{rest}"
+            self.markers: list[pytest.Mark] = []
+
+        def add_marker(self, marker: pytest.MarkDecorator) -> None:
+            self.markers.append(marker.mark)
+
+    def test_match_gets_strict_xfail_with_reason(self) -> None:
+        hit = self._FakeItem("test_a.py", "TestA::test_one")
+        other = self._FakeItem("test_a.py", "TestA::test_two")
+        apply_known_failures([hit, other], {"test_a.py::TestA::test_one": "known gap"})
+        assert [(m.name, m.kwargs) for m in hit.markers] == [("xfail", {"strict": True, "reason": "known gap"})]
+        assert other.markers == []
+
+    def test_function_outside_class_matches_file_and_test_key(self) -> None:
+        hit = self._FakeItem("test_a.py", "test_one")
+        other = self._FakeItem("test_a.py", "test_two")
+        apply_known_failures([hit, other], {"test_a.py::test_one": "known gap"})
+        assert [(m.name, m.kwargs) for m in hit.markers] == [("xfail", {"strict": True, "reason": "known gap"})]
+        assert other.markers == []
+
+    def test_unmatched_entry_of_collected_file_raises(self) -> None:
+        item = self._FakeItem("test_a.py", "TestA::test_one")
+        with pytest.raises(pytest.UsageError, match=r"test_a\.py::TestA::test_renamed"):
+            apply_known_failures([item], {"test_a.py::TestA::test_renamed": "known gap"})
+
+    def test_entry_of_other_file_is_ignored(self) -> None:
+        item = self._FakeItem("test_a.py", "TestA::test_one")
+        apply_known_failures([item], {"test_b.py::TestB::test_two": "known gap"})
+        assert item.markers == []
+
+
+class TestKnownFailuresKeys:
+    """Every someipd known failure key must name a test that exists."""
+
+    @staticmethod
+    def _defined_tests(module: Path) -> set[str]:
+        """Return ``Class::test`` and top-level ``test`` names defined in a test module."""
+        names: set[str] = set()
+        for node in ast.parse(module.read_text()).body:
+            if isinstance(node, ast.FunctionDef):
+                names.add(node.name)
+            elif isinstance(node, ast.ClassDef):
+                names.update(f"{node.name}::{f.name}" for f in node.body if isinstance(f, ast.FunctionDef))
+        return names
+
+    def test_every_key_names_an_existing_test(self) -> None:
+        # Test modules are runfiles data next to the plugin, independent of the working directory.
+        test_dir = Path(vsomeip_known_failures.__file__).resolve().parent
+        for key in vsomeip_known_failures.KNOWN_FAILURES:
+            file_name, _, test_name = key.split("[")[0].partition("::")
+            module = test_dir / file_name
+            assert module.is_file(), f"known failure key {key!r}: no such file {file_name}"
+            assert test_name in self._defined_tests(module), (
+                f"known failure key {key!r}: no test {test_name} in {file_name}"
+            )
