@@ -1,8 +1,7 @@
 [
   {
     "version": "main",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/main/",
-    "name": "main (9831544)"
+    "url": "https://eclipse-score.github.io/inc_someip_gateway/main/"
   },
   {
     "version": "pr-322",
@@ -67,14 +66,5 @@
   {
     "version": "pr-487",
     "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-487/"
-  },
-  {
-    "version": "pr-509",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-509/"
-  },
-  {
-    "version": "pr-500",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-500/",
-    "name": "pr-500 (b0db633)"
   }
 ]
