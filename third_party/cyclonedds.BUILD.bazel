@@ -43,5 +43,10 @@ cmake(
     },
     visibility = ["//visibility:public"],
     # Pass C flags to the compiler to disable -Werror, as CycloneDDS treats warnings as errors by default.
-    copts = ["-Wno-error"],
+    # -D_DEFAULT_SOURCE: the S-CORE GCC toolchain sets -D_XOPEN_SOURCE=700, which hides the Linux names
+    # that src/ddsrt/src/ifaddrs/posix/ifaddrs.c needs (IFNAMSIZ, IFF_*, struct ip_mreq).
+    copts = [
+        "-Wno-error",
+        "-D_DEFAULT_SOURCE",
+    ],
 )
