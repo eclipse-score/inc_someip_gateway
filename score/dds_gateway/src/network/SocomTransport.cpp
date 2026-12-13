@@ -43,10 +43,10 @@
 #include "score/assert.hpp"
 #include "score/dds_gateway/include/configparser/Config.h"
 #include "score/dds_gateway/include/error/DdsGwError.h"
+#include "score/dds_gateway/src/network/SocomTransportDefinitions.h"
 #include "score/gateway_ipc_binding/gateway_ipc_binding_client.hpp"
 #include "score/gateway_ipc_binding/gateway_ipc_binding_mw_com.hpp"
 #include "score/gateway_ipc_binding/gateway_ipc_binding_server.hpp"
-#include "score/json/json_parser.h"
 #include "score/mw/com/impl/generic_proxy.h"
 #include "score/mw/com/impl/generic_skeleton.h"
 #include "score/mw/com/runtime.h"
@@ -65,36 +65,31 @@ namespace socom = score::socom;
 using ::dds::DdsGwError;
 
 namespace ipc = gib::mw_com;
+namespace mw = score::mw::com::impl;
 
-// -----------------------------------------------------------------------------------------------
-// Sizes and limits. Every one is checked once, at startup, so a configuration that the libraries
-// below cannot carry fails with a clear error instead of failing later without one.
-// -----------------------------------------------------------------------------------------------
-
-/// Every slot starts at a multiple of 8 bytes in its pool, so 8-byte CDR members of the next
-/// slot stay naturally aligned.
-constexpr std::size_t kSlotAlignment = 8U;
-static_assert((kSlotAlignment & (kSlotAlignment - 1U)) == 0U,
-              "AlignUp() needs a power-of-two alignment");
-
-// SOCom service naming:
-//
-// Both daemons derive identical service names from
-// the configured service identities.
-//
-// Interface: one per communication direction.
-//
-// Instance: one per configured application service
-// ("<provider>_<service>_<instance>").
-//
-// Process-level connection monitoring is independent
-// of application service names.
-
-constexpr const char kGatewaydToDdsd[] = "dds_gw.gatewayd_to_ddsd";
-constexpr const char kDdsdToGatewayd[] = "dds_gw.ddsd_to_gatewayd";
-
-/// Native data event index; control uses its own shared service.
-constexpr socom::Event_id kDataEventId = 0U;
+// The constants, wire formats and set-up helpers live in SocomTransportDefinitions.h.
+using detail::AlignUp;
+using detail::AsUint8;
+using detail::AvailabilityControl;
+using detail::CheckedAdd;
+using detail::CheckedMultiply;
+using detail::ControlInterface;
+using detail::DirectionInterface;
+using detail::DirectionName;
+using detail::EventServerCallbacks;
+using detail::EventServerDefinition;
+using detail::HeartbeatSample;
+using detail::IgnoringClientCallbacks;
+using detail::InstanceName;
+using detail::IsPublisher;
+using detail::kDataEventId;
+using detail::kHeartbeatInterval;
+using detail::kHeartbeatNames;
+using detail::kPeerTimeout;
+using detail::kSlotAlignment;
+using detail::kSnapshotBytes;
+using detail::RegisterHeartbeatDeployment;
+using detail::RoleName;
 
 // -----------------------------------------------------------------------------------------------
 // What runs on this thread. Each mark names the transport, because one process may hold two
@@ -148,264 +143,6 @@ void RequireOutsideOwnCallback(const SocomTransport& transport,
 score::Unexpected Reject(DdsGwError code, const char* reason) noexcept {
     score::mw::log::LogError() << "[transport] " << std::string_view{reason};
     return score::MakeUnexpected(code, reason);
-}
-
-bool CheckedAdd(std::size_t a, std::size_t b, std::size_t& sum) noexcept {
-    if (a > (std::numeric_limits<std::size_t>::max() - b)) {
-        return false;
-    }
-    sum = a + b;
-    return true;
-}
-
-bool CheckedMultiply(std::size_t a, std::size_t b, std::size_t& product) noexcept {
-    if ((a != 0U) && (b > (std::numeric_limits<std::size_t>::max() / a))) {
-        return false;
-    }
-    product = a * b;
-    return true;
-}
-
-/// Rounds `value` up to a multiple of `alignment` (a power of two).
-bool AlignUp(std::size_t value, std::size_t alignment, std::size_t& aligned) noexcept {
-    std::size_t padded{0U};
-    if (!CheckedAdd(value, alignment - 1U, padded)) {
-        return false;
-    }
-    aligned = padded & ~(alignment - 1U);
-    return true;
-}
-
-/// gatewayd publishes mw::com -> DDS (server connector, real pool) and receives DDS -> mw::com;
-/// ddsd does the opposite.
-bool IsPublisher(TransportRole role, TransportDirection direction) noexcept {
-    return (role == TransportRole::kGatewayd) == (direction == TransportDirection::kMwcomToDds);
-}
-
-std::string_view RoleName(TransportRole role) noexcept {
-    return (role == TransportRole::kGatewayd) ? std::string_view{"gatewayd"}
-                                              : std::string_view{"ddsd"};
-}
-
-std::string_view DirectionName(TransportDirection direction) noexcept {
-    return (direction == TransportDirection::kMwcomToDds) ? std::string_view{"mw::com->DDS"}
-                                                          : std::string_view{"DDS->mw::com"};
-}
-
-socom::Service_interface_identifier DirectionInterface(TransportDirection direction) noexcept {
-    return {(direction == TransportDirection::kMwcomToDds) ? kGatewaydToDdsd : kDdsdToGatewayd,
-            socom::LiteralTag{},
-            {1U, 0U}};
-}
-
-// Shared control services are distinct from the per-route Data services.
-socom::Service_interface_identifier ControlInterface() noexcept {
-    return {"dds_gw.availability_control", socom::LiteralTag{}, {1U, 0U}};
-}
-
-struct AvailabilityControl {
-    MessageHeader header{};
-    std::uint64_t token{0U};
-    std::uint32_t operation{0U};
-    std::uint32_t reserved{0U};
-};
-static_assert(sizeof(AvailabilityControl) == 32U);
-constexpr std::size_t kSnapshotBytes = sizeof(AvailabilityControl);
-
-// TODO: Introduce configurable control-plane timing policy.
-//
-// Configure and validate:
-// - Heartbeat transmission interval.
-// - Peer communication timeout.
-// - Control allocation retry interval.
-// - Availability acknowledgement timeout.
-// - Maximum availability retry count.
-//
-// Derive timing values from system requirements and measured
-// worst-case scheduling and communication latency.
-//
-// Reject invalid timing combinations during initialization.
-// Keep timing configuration immutable during normal operation.
-constexpr auto kHeartbeatInterval = std::chrono::milliseconds{100};
-constexpr auto kPeerTimeout = std::chrono::milliseconds{500};
-
-// Native heartbeat deployment is private to the gateway, not integrator configuration.
-namespace mw = score::mw::com::impl;
-struct HeartbeatSample {
-    std::uint64_t session;
-    std::uint64_t sequence;
-};
-
-static_assert(sizeof(HeartbeatSample) == 16U);
-constexpr const char* kHeartbeatNames[]{"bridged_dds_gw_heartbeat_g2d",
-                                        "bridged_dds_gw_heartbeat_d2g"};
-
-score::Result<void> RegisterHeartbeatDeployment() {
-    score::json::List types{};
-    score::json::List instances{};
-
-    for (std::uint16_t i = 0U; i < 2U; ++i) {
-        const std::string name{kHeartbeatNames[i]};
-
-        auto spec = mw::InstanceSpecifier::Create(std::string{name});
-
-        if (!spec.has_value()) {
-            return score::Unexpected{spec.error()};
-        }
-
-        auto ids = score::mw::com::runtime::ResolveInstanceIDs(spec.value());
-
-        if (ids.has_value() && !ids.value().empty()) {
-            continue;
-        }
-
-        // Service type version.
-        score::json::Object type_version{};
-
-        type_version["major"] = std::uint32_t{1U};
-        type_version["minor"] = std::uint32_t{0U};
-
-        // Service type event.
-        score::json::Object event{};
-
-        event["eventName"] = std::string{"Heartbeat"};
-        event["eventId"] = std::uint16_t{1U};
-
-        score::json::List events{};
-        events.emplace_back(std::move(event));
-
-        // Service type binding.
-        score::json::Object binding{};
-
-        binding["binding"] = std::string{"SHM"};
-        binding["serviceId"] = static_cast<std::uint16_t>(0xC402U + i);
-        binding["events"] = std::move(events);
-
-        score::json::List bindings{};
-        bindings.emplace_back(std::move(binding));
-
-        // Service type configuration.
-        score::json::Object type{};
-
-        type["serviceTypeName"] = name;
-        type["version"] = std::move(type_version);
-        type["bindings"] = std::move(bindings);
-
-        types.emplace_back(std::move(type));
-
-        // Service instance event deployment.
-        score::json::Object deployed_event{};
-
-        deployed_event["eventName"] = std::string{"Heartbeat"};
-        deployed_event["numberOfSampleSlots"] = std::uint16_t{4U};
-        deployed_event["maxSubscribers"] = std::uint8_t{1U};
-
-        score::json::List deployed_events{};
-        deployed_events.emplace_back(std::move(deployed_event));
-
-        // Service instance binding deployment.
-        score::json::Object deployment{};
-
-        deployment["instanceId"] = std::uint16_t{1U};
-        deployment["asil-level"] = std::string{"QM"};
-        deployment["binding"] = std::string{"SHM"};
-        deployment["events"] = std::move(deployed_events);
-
-        score::json::List deployments{};
-        deployments.emplace_back(std::move(deployment));
-
-        // Service instance version.
-        // A separate object is required because
-        // score::json::Any is move-only.
-        score::json::Object instance_version{};
-
-        instance_version["major"] = std::uint32_t{1U};
-        instance_version["minor"] = std::uint32_t{0U};
-
-        // Service instance configuration.
-        score::json::Object instance{};
-
-        instance["instanceSpecifier"] = name;
-        instance["serviceTypeName"] = name;
-        instance["version"] = std::move(instance_version);
-        instance["instances"] = std::move(deployments);
-
-        instances.emplace_back(std::move(instance));
-    }
-
-    // Both heartbeat services are already registered.
-    if (types.empty()) {
-        return {};
-    }
-
-    // Register the heartbeat deployment with mw::com.
-    score::json::Object config{};
-
-    config["serviceTypes"] = std::move(types);
-    config["serviceInstances"] = std::move(instances);
-
-    return score::mw::com::runtime::AddConfiguration(score::json::Any{std::move(config)});
-}
-
-/// "<provider>_<service>_<instance>": a service's SOCom instance name and the end of its
-/// shared-memory names.
-std::string InstanceName(const SdKey& key) {
-    return std::to_string(key.provider_id) + '_' + std::to_string(key.service_id) + '_' +
-           std::to_string(key.instance_id);
-}
-
-/// SOCom delivers std::byte; the gateway's ByteView holds std::uint8_t. Both are byte types, so
-/// the same memory may be read through either pointer.
-// TODO: AUTOSAR M5-2-8 (void* converted to an object pointer). The architect prefers this form to
-// reinterpret_cast (A5-2-4); remove it when ByteView, or the new SOCom API, uses std::byte.
-const std::uint8_t* AsUint8(const std::byte* bytes) noexcept {
-    return static_cast<const std::uint8_t*>(static_cast<const void*>(bytes));
-}
-
-/// Two SOCom events per connector and no methods: the application event id travels in the
-/// MessageHeader.
-socom::Server_service_interface_definition EventServerDefinition(TransportDirection direction) {
-    return socom::Server_service_interface_definition{
-        DirectionInterface(direction), socom::to_num_of_methods(0), socom::to_num_of_events(1)};
-}
-
-/// Callbacks of a server connector that only publishes events. SOCom calls every callback
-/// without checking it, so each one must exist even when it has nothing to do.
-socom::Disabled_server_connector::Callbacks EventServerCallbacks() {
-    socom::Disabled_server_connector::Callbacks callbacks{};
-    callbacks.on_method_call =
-        [](socom::Enabled_server_connector&, socom::Method_id, socom::Payload,
-           socom::Method_call_reply_data_opt) noexcept -> socom::Method_invocation::Uptr {
-        return nullptr;
-    };
-    callbacks.on_event_subscription_change = [](socom::Enabled_server_connector&, socom::Event_id,
-                                                socom::Event_state) noexcept {};
-    callbacks.on_event_update_request = [](socom::Enabled_server_connector&,
-                                           socom::Event_id) noexcept {};
-    callbacks.on_method_call_payload_allocate =
-        [](socom::Enabled_server_connector&,
-           socom::Method_id) noexcept -> score::Result<socom::Writable_payload> {
-        return score::MakeUnexpected(socom::Error::runtime_error_request_rejected);
-    };
-    return callbacks;
-}
-
-/// Callbacks of a client connector that ignore everything; the caller replaces the ones it needs.
-socom::Client_connector::Callbacks IgnoringClientCallbacks() {
-    socom::Client_connector::Callbacks callbacks{};
-    callbacks.on_service_state_change =
-        [](const socom::Client_connector&, socom::Service_state,
-           const socom::Server_service_interface_definition&) noexcept {};
-    callbacks.on_event_update = [](const socom::Client_connector&, socom::Event_id,
-                                   socom::Payload) noexcept {};
-    callbacks.on_event_requested_update = [](const socom::Client_connector&, socom::Event_id,
-                                             socom::Payload) noexcept {};
-    callbacks.on_event_payload_allocate =
-        [](const socom::Client_connector&,
-           socom::Event_id) noexcept -> score::Result<socom::Writable_payload> {
-        return score::MakeUnexpected(socom::Error::runtime_error_request_rejected);
-    };
-    return callbacks;
 }
 
 /// Handlers are frozen at Start(): callbacks then call them without a lock and without a copy,

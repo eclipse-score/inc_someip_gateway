@@ -19,8 +19,10 @@ cc_library(
     name = "SocomTransport",
     srcs = [
         "SocomTransport.cpp",
-        "TransportSample.cpp"
-        ],
+        "SocomTransportDefinitions.cpp",
+        "SocomTransportDefinitions.h",  # private to this library
+        "TransportSample.cpp",
+    ],
     visibility = ["//visibility:public"],
     deps = [
         "//score/dds_gateway/include/configparser:configparser_headers",  # ServiceGroup, read by PrepareStorage()
