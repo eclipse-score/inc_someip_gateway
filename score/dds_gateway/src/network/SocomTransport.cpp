@@ -803,9 +803,24 @@ struct SocomTransport::Impl {
 
     void DestroyHeartbeat() noexcept {
         StopHeartbeat();
+        // Unlike a typed proxy, a GenericProxy does not unsubscribe its events when it is destroyed,
+        // and LoLa aborts if a subscription outlives its event ("Cannot Reset TransactionLog as it
+        // still contains some old transactions"). The worker has stopped, so nothing reads the
+        // event any more. (Consumer_service_binding in score/gateway_ipc_binding does the same.)
+        if (heartbeat_rx != nullptr) {
+            heartbeat_rx->Unsubscribe();
+        }
         heartbeat_rx = nullptr;
         heartbeat_proxy.reset();
         heartbeat_tx = nullptr;
+        // Unlike a typed skeleton, a GenericSkeleton does not stop its offer when it is destroyed.
+        // Without this call LoLa's service discovery keeps the offer, so the next transport in this
+        // process cannot offer the heartbeat ("Service is already offered"), and at exit LoLa
+        // aborts while it removes the offer's flag file. (Provider_service_binding's destructor in
+        // score/gateway_ipc_binding does the same.)
+        if (heartbeat_skeleton.has_value()) {
+            heartbeat_skeleton->StopOfferService();
+        }
         heartbeat_skeleton.reset();
         heartbeat_incoming.reset();
     }
