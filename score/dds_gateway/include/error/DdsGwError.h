@@ -154,7 +154,9 @@ class DdsGwErrorDomain final : public score::result::ErrorDomain
     }
 };
 
-constexpr DdsGwErrorDomain dds_gw_error_domain;
+// inline: one object for the whole program. score::result::Error compares domains by address,
+// so a copy per .cpp file would make two equal errors compare unequal.
+inline constexpr DdsGwErrorDomain dds_gw_error_domain;
 
 /// @brief Creates a score::result::Error from our custom DdsGwError enum.
 inline score::result::Error MakeError(DdsGwError code, std::string_view user_message = "") noexcept
