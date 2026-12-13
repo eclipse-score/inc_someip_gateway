@@ -17,7 +17,7 @@
 #include "score/mw/com/types.h"
 #include "score/os/unistd.h"
 
-#include <score/assert.hpp>
+#include "score/assert.hpp"
 
 #include <memory>
 #include <string_view>

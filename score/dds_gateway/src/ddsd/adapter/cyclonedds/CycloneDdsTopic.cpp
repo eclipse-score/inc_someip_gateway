@@ -17,7 +17,7 @@
 #include "score/dds_gateway/include/error/DdsGwError.h"
 #include <utility>
 #include <string> // Ensure std::string is included
-#include <score/span.hpp>
+#include "score/span.hpp"
 
 extern "C" {
 #include "dds/dds.h"

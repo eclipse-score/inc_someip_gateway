@@ -17,9 +17,9 @@
  * isolation is what LocalServiceStateManager + SocomStatePublisher exist to
  * guarantee, and it cannot be tested from a process that offers both.
  */
-#include <score/mw/com/runtime.h>
-#include <score/mw/com/types.h>
-#include <score/mw/log/logging.h>
+#include "score/mw/com/runtime.h"
+#include "score/mw/com/types.h"
+#include "score/mw/log/logging.h"
 
 #include <array>
 #include <atomic>

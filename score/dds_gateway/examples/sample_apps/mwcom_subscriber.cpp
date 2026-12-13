@@ -36,9 +36,9 @@
 #include <string>
 #include <thread>
 
-#include <score/mw/com/runtime.h>
-#include <score/mw/com/types.h>
-#include <score/mw/log/logging.h>
+#include "score/mw/com/runtime.h"
+#include "score/mw/com/types.h"
+#include "score/mw/log/logging.h"
 
 #include "interface.h"
 

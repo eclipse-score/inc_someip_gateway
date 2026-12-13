@@ -13,8 +13,8 @@
 
 #include <gtest/gtest.h>
 
-#include <score/mw/com/runtime.h>
-#include <score/mw/com/impl/runtime.h>
+#include "score/mw/com/runtime.h"
+#include "score/mw/com/impl/runtime.h"
 
 #include "score/dds_gateway/include/gatewayd/LocalServiceManager.h"
 #include "score/dds_gateway/include/configparser/Config.h"

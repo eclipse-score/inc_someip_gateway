@@ -15,8 +15,8 @@
 #include <filesystem>
 #include <fstream>
 
-#include <score/mw/com/runtime.h>
-#include <score/mw/com/impl/runtime.h>
+#include "score/mw/com/runtime.h"
+#include "score/mw/com/impl/runtime.h"
 
 #include "score/dds_gateway/include/gatewayd/GatewayRuntime.h"
 #include "score/dds_gateway/include/error/DdsGwError.h"

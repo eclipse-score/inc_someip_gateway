@@ -16,7 +16,7 @@
 #include "score/dds_gateway/include/error/DdsGwError.h"
 #include "score/mw/log/logging.h"
 #include <array>
-#include <score/span.hpp>
+#include "score/span.hpp"
 #include <cstring>
 #include <string_view>
 

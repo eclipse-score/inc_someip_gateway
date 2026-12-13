@@ -13,7 +13,7 @@
 #ifndef DDS_GATEWAY_TEST_INTEGRATION_TEST_LOCAL_SERVICE_PROBE_INTERFACE_H
 #define DDS_GATEWAY_TEST_INTEGRATION_TEST_LOCAL_SERVICE_PROBE_INTERFACE_H
 
-#include <score/mw/com/types.h>
+#include "score/mw/com/types.h"
 
 #include <cstdint>
 
