@@ -60,3 +60,12 @@ path = [
 ]
 SPDX-FileCopyrightText = "Copyright (c) 2026 Contributors to the Eclipse Foundation"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+    "score/dds_gateway/**/*.json",
+    "score/dds_gateway/examples/docker_simulation/docker_dds.xml",
+    "score/dds_gateway/examples/docker_simulation/Dockerfile"
+]
+SPDX-FileCopyrightText = "Copyright (c) 2026 Contributors to the Eclipse Foundation"
+SPDX-License-Identifier = "Apache-2.0"
