@@ -105,15 +105,12 @@ score::Result<std::unique_ptr<DdsSubscribeService>> DdsSubscribeService::Create(
             service->readers_.push_back(std::move(reader));
         }
 
-        auto it = service_indices.find(route.service);
-        if (it == service_indices.end()) {
+        // Every route must belong to a configured remote service.
+        if (service_indices.find(route.service) == service_indices.end()) {
             score::mw::log::LogError() << "[ddsd] Missing service index for route: "
                                        << route.service.service_id << ":" << route.service.instance_id;
             return score::MakeUnexpected(dds::DdsGwError::BadParameter);
         }
-
-        const auto provider_id = it->second.first;
-        const auto service_index = it->second.second;
     }
 
     return service;
