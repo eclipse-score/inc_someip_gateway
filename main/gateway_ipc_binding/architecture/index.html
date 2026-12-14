@@ -692,8 +692,8 @@ bytes after the prefix, so the producing and consuming applications see the whol
 <code class="docutils literal notranslate"><span class="pre">data()</span></code> and E2E protection can run over it in place.</p></li>
 <li><p><strong>Length framing</strong>: <code class="docutils literal notranslate"><span class="pre">payload_length</span></code> is the only piece of binding metadata on the link. It is required
 because LoLa samples are fixed size while SOME/IP payloads are not. The producer shrinks its
-<code class="docutils literal notranslate"><span class="pre">Writable_payload</span></code>; the binding writes <code class="docutils literal notranslate"><span class="pre">payload.data().size()</span></code> into the prefix just before <code class="docutils literal notranslate"><span class="pre">Send()</span></code>;
-the consumer side reads it back and sizes the <code class="docutils literal notranslate"><span class="pre">socom::Payload</span></code> accordingly.</p></li>
+<code class="docutils literal notranslate"><span class="pre">Writable_payload</span></code>; the binding writes <code class="docutils literal notranslate"><span class="pre">payload.data().size()</span></code> as a host-endian <code class="docutils literal notranslate"><span class="pre">uint32_t</span></code> into prefix bytes <code class="docutils literal notranslate"><span class="pre">[0..3]</span></code> and zeroes reserved bytes <code class="docutils literal notranslate"><span class="pre">[4..7]</span></code> just before <code class="docutils literal notranslate"><span class="pre">Send()</span></code>;
+the consumer side reads <code class="docutils literal notranslate"><span class="pre">[0..3]</span></code> back and sizes the <code class="docutils literal notranslate"><span class="pre">socom::Payload</span></code> accordingly. Both <code class="docutils literal notranslate"><span class="pre">sample_size()</span></code> and <code class="docutils literal notranslate"><span class="pre">addressed_sample_size()</span></code> saturate to <code class="docutils literal notranslate"><span class="pre">SIZE_MAX</span></code> if sizing arithmetic overflows <code class="docutils literal notranslate"><span class="pre">std::size_t</span></code>.</p></li>
 </ul>
 </section>
 <section id="event-sizes">
@@ -736,9 +736,9 @@ already registered with <code class="docutils literal notranslate"><span class="
 Their SOME/IP offers do not stay, though: <code class="docutils literal notranslate"><span class="pre">someipd</span></code> withdraws the offer of a local service while its
 bridged service is unavailable and offers it again when it is back
 (<a class="reference internal" href="../../requirements/component/someipd.html#comp_req__someipd__offer_follows_availability" title="comp_req__someipd__offer_follows_availability"><em class="xref need">someipd offers a local serv... (comp_req__someipd__offer_follows_availability)</em></a>).
-When a restarted <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code> reconnects and sends the exact same configuration bytes and event sizes,
+When a restarted <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code> reconnects and sends the exact same configuration bytes and the same set of event sizes in any order,
 <code class="docutils literal notranslate"><span class="pre">someipd</span></code> accepts the call immediately without recreating the services. Any <em>different</em> call that reuses a
-<code class="docutils literal notranslate"><span class="pre">service_id</span></code> from an already-accepted call is rejected: each service belongs to one <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code> and cannot
+<code class="docutils literal notranslate"><span class="pre">service_id</span></code> or <code class="docutils literal notranslate"><span class="pre">instance_specifier</span></code> from an already-accepted call, or calls <code class="docutils literal notranslate"><span class="pre">add_bridged_services</span></code> more than once, is rejected: each service belongs to one <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code> and cannot
 change while <code class="docutils literal notranslate"><span class="pre">someipd</span></code> runs.</p></li>
 <li><p><strong>Starting service discovery for consumer services</strong>: every <code class="docutils literal notranslate"><span class="pre">Role::consumer</span></code> service starts <code class="docutils literal notranslate"><span class="pre">GenericProxy</span></code>
 discovery to detect when the peer daemon offers its <code class="docutils literal notranslate"><span class="pre">GenericSkeleton</span></code>. In <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code>, consumer discovery
@@ -861,7 +861,7 @@ already-registered <code class="docutils literal notranslate"><span class="pre">
 </section>
 <section id="static-architecture">
 <h2>Static Architecture<a class="headerlink" href="#static-architecture" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-c8051025">
+<div class="need_container docutils container" id="SNCB-aed4645d">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_arc_sta table" id="comp_arc_sta__gib_arch__static_view">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -917,7 +917,7 @@ already-registered <code class="docutils literal notranslate"><span class="pre">
 </section>
 <section id="dynamic-architecture">
 <h2>Dynamic Architecture<a class="headerlink" href="#dynamic-architecture" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-5d3fa945">
+<div class="need_container docutils container" id="SNCB-dc74d7d0">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_arc_dyn table" id="comp_arc_dyn__gib_arch__startup_and_events">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1039,7 +1039,7 @@ the disable and destroys the connector outside the handler.</p></li>
 <code class="docutils literal notranslate"><span class="pre">gateway_ipc_binding_client.hpp</span></code> and <code class="docutils literal notranslate"><span class="pre">gateway_ipc_binding_server.hpp</span></code>. They expose only
 implementation-independent lifecycle operations. The <code class="docutils literal notranslate"><span class="pre">gateway_ipc_binding_mw_com.hpp</span></code> header adds the
 mw::com configuration types and the mw::com-specific free factory functions.</p>
-<div class="need_container docutils container" id="SNCB-8dc2b502">
+<div class="need_container docutils container" id="SNCB-59ee7a84">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gib_arch__client">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1085,7 +1085,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-e3331511">
+<div class="need_container docutils container" id="SNCB-80164834">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__create_client">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1131,7 +1131,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-646d8b10">
+<div class="need_container docutils container" id="SNCB-e48d1057">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__is_connected">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1177,7 +1177,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-e5cba5dd">
+<div class="need_container docutils container" id="SNCB-3e63d7ea">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gib_arch__server">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1223,7 +1223,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-1424a1f2">
+<div class="need_container docutils container" id="SNCB-7e2a1f92">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__create_server">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1252,7 +1252,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
-<tr class="content row-odd"><td class="content" colspan="6"><p>Creates the server-side IPC binding for <code class="docutils literal notranslate"><span class="pre">someipd</span></code> with the handler invoked when a <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code> peer registers its configuration.</p></td>
+<tr class="content row-odd"><td class="content" colspan="6"><p>Creates the server-side IPC binding for <code class="docutils literal notranslate"><span class="pre">someipd</span></code> with the handler invoked when a <code class="docutils literal notranslate"><span class="pre">gatewayd</span></code> peer registers its configuration, returning <code class="docutils literal notranslate"><span class="pre">nullptr</span></code> if <code class="docutils literal notranslate"><span class="pre">someipd_service_specifier</span></code> or <code class="docutils literal notranslate"><span class="pre">handler</span></code> is empty.</p></td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
 <div class="line"><span><span class="needs-id"><a class="reference internal" href="#real_arc_int_op__gib_arch__create_server" title="real_arc_int_op__gib_arch__create_server">real_arc_int_op__gib_arch__create_server</a></span></span></div>
@@ -1268,7 +1268,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-fec42dac">
+<div class="need_container docutils container" id="SNCB-bfbc3e19">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__start_server">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1313,7 +1313,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-f08b3843">
+<div class="need_container docutils container" id="SNCB-23a268d7">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gib_arch__someipd_svc">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1359,7 +1359,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-39f763db">
+<div class="need_container docutils container" id="SNCB-61f593e4">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__add_svc_cfg">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">

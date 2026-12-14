@@ -18,15 +18,15 @@
     {
       "branches": {
         "percent": 90,
-        "total": 368
+        "total": 394
       },
       "files": {
         "measured": 13,
         "total": 19
       },
       "lines": {
-        "percent": 93,
-        "total": 1153
+        "percent": 94,
+        "total": 1219
       },
       "primary_need_id": "comp__gateway_ipc_binding"
     },
@@ -62,7 +62,7 @@
     },
     {
       "branches": {
-        "percent": 83,
+        "percent": 84,
         "total": 216
       },
       "files": {
