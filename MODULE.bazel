@@ -68,7 +68,7 @@ bazel_dep(name = "score_bazel_platforms", version = "1.3.0")
 
 bazel_dep(name = "score_toolchains_rust", version = "0.10.1", dev_dependency = True)
 bazel_dep(name = "score_rules_imagefs", version = "0.1.0", dev_dependency = True)
-bazel_dep(name = "score_cpp_policies", version = "0.1.3", dev_dependency = True)
+bazel_dep(name = "score_cpp_policies", version = "0.1.4", dev_dependency = True)
 
 # The shared sanitizer configs reference the Rust linker settings by their apparent repository name.
 bazel_dep(name = "rules_rust", version = "0.68.2-score", dev_dependency = True)
