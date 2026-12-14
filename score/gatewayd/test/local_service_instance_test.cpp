@@ -588,9 +588,8 @@ TEST_F(LocalServiceInstanceTest, DropsNullSampleAndIgnoresGetNewSamplesFailure) 
     ASSERT_TRUE(TriggerReceiveHandler(handler));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST_F(LocalServiceInstanceTest,
-       DISABLED_CreateSkipsMissingIpcAndUnserializedEventsPreservingPositionalEventIds) {
+       CreateSkipsMissingIpcAndUnserializedEventsPreservingPositionalEventIds) {
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventMissingInIpc, kEventMissingInIpcId, kMaxMessageSize},
@@ -690,8 +689,7 @@ TEST_F(LocalServiceInstanceTest,
     EXPECT_THAT(forwarded[1].bytes, ElementsAreArray(kFourthEventWireFrame));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest, DISABLED_CreateSkipsSubscribeWhenSetReceiveHandlerFails) {
+TEST_F(LocalServiceInstanceTest, CreateSkipsSubscribeWhenSetReceiveHandlerFails) {
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventSerialized2, kEventSerialized2Id, kMaxMessageSize2},
@@ -725,8 +723,7 @@ TEST_F(LocalServiceInstanceTest, DISABLED_CreateSkipsSubscribeWhenSetReceiveHand
     EXPECT_FALSE(valid_handler.expired());
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest, DISABLED_CreateUnsetsReceiveHandlerImmediatelyWhenSubscribeFails) {
+TEST_F(LocalServiceInstanceTest, CreateUnsetsReceiveHandlerImmediatelyWhenSubscribeFails) {
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventSerialized2, kEventSerialized2Id, kMaxMessageSize2},
@@ -767,8 +764,7 @@ TEST_F(LocalServiceInstanceTest, DISABLED_CreateUnsetsReceiveHandlerImmediatelyW
     EXPECT_FALSE(valid_handler.expired());
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest, DISABLED_ForwardsCanonicalSomeipWireVectorWithSignBitBoundaries) {
+TEST_F(LocalServiceInstanceTest, ForwardsCanonicalSomeipWireVectorWithSignBitBoundaries) {
     ServiceConfigParams params{};
     params.service_id = kCanonicalServiceId;
     params.major_version = kCanonicalMajorVersion;
@@ -820,8 +816,7 @@ TEST_F(LocalServiceInstanceTest, DISABLED_ForwardsCanonicalSomeipWireVectorWithS
     EXPECT_THAT(captured[0].bytes, ElementsAreArray(kCanonicalTwentyByteWireVector));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest, DISABLED_ForwardsZeroByteAndMultiByteLengthPayloads) {
+TEST_F(LocalServiceInstanceTest, ForwardsZeroByteAndMultiByteLengthPayloads) {
     ServiceConfigParams params{};
     params.service_id = kCanonicalServiceId;
     params.major_version = kCanonicalMajorVersion;
@@ -899,8 +894,7 @@ TEST_F(LocalServiceInstanceTest, DISABLED_ForwardsZeroByteAndMultiByteLengthPayl
     EXPECT_EQ(captured[1].bytes, expected_multi_byte_frame);
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest, DISABLED_RecoversAcrossValidUndersizedAndValidPayloadAllocations) {
+TEST_F(LocalServiceInstanceTest, RecoversAcrossValidUndersizedAndValidPayloadAllocations) {
     auto valid_sample_one = MakePreSerializedSample<kMaxMessageSize>({0x11U, 0x22U, 0x33U, 0x44U});
     auto failing_sample = MakePreSerializedSample<kMaxMessageSize>({0x55U, 0x66U, 0x77U, 0x88U});
     auto valid_sample_two = MakePreSerializedSample<kMaxMessageSize>({0x99U, 0xAAU, 0xBBU, 0xCCU});
@@ -974,9 +968,7 @@ TEST_F(LocalServiceInstanceTest, DISABLED_RecoversAcrossValidUndersizedAndValidP
     EXPECT_THAT(captured[1].bytes, ElementsAreArray(kSeamValidFrameTwo));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest,
-       DISABLED_ForwardsMultiSampleBatchWhileSkippingFailedPayloadAllocation) {
+TEST_F(LocalServiceInstanceTest, ForwardsMultiSampleBatchWhileSkippingFailedPayloadAllocation) {
     auto batch_sample_one = MakePreSerializedSample<kMaxMessageSize>({0xA1U, 0xB2U});
     auto dropped_sample = MakePreSerializedSample<kMaxMessageSize>({0xDEU, 0xADU});
     auto batch_sample_two = MakePreSerializedSample<kMaxMessageSize>({0x11U, 0x22U, 0x33U, 0x44U});
@@ -1036,9 +1028,7 @@ TEST_F(LocalServiceInstanceTest,
     EXPECT_THAT(captured[1].bytes, ElementsAreArray(kSeamValidFrameOne));
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest,
-       DISABLED_DestructorUnsetsReceiveHandlersAndUnsubscribesActiveEvents) {
+TEST_F(LocalServiceInstanceTest, DestructorUnsetsReceiveHandlersAndUnsubscribesActiveEvents) {
     auto const cfg = BuildConfig({
         EventSpec{kEventSerialized, kEventSerializedId, kMaxMessageSize},
         EventSpec{kEventNoSerializer, kEventNoSerializerId, std::nullopt},
@@ -1088,9 +1078,7 @@ TEST_F(LocalServiceInstanceTest,
     EXPECT_TRUE(active_handler.expired());
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest,
-       DISABLED_CreateAsyncCreatesFromFrontHandleAndIgnoresDuplicateCallbacks) {
+TEST_F(LocalServiceInstanceTest, CreateAsyncCreatesFromFrontHandleAndIgnoresDuplicateCallbacks) {
     auto const expected_specifier =
         score::mw::com::impl::InstanceSpecifier::Create(std::string{kLocalSpecifier}).value();
     auto const find_handle = score::mw::com::impl::make_FindServiceHandle(kFindHandleUid);
@@ -1145,8 +1133,7 @@ TEST_F(LocalServiceInstanceTest,
     EXPECT_EQ(stop_find_calls, kExpectedSingleCall);
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncRejectsInvalidConfigurationsAndSpecifiers) {
+TEST_F(LocalServiceInstanceTest, CreateAsyncRejectsInvalidConfigurationsAndSpecifiers) {
     ExpectZeroDiscoveryStarts();
 
     constexpr std::array<std::string_view, kMalformedSpecifierCount> kMalformedSpecifiers{{
@@ -1203,8 +1190,7 @@ TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncRejectsInvalidConfiguration
     }
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncSynchronizesConcurrentDiscoveryCallbacks) {
+TEST_F(LocalServiceInstanceTest, CreateAsyncSynchronizesConcurrentDiscoveryCallbacks) {
     std::vector<BuiltConfig> configs{};
     configs.reserve(kConcurrentWorkerCount);
     std::vector<DiscoveryHandler> handlers(kConcurrentWorkerCount);
@@ -1279,8 +1265,7 @@ TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncSynchronizesConcurrentDisco
     }
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncIgnoresEmptyHandleNotifications) {
+TEST_F(LocalServiceInstanceTest, CreateAsyncIgnoresEmptyHandleNotifications) {
     auto const expected_specifier =
         score::mw::com::impl::InstanceSpecifier::Create(std::string{kLocalSpecifier}).value();
     auto const find_handle = score::mw::com::impl::make_FindServiceHandle(kFindHandleUid);
@@ -1304,8 +1289,7 @@ TEST_F(LocalServiceInstanceTest, DISABLED_CreateAsyncIgnoresEmptyHandleNotificat
     EXPECT_EQ(instances.size(), kExpectedZeroInstances);
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest, DISABLED_DropsUndersizedWritablePayloadsWithoutWritingBuffer) {
+TEST_F(LocalServiceInstanceTest, DropsUndersizedWritablePayloadsWithoutWritingBuffer) {
     struct UndersizedCase {
         const char* label;
         bool null_span;
@@ -1382,8 +1366,7 @@ TEST_F(LocalServiceInstanceTest, DISABLED_DropsUndersizedWritablePayloadsWithout
     }
 }
 
-// Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
-TEST_F(LocalServiceInstanceTest, DISABLED_CreateRejectsNullAndIncompleteConfigurations) {
+TEST_F(LocalServiceInstanceTest, CreateRejectsNullAndIncompleteConfigurations) {
     struct InvalidCreateCase {
         const char* label;
         MalformedConfigKind kind;

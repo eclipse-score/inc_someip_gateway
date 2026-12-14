@@ -94,8 +94,8 @@ Interfaces
    :status: valid
    :included_by: real_arc_int__gatewayd_arch__local_svc
 
-   - ``LocalServiceInstance::CreateAsyncLocalServices``: Starts asynchronous ``mw::com::GenericProxy`` discovery for a configured local service instance and instantiates ``LocalServiceInstance`` (stopping discovery) once the provider is found.
-   - ``LocalServiceInstance::Create``: Enables the ``socom`` server connector toward ``someipd`` and subscribes to configured ``GenericProxyEvent`` updates to frame, serialize, and forward application samples.
+   - ``LocalServiceInstance::CreateAsyncLocalServices``: Validates configuration, starts asynchronous ``mw::com::GenericProxy`` discovery, ignores empty or duplicate callbacks, and appends at most one ``LocalServiceInstance`` to ``instances`` before stopping discovery.
+   - ``LocalServiceInstance::Create``: Enables the ``socom`` server connector toward ``someipd`` and subscribes valid ``GenericProxyEvent`` instances with ``someip::kMaxSampleCount`` (``10``), skipping missing events or serializers while preserving positional ``socom::Event_id`` indices. Outbound samples frame the 16-byte big-endian SOME/IP header with ``uint32_t`` Length ``8 + payload_size`` at bytes ``[4..7]``, drop undersized or unserializable buffers, and unsubscribe cleanly on destruction.
 
 .. real_arc_int:: RemoteServiceInstance Adapter Interface
    :id: real_arc_int__gatewayd_arch__remote_svc
