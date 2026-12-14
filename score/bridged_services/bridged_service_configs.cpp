@@ -14,6 +14,7 @@
 #include "bridged_service_configs.h"
 
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -22,6 +23,22 @@
 namespace score::bridged_services {
 
 namespace mw_com = gateway_ipc_binding::mw_com;
+
+namespace {
+
+/// \brief mw::com instance specifier of a bridged service type
+/// \details A service type name may already be a path like "/radar/front". Prefixing it blindly
+///          would yield "bridged_ipc//radar/front", which mw::com rejects. The separating slash
+///          is therefore only inserted when the name does not bring its own.
+std::string bridged_instance_specifier(std::string_view const service_type_name) {
+    std::string specifier{"bridged_ipc"};
+    if (service_type_name.empty() || service_type_name.front() != '/') {
+        specifier.push_back('/');
+    }
+    return specifier.append(service_type_name);
+}
+
+}  // namespace
 
 mw_com::Service_configs bridged_service_configs(mw_someip_config::Root const& config,
                                                 Daemon const daemon,
@@ -65,7 +82,7 @@ mw_com::Service_configs bridged_service_configs(mw_someip_config::Root const& co
         services.push_back(
             {.interface = {service_type_name, version},
              .instance = socom::Service_instance{service_type_name},
-             .instance_specifier = std::string{"bridged_ipc/"}.append(service_type_name),
+             .instance_specifier = bridged_instance_specifier(service_type_name),
              .service_id = service_type_config->service_id(),
              .instance_id = config.ipc_instance_id(),
              .role = role,
