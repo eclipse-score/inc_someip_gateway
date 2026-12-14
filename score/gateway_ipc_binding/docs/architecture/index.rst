@@ -183,8 +183,8 @@ defines the following layout for every event sample it exchanges::
   ``data()`` and E2E protection can run over it in place.
 - **Length framing**: ``payload_length`` is the only piece of binding metadata on the link. It is required
   because LoLa samples are fixed size while SOME/IP payloads are not. The producer shrinks its
-  ``Writable_payload``; the binding writes ``payload.data().size()`` into the prefix just before ``Send()``;
-  the consumer side reads it back and sizes the ``socom::Payload`` accordingly.
+  ``Writable_payload``; the binding writes ``payload.data().size()`` as a host-endian ``uint32_t`` into prefix bytes ``[0..3]`` and zeroes reserved bytes ``[4..7]`` just before ``Send()``;
+  the consumer side reads ``[0..3]`` back and sizes the ``socom::Payload`` accordingly. Both ``sample_size()`` and ``addressed_sample_size()`` saturate to ``SIZE_MAX`` if sizing arithmetic overflows ``std::size_t``.
 
 .. _event-sizes:
 
@@ -231,9 +231,9 @@ Each ``gatewayd`` registers its bridged services with ``someipd`` at runtime via
   Their SOME/IP offers do not stay, though: ``someipd`` withdraws the offer of a local service while its
   bridged service is unavailable and offers it again when it is back
   (:need:`comp_req__someipd__offer_follows_availability`).
-  When a restarted ``gatewayd`` reconnects and sends the exact same configuration bytes and event sizes,
+  When a restarted ``gatewayd`` reconnects and sends the exact same configuration bytes and the same set of event sizes in any order,
   ``someipd`` accepts the call immediately without recreating the services. Any *different* call that reuses a
-  ``service_id`` from an already-accepted call is rejected: each service belongs to one ``gatewayd`` and cannot
+  ``service_id`` or ``instance_specifier`` from an already-accepted call, or calls ``add_bridged_services`` more than once, is rejected: each service belongs to one ``gatewayd`` and cannot
   change while ``someipd`` runs.
 - **Starting service discovery for consumer services**: every ``Role::consumer`` service starts ``GenericProxy``
   discovery to detect when the peer daemon offers its ``GenericSkeleton``. In ``gatewayd``, consumer discovery
@@ -505,7 +505,7 @@ mw::com configuration types and the mw::com-specific free factory functions.
    :status: valid
    :included_by: real_arc_int__gib_arch__server
 
-   Creates the server-side IPC binding for ``someipd`` with the handler invoked when a ``gatewayd`` peer registers its configuration.
+   Creates the server-side IPC binding for ``someipd`` with the handler invoked when a ``gatewayd`` peer registers its configuration, returning ``nullptr`` if ``someipd_service_specifier`` or ``handler`` is empty.
 
 .. real_arc_int_op:: Gateway_ipc_binding_server::start
    :id: real_arc_int_op__gib_arch__start_server
