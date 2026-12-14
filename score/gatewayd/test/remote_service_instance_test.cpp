@@ -395,7 +395,7 @@ TEST_F(RemoteServiceInstanceTest, ForwardsZeroBytePayloadOnHeaderOnlyFrame) {
         .WillOnce(
             [&sent_ptr](
                 score::mw::com::impl::SampleAllocateePtr<void> sample,
-                std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>) {
+                const std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>&) {
                 sent_ptr = sample.Get();
                 return score::Result<void>{};
             });
@@ -442,7 +442,7 @@ TEST_F(RemoteServiceInstanceTest, StripsHeaderAndDeserializesSignBitBoundaryPayl
         .WillOnce(
             [&sent_ptr](
                 score::mw::com::impl::SampleAllocateePtr<void> sample,
-                std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>) {
+                const std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>&) {
                 sent_ptr = sample.Get();
                 return score::Result<void>{};
             });
@@ -504,7 +504,7 @@ TEST_F(RemoteServiceInstanceTest, EnforcesMaxMessageSizeBoundaryOnInboundFrames)
             .WillOnce(
                 [&first_sent_bytes](
                     score::mw::com::impl::SampleAllocateePtr<void> sample,
-                    std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>) {
+                    const std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>&) {
                     auto const* typed =
                         static_cast<const serializer::PreSerializedData<kMaxMessageSize>*>(
                             sample.Get());
@@ -517,7 +517,7 @@ TEST_F(RemoteServiceInstanceTest, EnforcesMaxMessageSizeBoundaryOnInboundFrames)
             .WillOnce(
                 [&second_sent_bytes](
                     score::mw::com::impl::SampleAllocateePtr<void> sample,
-                    std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>) {
+                    const std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>&) {
                     auto const* typed =
                         static_cast<const serializer::PreSerializedData<kMaxMessageSize>*>(
                             sample.Get());
@@ -861,7 +861,7 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_DropsTruncatedFramesAndRecoversOnSubs
             .WillOnce(
                 [&first_received](
                     score::mw::com::impl::SampleAllocateePtr<void> sample,
-                    std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>) {
+                    const std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>&) {
                     auto const* typed =
                         static_cast<const serializer::PreSerializedData<kMaxMessageSize>*>(
                             sample.Get());
@@ -878,7 +878,7 @@ TEST_F(RemoteServiceInstanceTest, DISABLED_DropsTruncatedFramesAndRecoversOnSubs
             .WillOnce(
                 [&second_received](
                     score::mw::com::impl::SampleAllocateePtr<void> sample,
-                    std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>) {
+                    const std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>&) {
                     auto const* typed =
                         static_cast<const serializer::PreSerializedData<kMaxMessageSize>*>(
                             sample.Get());
@@ -1257,7 +1257,7 @@ TEST_F(RemoteServiceInstanceTest,
         .WillRepeatedly(
             [&event0_capture](
                 score::mw::com::impl::SampleAllocateePtr<void> sample,
-                std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>) {
+                const std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>&) {
                 ++event0_capture.send_calls;
                 event0_capture.sent_ptr = sample.Get();
                 return score::Result<void>{};
@@ -1275,7 +1275,7 @@ TEST_F(RemoteServiceInstanceTest,
         .WillRepeatedly(
             [&event1_capture](
                 score::mw::com::impl::SampleAllocateePtr<void> sample,
-                std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>) {
+                const std::optional<score::mw::com::impl::SkeletonEventBinding::SendTraceCallback>&) {
                 ++event1_capture.send_calls;
                 event1_capture.sent_ptr = sample.Get();
                 return score::Result<void>{};
