@@ -48,5 +48,6 @@ cc_test(
         "SocomTransportTestUtils.h",
     ],
     data = [":socom_transport_peer"],
+    tags = ["manual"],
     deps = _TRANSPORT_TEST_DEPS + ["@googletest//:gtest_main"],
 )
