@@ -17,31 +17,31 @@
     },
     {
       "branches": {
-        "percent": 88,
-        "total": 448
+        "percent": 89,
+        "total": 492
       },
       "files": {
         "measured": 14,
         "total": 19
       },
       "lines": {
-        "percent": 94,
-        "total": 1347
+        "percent": 95,
+        "total": 1433
       },
       "primary_need_id": "comp__gateway_ipc_binding"
     },
     {
       "branches": {
-        "percent": 68,
-        "total": 118
+        "percent": 82,
+        "total": 202
       },
       "files": {
         "measured": 3,
         "total": 5
       },
       "lines": {
-        "percent": 76,
-        "total": 575
+        "percent": 88,
+        "total": 713
       },
       "primary_need_id": "comp__gatewayd"
     },
