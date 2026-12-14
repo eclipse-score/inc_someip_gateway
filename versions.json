@@ -80,5 +80,10 @@
     "version": "pr-511",
     "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-511/",
     "name": "pr-511 (c018131)"
+  },
+  {
+    "version": "pr-512",
+    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-512/",
+    "name": "pr-512 (1ee3d86)"
   }
 ]
