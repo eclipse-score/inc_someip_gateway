@@ -18,7 +18,7 @@ on:
 
 jobs:
   build-docs:
-    uses: eclipse-score/cicd-workflows/.github/workflows/docs.yml@200f97be787848974e55d1f4ef5615efbaa97ff8 # docs/v0.0.0
+    uses: eclipse-score/cicd-workflows/.github/workflows/docs.yml@00b5acc27d2d569526998a8d90a65c9b47cc6b6d # docs/v0.2.0
     permissions:
       contents: read
 
