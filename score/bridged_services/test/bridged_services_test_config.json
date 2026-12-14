@@ -23,7 +23,7 @@
             ]
         },
         {
-            "service_type_name": "net_service",
+            "service_type_name": "/net/service",
             "service_id": 17185,
             "service_version_major": 2,
             "service_version_minor": 3,
