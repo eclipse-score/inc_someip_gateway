@@ -598,7 +598,7 @@ class TeardownRaceSkeletonEvent final : public FakeSkeletonEventBase {
           m_fail_unset{fail_unset} {}
 
     score::Result<void> Send(score::mw::com::impl::SampleAllocateePtr<void>,
-                             std::optional<SendTraceCallback>) override {
+                             const std::optional<SendTraceCallback>&) override {
         return {};
     }
 
