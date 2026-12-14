@@ -36,7 +36,7 @@ jobs:
             name: "with TSAN"
             cache: tsan
     name: Bazel test ${{ matrix.name }}
-    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@00b5acc27d2d569526998a8d90a65c9b47cc6b6d # bazel/v0.2.0
+    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@59bdabd07a2efc7a77e3b406c61505b3bdd30c75 # bazel/v0.3.0
     with:
       build-targets: //...
       test-targets: ${{ matrix.targets }}
@@ -78,7 +78,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86 iputils-ping tcpdump cloud-image-utils
       - name: Allow linux-sandbox
-        uses: eclipse-score/cicd-actions/unblock-user-namespace-for-linux-sandbox@212bbf86267e9381da9d2daf962d12f6feafbc90 # v0.0.2
+        uses: eclipse-score/cicd-actions/unblock-user-namespace-for-linux-sandbox@d8f1ca7808fe21b755ef3277d3581a1d57dec15f # unblock-user-namespace-for-linux-sandbox/v0.0.0
       - run: df -h
       - name: Enable KVM group permissons
         run: |
@@ -127,7 +127,7 @@ jobs:
         with:
           disk-cache-key: ${{ github.job }}
       - name: Allow linux-sandbox
-        uses: eclipse-score/cicd-actions/unblock-user-namespace-for-linux-sandbox@212bbf86267e9381da9d2daf962d12f6feafbc90 # v0.0.2
+        uses: eclipse-score/cicd-actions/unblock-user-namespace-for-linux-sandbox@d8f1ca7808fe21b755ef3277d3581a1d57dec15f # unblock-user-namespace-for-linux-sandbox/v0.0.0
       - name: Allow perf
         run: sudo sh -c 'echo -1 > /proc/sys/kernel/perf_event_paranoid'
       - name: Run Linux perf tests
