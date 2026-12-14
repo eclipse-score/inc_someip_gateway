@@ -43,7 +43,7 @@
 #include "score/assert.hpp"
 #include "score/dds_gateway/include/configparser/Config.h"
 #include "score/dds_gateway/include/error/DdsGwError.h"
-#include "score/dds_gateway/src/network/SocomTransportDefinitions.h"
+#include "score/dds_gateway/include/network/SocomTransportDefinitions.h"
 #include "score/gateway_ipc_binding/gateway_ipc_binding_client.hpp"
 #include "score/gateway_ipc_binding/gateway_ipc_binding_mw_com.hpp"
 #include "score/gateway_ipc_binding/gateway_ipc_binding_server.hpp"

@@ -36,6 +36,7 @@ cc_library(
     name = "SocomTransport_headers",
     hdrs = [
         "SocomTransport.h",
+        "SocomTransportDefinitions.h",
     ],
     visibility = ["//visibility:public"],
     deps = [

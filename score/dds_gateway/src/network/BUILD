@@ -20,7 +20,6 @@ cc_library(
     srcs = [
         "SocomTransport.cpp",
         "SocomTransportDefinitions.cpp",
-        "SocomTransportDefinitions.h",  # private to this library
         "TransportSample.cpp",
     ],
     visibility = ["//visibility:public"],

@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 
-#include "score/dds_gateway/src/network/SocomTransportDefinitions.h"
+#include "score/dds_gateway/include/network/SocomTransportDefinitions.h"
 
 #include <limits>
 #include <string>
