@@ -861,7 +861,7 @@ already-registered <code class="docutils literal notranslate"><span class="pre">
 </section>
 <section id="static-architecture">
 <h2>Static Architecture<a class="headerlink" href="#static-architecture" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-aed4645d">
+<div class="need_container docutils container" id="SNCB-5246bc21">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_arc_sta table" id="comp_arc_sta__gib_arch__static_view">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -917,7 +917,7 @@ already-registered <code class="docutils literal notranslate"><span class="pre">
 </section>
 <section id="dynamic-architecture">
 <h2>Dynamic Architecture<a class="headerlink" href="#dynamic-architecture" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-dc74d7d0">
+<div class="need_container docutils container" id="SNCB-1f811464">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_arc_dyn table" id="comp_arc_dyn__gib_arch__startup_and_events">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -996,7 +996,7 @@ already-registered <code class="docutils literal notranslate"><span class="pre">
 <p>On destruction, each service binding tears down its endpoints in order so no callback or shared-memory sample outlives its owner:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">Provider_service_binding</span></code>: Unsets <code class="docutils literal notranslate"><span class="pre">GenericSkeletonEvent</span></code> receive-handler registration callbacks, resets the <code class="docutils literal notranslate"><span class="pre">socom::Client_connector</span></code>, and stops and destroys the <code class="docutils literal notranslate"><span class="pre">GenericSkeleton</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">Consumer_service_binding</span></code>: Calls <code class="docutils literal notranslate"><span class="pre">GenericProxy::StopFindService</span></code>, disables the <code class="docutils literal notranslate"><span class="pre">socom</span></code> server connector, unsets receive handlers and unsubscribes active <code class="docutils literal notranslate"><span class="pre">GenericProxyEvent</span></code> instances, and destroys the <code class="docutils literal notranslate"><span class="pre">GenericProxy</span></code> and disabled connector.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Consumer_service_binding</span></code>: Calls <code class="docutils literal notranslate"><span class="pre">GenericProxy::StopFindService</span></code>, unsets active <code class="docutils literal notranslate"><span class="pre">GenericProxyEvent</span></code> receive handlers, disables the <code class="docutils literal notranslate"><span class="pre">socom</span></code> server connector, unsubscribes those events, destroys the <code class="docutils literal notranslate"><span class="pre">GenericProxy</span></code>, shuts down the subscription-reconcile worker, and resets the disabled connector.</p></li>
 </ul>
 </section>
 <section id="threading-and-concurrency">
@@ -1024,9 +1024,10 @@ ones are released.</p>
 <li><p>Neither a SOCom callback nor a <code class="docutils literal notranslate"><span class="pre">mw::com</span></code> handler may block. The binding does no I/O. The
 <code class="docutils literal notranslate"><span class="pre">AddServiceConfiguration</span></code> handler is the exception: it sets
 up services, but never waits for a reply, see <a class="reference internal" href="#gatewayd-services"><span class="std std-ref">Registering gatewayd services with someipd</span></a>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">GetNewSamples</span></code> must not run concurrently for the same <code class="docutils literal notranslate"><span class="pre">GenericProxyEvent</span></code>. Because the only caller is
-the receive handler registered for that event, and <code class="docutils literal notranslate"><span class="pre">mw::com</span></code> serialises those, this holds without extra
-locking; the mutex is still taken for the SOCom-visible state.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GetNewSamples</span></code> must not run concurrently for the same <code class="docutils literal notranslate"><span class="pre">GenericProxyEvent</span></code>. LoLa dispatches receive
+notifications onto a worker pool, so <code class="docutils literal notranslate"><span class="pre">Consumer_service_binding</span></code> serializes <code class="docutils literal notranslate"><span class="pre">GetNewSamples</span></code> per event
+under a per-event mutex, keeps <code class="docutils literal notranslate"><span class="pre">m_mutex</span></code> a leaf lock for shared state, and posts re-entrant subscription
+changes to its reconcile worker so LoLa subscription calls never run inside a receive handler.</p></li>
 <li><p>The SOCom deadlock detector terminates the process if a connector is destroyed from inside one of its own
 callbacks. Teardown therefore never runs from a callback; the <code class="docutils literal notranslate"><span class="pre">mw::com</span></code> find-service handler schedules
 the disable and destroys the connector outside the handler.</p></li>
@@ -1039,7 +1040,7 @@ the disable and destroys the connector outside the handler.</p></li>
 <code class="docutils literal notranslate"><span class="pre">gateway_ipc_binding_client.hpp</span></code> and <code class="docutils literal notranslate"><span class="pre">gateway_ipc_binding_server.hpp</span></code>. They expose only
 implementation-independent lifecycle operations. The <code class="docutils literal notranslate"><span class="pre">gateway_ipc_binding_mw_com.hpp</span></code> header adds the
 mw::com configuration types and the mw::com-specific free factory functions.</p>
-<div class="need_container docutils container" id="SNCB-59ee7a84">
+<div class="need_container docutils container" id="SNCB-e71a706b">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gib_arch__client">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1085,7 +1086,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-80164834">
+<div class="need_container docutils container" id="SNCB-bae3df7b">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__create_client">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1131,7 +1132,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-e48d1057">
+<div class="need_container docutils container" id="SNCB-2cf9d726">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__is_connected">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1177,7 +1178,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-3e63d7ea">
+<div class="need_container docutils container" id="SNCB-aa359f02">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gib_arch__server">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1223,7 +1224,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-7e2a1f92">
+<div class="need_container docutils container" id="SNCB-24303444">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__create_server">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1268,7 +1269,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-bfbc3e19">
+<div class="need_container docutils container" id="SNCB-76eabfa0">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__start_server">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1313,7 +1314,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-23a268d7">
+<div class="need_container docutils container" id="SNCB-d0d51666">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__gib_arch__someipd_svc">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1359,7 +1360,7 @@ mw::com configuration types and the mw::com-specific free factory functions.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-61f593e4">
+<div class="need_container docutils container" id="SNCB-a2e2525d">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int_op table" id="real_arc_int_op__gib_arch__add_svc_cfg">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
