@@ -32,16 +32,16 @@
     },
     {
       "branches": {
-        "percent": 77,
-        "total": 150
+        "percent": 82,
+        "total": 202
       },
       "files": {
         "measured": 3,
         "total": 5
       },
       "lines": {
-        "percent": 84,
-        "total": 617
+        "percent": 88,
+        "total": 713
       },
       "primary_need_id": "comp__gatewayd"
     },
