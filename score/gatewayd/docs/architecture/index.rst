@@ -116,5 +116,5 @@ Interfaces
    :status: valid
    :included_by: real_arc_int__gatewayd_arch__remote_svc
 
-   - ``RemoteServiceInstance::CreateAsyncRemoteService``: Queries event type size and alignment from ``score_com_serializer``, creates the local ``mw::com::GenericSkeleton``, and delegates to ``RemoteServiceInstance::Create``.
-   - ``RemoteServiceInstance::Create``: Offers the ``mw::com::GenericSkeleton`` to local applications and registers a ``socom`` client connector that subscribes to remote SOME/IP events when ``on_service_state_change(Service_state::available)`` fires, strips the 16-byte header, and publishes deserialized LoLa samples.
+   - ``RemoteServiceInstance::CreateAsyncRemoteService``: Synchronously validates configuration, queries event type size and alignment from ``score_com_serializer``, creates the local ``mw::com::GenericSkeleton``, and delegates to ``RemoteServiceInstance::Create``.
+   - ``RemoteServiceInstance::Create``: Offers the ``mw::com::GenericSkeleton`` to local applications and registers a ``socom`` client connector that subscribes only to valid non-skipped ``socom::Event_id`` entries when ``Service_state::available`` fires. Inbound frames shorter than 16 bytes or targeting unknown/skipped events are dropped; valid frames strip the 16-byte SOME/IP header, publish deserialized LoLa samples, and tear down the client connector and skeleton offer on destruction.
