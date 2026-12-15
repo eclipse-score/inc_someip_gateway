@@ -23,7 +23,7 @@ import json
 import re
 from pathlib import Path
 
-from open_someip_spec_pin import extract_module_commit
+from open_someip_spec_pin import extract_module_commit, extract_spec_repo
 
 HEADER = """..
    # *******************************************************************************
@@ -50,7 +50,6 @@ Each requirement includes a direct source link.
 """
 
 REQTYPE = {"Requirement": "Functional", "Information": "Non-Functional"}
-SPEC_REPO = "https://github.com/some-ip-com/open-someip-spec"
 
 BLOCK = """
 .. stkh_req:: Open SOME/IP {part} {number}
@@ -74,7 +73,9 @@ def main() -> None:
     ap.add_argument("--module-bazel", required=True, type=Path, help="MODULE.bazel containing the pinned source commit")
     ap.add_argument("--valid-from", default="v0.1.0")
     args = ap.parse_args()
-    spec_commit = extract_module_commit(args.module_bazel.read_text(encoding="utf-8"))
+    module_content = args.module_bazel.read_text(encoding="utf-8")
+    spec_commit = extract_module_commit(module_content)
+    spec_repo = extract_spec_repo(module_content)
 
     with open(args.src, encoding="utf-8") as source:
         needs = json.load(source)["needs"]
@@ -100,7 +101,7 @@ def main() -> None:
                 status=need["status"],
                 valid_from=args.valid_from,
                 source_id=need["id"],
-                source_url=(f"{SPEC_REPO}/blob/{spec_commit}/src/{need['docname']}.rst#L{need['lineno']}"),
+                source_url=(f"{spec_repo}/blob/{spec_commit}/src/{need['docname']}.rst#L{need['lineno']}"),
             )
         )
 

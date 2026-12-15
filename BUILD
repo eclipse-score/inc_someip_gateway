@@ -26,7 +26,6 @@ exports_files([
 exports_files([
     ".clang-tidy",
     ".ruff.toml",
-    "docs/conf.py",
 ])
 
 # ==============================================================================

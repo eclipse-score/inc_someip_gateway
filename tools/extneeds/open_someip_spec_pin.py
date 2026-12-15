@@ -20,6 +20,7 @@ BLOCK_COMMIT_PATTERN = re.compile(r"(?<![0-9A-Za-z])[0-9a-f]{40}(?![0-9A-Za-z])"
 INTEGRITY_ATTRIBUTE_PATTERN = re.compile(r'(?m)^(\s*integrity\s*=\s*")[^"]*(")')
 INTEGRITY_PATTERN = re.compile(r"sha256-[A-Za-z0-9+/]{43}=")
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
+ARCHIVE_URL_PATTERN = re.compile(r'"(?P<repo>https://github\.com/[^/]+/[^/]+)/archive/[0-9a-f]{40}\.tar\.gz"')
 
 
 def validate_commit(commit: str) -> None:
@@ -32,8 +33,20 @@ def validate_integrity(integrity: str) -> None:
         raise ValueError("integrity must have the form sha256-<44-character base64 digest>")
 
 
+def extract_spec_repo(content: str) -> str:
+    """Return the upstream repository from the Open SOME/IP archive URL in MODULE.bazel."""
+    matches = {match.group("repo") for match in ARCHIVE_URL_PATTERN.finditer(_find_archive_block(content).group(0))}
+    if len(matches) != 1:
+        raise ValueError(
+            f"expected exactly one Open SOME/IP archive repository URL in MODULE.bazel; found {len(matches)}"
+        )
+    return matches.pop()
+
+
 def _find_archive_block(content: str) -> re.Match[str]:
-    matches = [match for match in ARCHIVE_BLOCK_PATTERN.finditer(content) if ARCHIVE_NAME_PATTERN.search(match.group(0))]
+    matches = [
+        match for match in ARCHIVE_BLOCK_PATTERN.finditer(content) if ARCHIVE_NAME_PATTERN.search(match.group(0))
+    ]
     if len(matches) != 1:
         raise ValueError(f"expected exactly one Open SOME/IP archive pin in MODULE.bazel; found {len(matches)}")
     return matches[0]

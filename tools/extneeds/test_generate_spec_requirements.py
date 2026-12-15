@@ -19,7 +19,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from generate_spec_requirements import SPEC_REPO, main
+from generate_spec_requirements import main
 
 
 class GenerateSpecRequirementsTest(unittest.TestCase):
@@ -38,9 +38,9 @@ class GenerateSpecRequirementsTest(unittest.TestCase):
         }
         source_requirement = next(iter(needs.values()))
         source_id = source_requirement["id"]
+        spec_repo = "https://github.com/example/open-someip-spec"
         source_url = (
-            f"{SPEC_REPO}/blob/{commit}/src/"
-            f"{source_requirement['docname']}.rst#L{source_requirement['lineno']}"
+            f"{spec_repo}/blob/{commit}/src/{source_requirement['docname']}.rst#L{source_requirement['lineno']}"
         )
 
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -51,7 +51,7 @@ class GenerateSpecRequirementsTest(unittest.TestCase):
             module.write_text(
                 f'download_archive(\n    name = "open_someip_spec",\n'
                 f'    strip_prefix = "open-someip-spec-{commit}",\n'
-                f'    urls = ["https://example.com/archive/{commit}.tar.gz"],\n)\n',
+                f'    urls = ["{spec_repo}/archive/{commit}.tar.gz"],\n)\n',
                 encoding="utf-8",
             )
 
