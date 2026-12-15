@@ -31,19 +31,19 @@ using ::dds_gateway::ddsd::test::MockDdsParticipant;
 
 class AdminTopicPublisherTest : public ::testing::Test {
 protected:
-    dds::config::ParsedConfig config_;
+    config::ParsedConfig config_;
     dds_gateway::ddsd::DomainMap domains_;
     AdminTopicContextMap contexts_;
 
     // Adds one mwcomToDdsRoutes entry with dds_dest fanning out to
-    // `domain_ids`, keyed by (config_.ipc.gatewayd_provider_id, service_id,
+    // `domain_ids`, keyed by (config_.local_provider_id, service_id,
     // instance_id).
     void AddRoute(uint16_t service_id, uint16_t instance_id, std::vector<uint32_t> domain_ids) {
-        dds::config::RouteInfo route;
-        route.service_id = service_id;
-        route.instance_id = instance_id;
+        config::RouteInfo route;
+        route.service.service_id = service_id;
+        route.service.instance_id = instance_id;
         route.event_id = 1;
-        dds::config::EndpointInfo dest;
+        config::DdsEndpoint dest;
         dest.domain_ids = std::move(domain_ids);
         dest.topic_name = "Irrelevant";
         route.dds_dest = dest;
@@ -66,15 +66,15 @@ protected:
 TEST_F(AdminTopicPublisherTest, FindAdminTopic_UnknownKey_ReturnsEmpty) {
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
-    auto result = publisher.find_admin_topic(8002, 1, config_.ipc.gatewayd_provider_id);
+    auto result = publisher.find_admin_topic(8002, 1, config_.local_provider_id);
 
     EXPECT_TRUE(result.empty());
 }
 
 TEST_F(AdminTopicPublisherTest, FindAdminTopic_IgnoresRoutesWithoutDdsDest) {
-    dds::config::RouteInfo route;
-    route.service_id = 8002;
-    route.instance_id = 1;
+    config::RouteInfo route;
+    route.service.service_id = 8002;
+    route.service.instance_id = 1;
     route.event_id = 1;
     // route.dds_dest intentionally left empty.
     config_.mwcom_to_dds_routes.push_back(route);
@@ -82,7 +82,7 @@ TEST_F(AdminTopicPublisherTest, FindAdminTopic_IgnoresRoutesWithoutDdsDest) {
 
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
-    auto result = publisher.find_admin_topic(8002, 1, config_.ipc.gatewayd_provider_id);
+    auto result = publisher.find_admin_topic(8002, 1, config_.local_provider_id);
 
     EXPECT_TRUE(result.empty());
 }
@@ -93,7 +93,7 @@ TEST_F(AdminTopicPublisherTest, FindAdminTopic_MatchedRouteNoContextForDomain_Re
 
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
-    auto result = publisher.find_admin_topic(8002, 1, config_.ipc.gatewayd_provider_id);
+    auto result = publisher.find_admin_topic(8002, 1, config_.local_provider_id);
 
     EXPECT_TRUE(result.empty());
 }
@@ -104,7 +104,7 @@ TEST_F(AdminTopicPublisherTest, FindAdminTopic_SingleDomain_ReturnsMatchingConte
 
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
-    auto result = publisher.find_admin_topic(8002, 1, config_.ipc.gatewayd_provider_id);
+    auto result = publisher.find_admin_topic(8002, 1, config_.local_provider_id);
 
     ASSERT_EQ(result.size(), 1U);
     EXPECT_EQ(result[0], &ctx);
@@ -117,7 +117,7 @@ TEST_F(AdminTopicPublisherTest, FindAdminTopic_MultiDomainFanout_ReturnsAllConte
 
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
-    auto result = publisher.find_admin_topic(8002, 1, config_.ipc.gatewayd_provider_id);
+    auto result = publisher.find_admin_topic(8002, 1, config_.local_provider_id);
 
     ASSERT_EQ(result.size(), 2U);
     EXPECT_THAT(result, ::testing::UnorderedElementsAre(&ctx1, &ctx2));
@@ -131,7 +131,7 @@ TEST_F(AdminTopicPublisherTest, FindAdminTopic_WrongProviderId_ReturnsEmpty) {
 
     // Key is (gatewayd_provider_id, service_id, instance_id) -- a
     // mismatched provider_id must not match.
-    auto result = publisher.find_admin_topic(8002, 1, static_cast<uint16_t>(config_.ipc.gatewayd_provider_id + 1));
+    auto result = publisher.find_admin_topic(8002, 1, static_cast<uint16_t>(config_.local_provider_id + 1));
 
     EXPECT_TRUE(result.empty());
 }
@@ -146,7 +146,7 @@ TEST_F(AdminTopicPublisherTest, PreparePayload_NoMatchingRoute_ProducesSampleWit
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
     auto payload_result = publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1,
-                                                      config_.ipc.gatewayd_provider_id);
+                                                      config_.local_provider_id);
 
     ASSERT_TRUE(payload_result.has_value());
     auto decoded = DecodeAdminTopicSample(payload_result.value().data(), payload_result.value().size());
@@ -172,7 +172,7 @@ TEST_F(AdminTopicPublisherTest, PreparePayload_MatchingRouteWithParticipant_Uses
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
     auto payload_result = publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1,
-                                                      config_.ipc.gatewayd_provider_id);
+                                                      config_.local_provider_id);
 
     ASSERT_TRUE(payload_result.has_value());
     auto decoded = DecodeAdminTopicSample(payload_result.value().data(), payload_result.value().size());
@@ -197,7 +197,7 @@ TEST_F(AdminTopicPublisherTest, PreparePayload_ParticipantGuidFails_LeavesGuidEm
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
     auto payload_result = publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1,
-                                                      config_.ipc.gatewayd_provider_id);
+                                                      config_.local_provider_id);
 
     ASSERT_TRUE(payload_result.has_value());
     auto decoded = DecodeAdminTopicSample(payload_result.value().data(), payload_result.value().size());
@@ -208,9 +208,9 @@ TEST_F(AdminTopicPublisherTest, PreparePayload_ParticipantGuidFails_LeavesGuidEm
 TEST_F(AdminTopicPublisherTest, PreparePayload_ConsecutiveCallsSameKey_EpochStrictlyIncreases) {
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
-    auto first = publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1, config_.ipc.gatewayd_provider_id);
+    auto first = publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1, config_.local_provider_id);
     auto second =
-        publisher.prepare_payload(AvailabilityState::kUnavailable, 8002, 1, config_.ipc.gatewayd_provider_id);
+        publisher.prepare_payload(AvailabilityState::kUnavailable, 8002, 1, config_.local_provider_id);
     ASSERT_TRUE(first.has_value());
     ASSERT_TRUE(second.has_value());
 
@@ -227,13 +227,13 @@ TEST_F(AdminTopicPublisherTest, PreparePayload_DifferentKeys_EpochsTrackedIndepe
 
     // Advance key (8002,1) twice, then read key (9,2) for the first time --
     // its epoch should not have been perturbed by the other key's calls.
-    (void)publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1, config_.ipc.gatewayd_provider_id);
-    (void)publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1, config_.ipc.gatewayd_provider_id);
-    auto other = publisher.prepare_payload(AvailabilityState::kAvailable, 9, 2, config_.ipc.gatewayd_provider_id);
+    (void)publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1, config_.local_provider_id);
+    (void)publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1, config_.local_provider_id);
+    auto other = publisher.prepare_payload(AvailabilityState::kAvailable, 9, 2, config_.local_provider_id);
     ASSERT_TRUE(other.has_value());
 
     auto first_of_key1 =
-        publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1, config_.ipc.gatewayd_provider_id);
+        publisher.prepare_payload(AvailabilityState::kAvailable, 8002, 1, config_.local_provider_id);
     ASSERT_TRUE(first_of_key1.has_value());
 
     auto decoded_other = DecodeAdminTopicSample(other.value().data(), other.value().size());
@@ -293,7 +293,7 @@ TEST_F(AdminTopicPublisherTest, PublishPayloadToTopic_Success_WritesFullPayload)
 TEST_F(AdminTopicPublisherTest, PublishAvailability_NoMatchedDomain_ReturnsError) {
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
-    auto result = publisher.PublishAvailability(8002, 1, config_.ipc.gatewayd_provider_id,
+    auto result = publisher.PublishAvailability(8002, 1, config_.local_provider_id,
                                                   AvailabilityState::kAvailable);
 
     EXPECT_FALSE(result.has_value());
@@ -308,7 +308,7 @@ TEST_F(AdminTopicPublisherTest, PublishAvailability_SingleDomainSucceeds_Returns
 
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
-    auto result = publisher.PublishAvailability(8002, 1, config_.ipc.gatewayd_provider_id,
+    auto result = publisher.PublishAvailability(8002, 1, config_.local_provider_id,
                                                   AvailabilityState::kAvailable);
 
     EXPECT_TRUE(result.has_value());
@@ -330,7 +330,7 @@ TEST_F(AdminTopicPublisherTest, PublishAvailability_SomeDomainsFailSomeSucceed_R
 
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
-    auto result = publisher.PublishAvailability(8002, 1, config_.ipc.gatewayd_provider_id,
+    auto result = publisher.PublishAvailability(8002, 1, config_.local_provider_id,
                                                   AvailabilityState::kAvailable);
 
     // At least one domain succeeded -> overall Ok.
@@ -352,7 +352,7 @@ TEST_F(AdminTopicPublisherTest, PublishAvailability_AllDomainsFail_ReturnsError)
 
     AdminTopicPublisher publisher(config_, domains_, contexts_);
 
-    auto result = publisher.PublishAvailability(8002, 1, config_.ipc.gatewayd_provider_id,
+    auto result = publisher.PublishAvailability(8002, 1, config_.local_provider_id,
                                                   AvailabilityState::kAvailable);
 
     EXPECT_FALSE(result.has_value());

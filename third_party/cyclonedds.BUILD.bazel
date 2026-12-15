@@ -1,5 +1,5 @@
 # *******************************************************************************
-# Copyright (c) 2024 Your Name/Company
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # See the NOTICE file(s) distributed with this work for additional
 # information regarding copyright ownership.
@@ -37,11 +37,16 @@ cmake(
         "BUILD_EXAMPLES": "OFF",
         "BUILD_TESTING": "OFF",
         "ENABLE_ICEORYX": "OFF",
-        "ENABLE_TYPE_DISCOVERY": "ON", 
+        "ENABLE_TYPE_DISCOVERY": "ON",
         "ENABLE_TYPELIB": "ON",
         "BUILD_IDLC": "OFF",
     },
     visibility = ["//visibility:public"],
     # Pass C flags to the compiler to disable -Werror, as CycloneDDS treats warnings as errors by default.
-    copts = ["-Wno-error"],
+    # -D_DEFAULT_SOURCE: the S-CORE GCC toolchain sets -D_XOPEN_SOURCE=700, which hides the Linux names
+    # that src/ddsrt/src/ifaddrs/posix/ifaddrs.c needs (IFNAMSIZ, IFF_*, struct ip_mreq).
+    copts = [
+        "-Wno-error",
+        "-D_DEFAULT_SOURCE",
+    ],
 )

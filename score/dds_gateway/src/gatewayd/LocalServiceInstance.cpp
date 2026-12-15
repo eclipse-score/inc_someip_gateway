@@ -19,7 +19,7 @@
 #include "score/os/unistd.h"
 #include "score/mw/com/impl/com_error.h"
 
-#include <score/assert.hpp>
+#include "score/assert.hpp"
 
 #include <cstring>
 #include <memory>

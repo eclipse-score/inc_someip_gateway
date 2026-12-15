@@ -11,9 +11,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-load("//quality/unit_testing:unit_testing.bzl", "cc_unit_test")
-
-cc_unit_test(
+cc_test(
     name = "callback_drain_test",
     srcs = [
         "CallbackDrainTest.cpp",
@@ -21,10 +19,11 @@ cc_unit_test(
     linkstatic = True,
     deps = [
         "//score/dds_gateway/include/ddsd:callback_drain_header",
+        "@googletest//:gtest_main",
     ],
 )
 
-cc_unit_test(
+cc_test(
     name = "admin_topic_builder_test",
     srcs = [
         "Mocks.h",
@@ -33,10 +32,11 @@ cc_unit_test(
     linkstatic = True,
     deps = [
         "//score/dds_gateway/src/ddsd/admin:Admin_topic_lib",
+        "@googletest//:gtest_main",
     ],
 )
 
-cc_unit_test(
+cc_test(
     name = "ddsd_test",
     srcs = [
         "Mocks.h",
@@ -57,6 +57,6 @@ cc_unit_test(
         "//score/dds_gateway/src/ddsd/adapter/cyclonedds:cyclonedds_adapter_lib",
         "//score/dds_gateway/src/ddsd/admin:Admin_topic_lib",
         "@cyclonedds//:ddsc",
-        
+        "@googletest//:gtest_main",
     ],
 )

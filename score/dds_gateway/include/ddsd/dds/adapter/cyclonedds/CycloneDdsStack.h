@@ -21,7 +21,7 @@ namespace dds::cyclonedds
 {
 
 /// @brief CycloneDDS implementation of the IDdsStack interface.
-class CycloneDdsStack : public IDdsStack 
+class CycloneDdsStack : public IDdsStack
 {
 public:
     CycloneDdsStack() = default;
@@ -41,14 +41,14 @@ public:
     ///
     /// @note This method delegates to CycloneDdsParticipant::create(), which performs
     ///       all fallible initialization. No exceptions are thrown.
-    score::Result<std::unique_ptr<IDdsParticipant>> 
+    score::Result<std::unique_ptr<IDdsParticipant>>
     create_participant(const ParticipantConfig& config) override;
 
 private:
     std::vector<std::weak_ptr<CycloneDdsDispatcher>> dispatchers_;
 };
 
- 
+
 } // namespace dds::cyclonedds
 
 #endif // CYCLONEDDS_ADAPTER_CYCLONEDDSSTACK_H

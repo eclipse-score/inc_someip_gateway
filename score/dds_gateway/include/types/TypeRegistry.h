@@ -95,7 +95,7 @@ private:
         std::unique_ptr<DynamicType>,
         std::less<>>
         types_;
-    
+
     std::size_t max_cdr_size_{0};
 };
 

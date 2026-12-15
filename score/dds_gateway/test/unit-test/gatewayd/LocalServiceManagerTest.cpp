@@ -12,7 +12,9 @@
  ********************************************************************************/
 
 #include <gtest/gtest.h>
-#include <gmock/gmock.h>
+
+#include "score/mw/com/runtime.h"
+#include "score/mw/com/impl/runtime.h"
 
 #include "score/dds_gateway/include/gatewayd/LocalServiceManager.h"
 #include "score/dds_gateway/include/configparser/Config.h"
@@ -61,9 +63,7 @@ public:
 protected:
     void SetUp() override {
         network::TransportConfig transport_cfg{};
-        // PrepareStorage() creates shared-memory regions named after the channel:
-        // one channel per test process, so parallel test runs do not collide.
-        transport_cfg.channel_name = "lsm_test_" + std::to_string(::getpid());
+        transport_cfg.channel_name = "test_gw_channel";
         auto transport_res = network::SocomTransport::Create(network::TransportRole::kGatewayd, transport_cfg);
         ASSERT_TRUE(transport_res.has_value());
         transport_ = std::move(transport_res).value();
@@ -142,6 +142,22 @@ protected:
         ASSERT_TRUE(transport_->Start().has_value());
     }
 
+    void TearDown() override {
+        if (transport_) {
+            transport_->StopAndDrain();
+            transport_.reset();
+        }
+        auto spec = score::mw::com::InstanceSpecifier::Create("bridged_dds_gw_heartbeat_g2d");
+        if (spec.has_value()) {
+            auto ids = score::mw::com::runtime::ResolveInstanceIDs(spec.value());
+            if (ids.has_value()) {
+                for (const auto& id : ids.value()) {
+                    (void)score::mw::com::impl::Runtime::getInstance().GetServiceDiscovery().StopOfferService(id);
+                }
+            }
+        }
+    }
+
     dds::TypeRegistry types_;
     dds::DynamicSerializer serializer_;
     std::unique_ptr<network::SocomTransport> transport_;
@@ -209,7 +225,7 @@ TEST_F(LocalServiceManagerTest, AnOfferWaitsForDdsdWithoutUsingAnAttempt) {
         EXPECT_TRUE(PublishEntry(manager, 0U).has_value());
     }
 
-    EXPECT_TRUE(GetSnapshot(manager)[0].publication_pending);  // published at link-up
+    EXPECT_FALSE(GetSnapshot(manager)[0].publication_pending);  // reached the transport
     EXPECT_EQ(GetSnapshot(manager)[0].attempts, 0U);
 }
 

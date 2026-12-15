@@ -115,9 +115,9 @@ protected:
         std::filesystem::create_directory("etc");
         std::ofstream f("etc/mw_com_config.json");
         f << R"({
-  "global": {  
-    "applicationID": 12345 
-  },  
+  "global": {
+    "applicationID": 12345
+  },
   "serviceTypes": [
     {
       "serviceTypeName": "/gateway/destination/VehicleSpeed",
@@ -196,7 +196,7 @@ TEST_F(MwComToDdsServiceTest, CreateAsyncAllHandlesEmptyRoutes) {
 
 TEST_F(MwComToDdsServiceTest, CreateAsyncAllSkipsRoutesWithoutSource) {
     dds::config::ParsedConfig config;
-    
+
     // Add a route that has no source
     dds::config::RouteInfo route;
     route.service_id = 8002;
@@ -214,7 +214,7 @@ TEST_F(MwComToDdsServiceTest, CreateAsyncAllSkipsRoutesWithoutSource) {
 
 TEST_F(MwComToDdsServiceTest, CreateAsyncAllReturnsErrorOnInvalidSpecifier) {
     dds::config::ParsedConfig config;
-    
+
     // Add a route with an invalid empty instance specifier
     dds::config::RouteInfo route;
     route.service_id = 8002;
@@ -811,7 +811,7 @@ TEST_F(MwComToDdsServiceTest, CreateAsyncAll_InvalidSpecifier) {
       ],
       "mwcomToDdsRoutes": [
         {
-          "instance_specifier": " ", 
+          "instance_specifier": " ",
           "service_id": 8002,
           "instance_id": 1,
           "events": [

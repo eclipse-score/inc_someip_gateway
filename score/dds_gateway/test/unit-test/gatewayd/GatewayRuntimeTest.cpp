@@ -12,6 +12,12 @@
  ********************************************************************************/
 #include <gtest/gtest.h>
 
+#include <filesystem>
+#include <fstream>
+
+#include "score/mw/com/runtime.h"
+#include "score/mw/com/impl/runtime.h"
+
 #include "score/dds_gateway/include/gatewayd/GatewayRuntime.h"
 #include "score/dds_gateway/include/error/DdsGwError.h"
 
@@ -41,7 +47,71 @@ runtime::RuntimeCapacity CreateTestCapacity() {
 
 } // namespace
 
-TEST(GatewayRuntimeTest, CreateFailsIfMaxIpcBytesZero) {
+class GatewayRuntimeTest : public ::testing::Test {
+protected:
+    static void SetUpTestSuite() {
+        std::error_code ec;
+        std::filesystem::create_directories("etc", ec);
+        std::ofstream ofs("etc/mw_com_config.json");
+        ofs << "{\n"
+               "  \"global\": {\n"
+               "    \"applicationID\": 20001\n"
+               "  },\n"
+               "  \"serviceTypes\": [\n"
+               "    {\n"
+               "      \"serviceTypeName\": \"/score/someip/SomeipdService\",\n"
+               "      \"version\": { \"major\": 1, \"minor\": 0 },\n"
+               "      \"bindings\": [\n"
+               "        {\n"
+               "          \"binding\": \"SHM\",\n"
+               "          \"serviceId\": 6400,\n"
+               "          \"methods\": [\n"
+               "            { \"methodName\": \"AddServiceConfiguration\", \"methodId\": 1 }\n"
+               "          ]\n"
+               "        }\n"
+               "      ]\n"
+               "    }\n"
+               "  ],\n"
+               "  \"serviceInstances\": [\n"
+               "    {\n"
+               "      \"instanceSpecifier\": \"test_gw_channel\",\n"
+               "      \"serviceTypeName\": \"/score/someip/SomeipdService\",\n"
+               "      \"version\": { \"major\": 1, \"minor\": 0 },\n"
+               "      \"instances\": [\n"
+               "        {\n"
+               "          \"instanceId\": 1,\n"
+               "          \"asil-level\": \"QM\",\n"
+               "          \"binding\": \"SHM\",\n"
+               "          \"methods\": [\n"
+               "            { \"methodName\": \"AddServiceConfiguration\", \"queueSize\": 1 }\n"
+               "          ]\n"
+               "        }\n"
+               "      ]\n"
+               "    }\n"
+               "  ]\n"
+               "}";
+        ofs.close();
+    }
+
+    static void TearDownTestSuite() {
+        std::error_code ec;
+        std::filesystem::remove("etc/mw_com_config.json", ec);
+    }
+
+    void TearDown() override {
+        auto spec = score::mw::com::InstanceSpecifier::Create("bridged_dds_gw_heartbeat_g2d");
+        if (spec.has_value()) {
+            auto ids = score::mw::com::runtime::ResolveInstanceIDs(spec.value());
+            if (ids.has_value()) {
+                for (const auto& id : ids.value()) {
+                    (void)score::mw::com::impl::Runtime::getInstance().GetServiceDiscovery().StopOfferService(id);
+                }
+            }
+        }
+    }
+};
+
+TEST_F(GatewayRuntimeTest, CreateFailsIfMaxIpcBytesZero) {
     auto config = CreateTestConfig();
     config.transport.max_ipc_message_bytes = 0; // Invalid!
 
@@ -53,7 +123,7 @@ TEST(GatewayRuntimeTest, CreateFailsIfMaxIpcBytesZero) {
     EXPECT_EQ(runtime_res.error(), ::dds::DdsGwError::BadParameter);
 }
 
-TEST(GatewayRuntimeTest, CreateSucceedsWithValidInputs) {
+TEST_F(GatewayRuntimeTest, CreateSucceedsWithValidInputs) {
     auto config = CreateTestConfig();
     dds::TypeRegistry types;
     auto capacity = CreateTestCapacity();
@@ -64,7 +134,7 @@ TEST(GatewayRuntimeTest, CreateSucceedsWithValidInputs) {
     EXPECT_EQ(runtime_res.value()->Capacity().max_cdr_sample_bytes, 512U);
 }
 
-TEST(GatewayRuntimeTest, StartAndShutdownLifecycle) {
+TEST_F(GatewayRuntimeTest, StartAndShutdownLifecycle) {
     auto config = CreateTestConfig();
     dds::TypeRegistry types;
     auto capacity = CreateTestCapacity();
@@ -88,7 +158,7 @@ TEST(GatewayRuntimeTest, StartAndShutdownLifecycle) {
     runtime->Shutdown();
 }
 
-TEST(GatewayRuntimeTest, DestructorCallsShutdownCleanly) {
+TEST_F(GatewayRuntimeTest, DestructorCallsShutdownCleanly) {
     auto config = CreateTestConfig();
     dds::TypeRegistry types;
     auto capacity = CreateTestCapacity();

@@ -1484,7 +1484,7 @@ TEST(ConfigParserTest, ParseDisabledExplicitServiceDiscoverySuccess) {
       "mwcomToDdsRoutes": [
         { "instance_specifier": "app/A", "service_id": 1, "instance_id": 1,
           "events": [ { "event_id": 1, "event_name": "Ev1", "data_type_id": "TypeA",
-            "destination": { "domain_ids": [0], "topic_name": "topic1" } } ] }
+            "dds_endpoint": { "domain_ids": [0], "topic_name": "topic1" } } ] }
       ]
     })";
 
@@ -1516,7 +1516,7 @@ TEST(ConfigParserTest, RejectExplicitServiceDiscoveryMissingDomainAdminTopic) {
       "mwcomToDdsRoutes": [
         { "instance_specifier": "app/A", "service_id": 1, "instance_id": 1,
           "events": [ { "event_id": 1, "event_name": "Ev1", "data_type_id": "TypeA",
-            "destination": { "domain_ids": [0], "topic_name": "topic1" } } ] }
+            "dds_endpoint": { "domain_ids": [0], "topic_name": "topic1" } } ] }
       ]
     })";
 
@@ -1549,7 +1549,7 @@ TEST(ConfigParserTest, RejectDuplicateDomainInAdminTopics) {
       "mwcomToDdsRoutes": [
         { "instance_specifier": "app/A", "service_id": 1, "instance_id": 1,
           "events": [ { "event_id": 1, "event_name": "Ev1", "data_type_id": "TypeA",
-            "destination": { "domain_ids": [0], "topic_name": "topic1" } } ] }
+            "dds_endpoint": { "domain_ids": [0], "topic_name": "topic1" } } ] }
       ]
     })";
 
@@ -1561,8 +1561,8 @@ TEST(ConfigParserTest, RejectDuplicateDomainInAdminTopics) {
     ConfigParser parser;
     auto result = parser.Parse(root);
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), ::dds::DdsGwError::MissingRequiredField);
-    EXPECT_EQ(result.error().UserMessage(), "Event entry missing required DDS endpoint");
+    EXPECT_EQ(result.error(), ::dds::DdsGwError::InvalidConfigurationValue);
+    EXPECT_EQ(result.error().UserMessage(), "Duplicate domain_id found in 'admin_topics'");
 }
 
 } // namespace dds_gateway::config::test

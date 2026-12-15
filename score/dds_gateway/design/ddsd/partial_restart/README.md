@@ -1,3 +1,16 @@
+<!-- ----------------------------------------------------------------------------
+  Copyright (c) 2026 Contributors to the Eclipse Foundation
+
+  See the NOTICE file(s) distributed with this work for additional
+  information regarding copyright ownership.
+
+  This program and the accompanying materials are made available under the
+  terms of the Apache License Version 2.0 which is available at
+  https://www.apache.org/licenses/LICENSE-2.0
+
+  SPDX-License-Identifier: Apache-2.0
+----------------------------------------------------------------------------- -->
+
 # Partial restart and recovery
 
 There are two independent failure boundaries: local SOCom peer loss and remote DDS writer loss. A local application may remain offered while its DDSD is down. Its Gatewayd retains the latest logical state. On heartbeat recovery, the shared control request/snapshot/ACK protocol restores current availability, not historical offers. DDSD receives unavailable callbacks for previously accepted local services on peer loss and publishes Admin Topic withdrawal. Gatewayd withdraws remote skeletons on peer loss; fresh snapshots restore them.

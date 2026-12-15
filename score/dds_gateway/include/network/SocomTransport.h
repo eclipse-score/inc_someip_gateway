@@ -54,7 +54,7 @@ namespace dds_gateway::network {
  * - IAvailabilitySender: outgoing service availability.
  *
  * - TransportSender: outgoing serialized CDR.
- *     
+ *
  *  - TransportReceiver: incoming CDR and service availability.
  *
  * The transport is independent of XCDR representation.
@@ -64,7 +64,7 @@ namespace dds_gateway::network {
 class SocomTransport final
     : public ISocomControl,
       public IAvailabilitySender,
-      public TransportSender, 
+      public TransportSender,
        public TransportReceiver {
 public:
     /**
@@ -331,8 +331,8 @@ private:
         TransportDirection direction,
         service::ProviderId provider_id,
         const dds::TypeRegistry& types,
-        const runtime::RuntimeCapacity& capacity); 
-    
+        const runtime::RuntimeCapacity& capacity);
+
     /**
      * @brief Incoming CDR callback from SOCom.
      *
@@ -466,7 +466,7 @@ private:
      */
     void RequestAvailabilityPublication(
         ServiceIndex index,
-        bool is_retry = false) noexcept;  
+        bool is_retry = false) noexcept;
 
     // --------------------------------------------------
     // Immutable configuration
@@ -578,7 +578,7 @@ private:
     // --------------------------------------------------
     // Native IPC connection monitoring
     // --------------------------------------------------
-    
+
     // TODO: Replace periodic IPC connection polling with native
     // connection lifecycle notifications from the SOCom Gateway
     // IPC Binding once the required API is available.

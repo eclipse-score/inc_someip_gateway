@@ -256,7 +256,7 @@ private:
         bool available);
 
     /**
-     * @brief  Replay every service state to the current DDSD . 
+     * @brief  Replay every service state to the current DDSD .
      *
      * Caller holds publication_mutex_.
      */

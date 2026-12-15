@@ -1,3 +1,16 @@
+<!-- ----------------------------------------------------------------------------
+  Copyright (c) 2026 Contributors to the Eclipse Foundation
+
+  See the NOTICE file(s) distributed with this work for additional
+  information regarding copyright ownership.
+
+  This program and the accompanying materials are made available under the
+  terms of the Apache License Version 2.0 which is available at
+  https://www.apache.org/licenses/LICENSE-2.0
+
+  SPDX-License-Identifier: Apache-2.0
+----------------------------------------------------------------------------- -->
+
 # Data publishing: SOCom to DDS
 
 `DdsPublishService::Create` builds writer routes from local provider, service key and event ID. Each configured destination domain gets a writer when creation succeeds. Missing topics/domains or failed writer creation are skipped, so partial fanout is possible. `OnGatewayMessage` looks up the matching route and forwards the already serialized payload to its writers directly. No asynchronous publishing queue is implied by this path.

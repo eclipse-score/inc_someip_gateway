@@ -17,6 +17,19 @@
       ]
     },
     {
+      "serviceTypeName": "/apps/WindowService",
+      "version": { "major": 1, "minor": 0 },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 101,
+          "events": [
+            { "eventName": "WindowEvent", "eventId": 1 }
+          ]
+        }
+      ]
+    },
+    {
       "serviceTypeName": "/test/ProbeService",
       "version": { "major": 1, "minor": 0 },
       "bindings": [
@@ -43,6 +56,21 @@
           "binding": "SHM",
           "events": [
             { "eventName": "DoorEvent", "numberOfSampleSlots": 5, "maxSubscribers": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "instanceSpecifier": "app_a/WindowService",
+      "serviceTypeName": "/apps/WindowService",
+      "version": { "major": 1, "minor": 0 },
+      "instances": [
+        {
+          "instanceId": 1,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            { "eventName": "WindowEvent", "numberOfSampleSlots": 5, "maxSubscribers": 2 }
           ]
         }
       ]

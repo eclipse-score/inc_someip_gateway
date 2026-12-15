@@ -20,247 +20,233 @@
 
 #include "score/dds_gateway/include/ddsd/DdsPublishService.h"
 #include "score/dds_gateway/include/ddsd/DdsdTopology.h"
-#include "score/dds_gateway/include/network/GatewayTransport.h"
 
 #include "Mocks.h"
 
 namespace dds_gateway::ddsd::test {
 
-// =========================================================================
-// TEST FIXTURE
-// =========================================================================
-
 class DdsPublishServiceTest : public ::testing::Test {
 protected:
-    MockTransportReceiver mock_transport_;
+    config::ParsedConfig config_;
+    DomainMap domains_;
+    TopicMap topics_;
+    runtime::RuntimeCapacity capacity_{};
 
-    network::MessageHeader CreateMessageHeader(std::uint16_t provider_id, std::uint16_t service_id,
-                                                std::uint16_t instance_id, std::uint16_t event_id) {
-        network::MessageHeader header{};
-        header.kind = network::MessageHeader::Kind::kRouteData;
-        header.provider_id = provider_id;
-        header.service_id = service_id;
-        header.instance_id = instance_id;
-        header.event_id = event_id;
-        return header;
+    void SetUp() override {
+        config_.local_provider_id = 1U;
+        capacity_.mwcom_to_dds_routes = 16U;
     }
 
-    // Mirrors the route-key packing done internally by DdsPublishService.
-    std::uint64_t GenerateRouteKey(std::uint16_t service_id, std::uint16_t instance_id, std::uint16_t event_id) {
-        return (static_cast<std::uint64_t>(service_id) << 32) |
-               (static_cast<std::uint64_t>(instance_id) << 16) |
-               event_id;
+    void AddDomain(uint32_t domain_id) {
+        DomainContext ctx;
+        ctx.domain_id = domain_id;
+        ctx.participant = std::make_unique<MockDdsParticipant>();
+        ctx.publisher = std::make_unique<MockDdsPublisher>();
+        ctx.subscriber = std::make_unique<MockDdsSubscriber>();
+        domains_.emplace(domain_id, std::move(ctx));
+    }
+
+    void AddTopic(uint32_t domain_id, const std::string& name) {
+        topics_.emplace(TopicKey(domain_id, name), std::make_shared<MockDdsTopic>(name));
+    }
+
+    void AddRoute(service::ServiceId service_id, service::InstanceId instance_id, service::EventId event_id,
+                  std::vector<uint32_t> domain_ids, const std::string& topic_name = "TestTopic") {
+        config::RouteInfo route{};
+        route.service = service::ServiceKey{service_id, instance_id};
+        route.event_id = event_id;
+        config::DdsEndpoint dest{};
+        dest.domain_ids = std::move(domain_ids);
+        dest.topic_name = topic_name;
+        route.dds_dest = dest;
+        config_.mwcom_to_dds_routes.push_back(std::move(route));
     }
 };
 
-// =========================================================================
-// TEST CASES
-// =========================================================================
+TEST_F(DdsPublishServiceTest, Create_EmptyRoutesCreatesServiceSafely) {
+    auto result = DdsPublishService::Create(config_, domains_, topics_, capacity_);
+    ASSERT_TRUE(result.has_value());
+    EXPECT_NE(result.value(), nullptr);
+}
 
-TEST_F(DdsPublishServiceTest, Constructor_RegistersReceiveHandler) {
-    DdsPublishService::WriterMap empty_writers;
-    DdsPublishService service(mock_transport_, std::move(empty_writers));
+TEST_F(DdsPublishServiceTest, Create_MissingDdsDest_SkipsRouteButStillSucceeds) {
+    config::RouteInfo route{};
+    route.service = service::ServiceKey{1, 1};
+    route.event_id = 1;
+    config_.mwcom_to_dds_routes.push_back(std::move(route));
 
-    EXPECT_TRUE(mock_transport_.receive_handler_ != nullptr);
+    auto result = DdsPublishService::Create(config_, domains_, topics_, capacity_);
+    ASSERT_TRUE(result.has_value());
+    EXPECT_NE(result.value(), nullptr);
 }
 
 TEST_F(DdsPublishServiceTest, OnGatewayMessage_ValidRoute_CallsWriteCdr) {
-    constexpr std::uint16_t provider_id = 1;
-    constexpr std::uint16_t service_id = 8002;
-    constexpr std::uint16_t instance_id = 1;
-    constexpr std::uint16_t event_id = 1;
-    const std::uint64_t route_key = GenerateRouteKey(service_id, instance_id, event_id);
+    AddDomain(7);
+    AddTopic(7, "FooTopic");
+    AddRoute(8002, 1, 1, {7}, "FooTopic");
 
     auto mock_writer = std::make_unique<MockDdsDataWriter>();
-    // OnGatewayMessage calls the 2-argument write_cdr overload (no explicit
-    // DataRepresentation) -- make sure the matcher's arity picks that one.
-    EXPECT_CALL(*mock_writer, write_cdr(::testing::_, 4))
+    auto* writer_ptr = mock_writer.get();
+
+    auto* publisher = dynamic_cast<MockDdsPublisher*>(domains_[7].publisher.get());
+    ASSERT_NE(publisher, nullptr);
+    EXPECT_CALL(*publisher, create_datawriter(::testing::_, ::testing::_))
+        .WillOnce(::testing::Return(::testing::ByMove(
+            score::Result<std::unique_ptr<dds::IDdsDataWriter>>(std::move(mock_writer)))));
+
+    auto result = DdsPublishService::Create(config_, domains_, topics_, capacity_);
+    ASSERT_TRUE(result.has_value());
+    auto service = std::move(result).value();
+
+    std::uint8_t payload_bytes[4] = {0x01, 0x02, 0x03, 0x04};
+    service::ByteView payload{payload_bytes, sizeof(payload_bytes)};
+
+    EXPECT_CALL(*writer_ptr, write_cdr(payload.data, payload.size))
         .WillOnce(::testing::Return(dds::DdsStatus::Ok));
 
-    DdsPublishService::WriterMap writers;
-    std::vector<std::unique_ptr<dds::IDdsDataWriter>> writer_list;
-    writer_list.push_back(std::move(mock_writer));
-    writers.emplace(route_key, std::move(writer_list));
-
-    DdsPublishService service(mock_transport_, std::move(writers));
-
-    auto header = CreateMessageHeader(provider_id, service_id, instance_id, event_id);
-    std::vector<std::byte> payload(4, std::byte{0xFF});
-
-    ASSERT_TRUE(mock_transport_.receive_handler_ != nullptr);
-    mock_transport_.receive_handler_(header, score::cpp::span<const std::byte>(payload));
+    service->OnGatewayMessage(config_.local_provider_id, service::ServiceKey{8002, 1}, 1, payload);
 }
 
 TEST_F(DdsPublishServiceTest, OnGatewayMessage_MultipleWritersForSameRoute_AllReceiveWrite) {
-    // A route_index can fan out to multiple domains -> multiple writers for
-    // the same route_key. All of them must be written to.
-    constexpr std::uint16_t service_id = 8002;
-    constexpr std::uint16_t instance_id = 1;
-    constexpr std::uint16_t event_id = 1;
-    const std::uint64_t route_key = GenerateRouteKey(service_id, instance_id, event_id);
+    AddDomain(1);
+    AddDomain(2);
+    AddTopic(1, "FooTopic");
+    AddTopic(2, "FooTopic");
+    AddRoute(8002, 1, 1, {1, 2}, "FooTopic");
 
-    auto writer_a = std::make_unique<MockDdsDataWriter>();
-    auto writer_b = std::make_unique<MockDdsDataWriter>();
-    EXPECT_CALL(*writer_a, write_cdr(::testing::_, 4)).WillOnce(::testing::Return(dds::DdsStatus::Ok));
-    EXPECT_CALL(*writer_b, write_cdr(::testing::_, 4)).WillOnce(::testing::Return(dds::DdsStatus::Ok));
+    auto writer1 = std::make_unique<MockDdsDataWriter>();
+    auto writer2 = std::make_unique<MockDdsDataWriter>();
+    auto* writer1_ptr = writer1.get();
+    auto* writer2_ptr = writer2.get();
 
-    DdsPublishService::WriterMap writers;
-    std::vector<std::unique_ptr<dds::IDdsDataWriter>> writer_list;
-    writer_list.push_back(std::move(writer_a));
-    writer_list.push_back(std::move(writer_b));
-    writers.emplace(route_key, std::move(writer_list));
+    auto* pub1 = dynamic_cast<MockDdsPublisher*>(domains_[1].publisher.get());
+    auto* pub2 = dynamic_cast<MockDdsPublisher*>(domains_[2].publisher.get());
+    EXPECT_CALL(*pub1, create_datawriter(::testing::_, ::testing::_))
+        .WillOnce(::testing::Return(::testing::ByMove(
+            score::Result<std::unique_ptr<dds::IDdsDataWriter>>(std::move(writer1)))));
+    EXPECT_CALL(*pub2, create_datawriter(::testing::_, ::testing::_))
+        .WillOnce(::testing::Return(::testing::ByMove(
+            score::Result<std::unique_ptr<dds::IDdsDataWriter>>(std::move(writer2)))));
 
-    DdsPublishService service(mock_transport_, std::move(writers));
+    auto result = DdsPublishService::Create(config_, domains_, topics_, capacity_);
+    ASSERT_TRUE(result.has_value());
+    auto service = std::move(result).value();
 
-    auto header = CreateMessageHeader(1, service_id, instance_id, event_id);
-    std::vector<std::byte> payload(4, std::byte{0xFF});
+    std::uint8_t payload_bytes[4] = {0xAA, 0xBB, 0xCC, 0xDD};
+    service::ByteView payload{payload_bytes, sizeof(payload_bytes)};
 
-    ASSERT_TRUE(mock_transport_.receive_handler_ != nullptr);
-    mock_transport_.receive_handler_(header, score::cpp::span<const std::byte>(payload));
+    EXPECT_CALL(*writer1_ptr, write_cdr(payload.data, payload.size))
+        .WillOnce(::testing::Return(dds::DdsStatus::Ok));
+    EXPECT_CALL(*writer2_ptr, write_cdr(payload.data, payload.size))
+        .WillOnce(::testing::Return(dds::DdsStatus::Ok));
+
+    service->OnGatewayMessage(config_.local_provider_id, service::ServiceKey{8002, 1}, 1, payload);
 }
 
 TEST_F(DdsPublishServiceTest, OnGatewayMessage_InvalidRoute_DropsMessageWithoutCrashing) {
-    constexpr std::uint16_t provider_id = 1;
-    constexpr std::uint16_t service_id = 9999; // Not present in the WriterMap below.
-    constexpr std::uint16_t instance_id = 1;
-    constexpr std::uint16_t event_id = 1;
+    AddDomain(7);
+    AddTopic(7, "FooTopic");
+    AddRoute(8002, 1, 1, {7}, "FooTopic");
 
     auto mock_writer = std::make_unique<MockDdsDataWriter>();
-    EXPECT_CALL(*mock_writer, write_cdr(::testing::_, ::testing::_)).Times(0);
-    EXPECT_CALL(*mock_writer, write_cdr(::testing::_, ::testing::_, ::testing::_)).Times(0);
+    auto* writer_ptr = mock_writer.get();
 
-    DdsPublishService::WriterMap writers;
-    std::vector<std::unique_ptr<dds::IDdsDataWriter>> writer_list;
-    writer_list.push_back(std::move(mock_writer));
-    writers.emplace(GenerateRouteKey(1234, 1, 1), std::move(writer_list)); // Different key.
+    auto* publisher = dynamic_cast<MockDdsPublisher*>(domains_[7].publisher.get());
+    EXPECT_CALL(*publisher, create_datawriter(::testing::_, ::testing::_))
+        .WillOnce(::testing::Return(::testing::ByMove(
+            score::Result<std::unique_ptr<dds::IDdsDataWriter>>(std::move(mock_writer)))));
 
-    DdsPublishService service(mock_transport_, std::move(writers));
+    auto result = DdsPublishService::Create(config_, domains_, topics_, capacity_);
+    ASSERT_TRUE(result.has_value());
+    auto service = std::move(result).value();
 
-    auto header = CreateMessageHeader(provider_id, service_id, instance_id, event_id);
-    std::vector<std::byte> payload(4, std::byte{0xFF});
+    std::uint8_t payload_bytes[4] = {0x01, 0x02, 0x03, 0x04};
+    service::ByteView payload{payload_bytes, sizeof(payload_bytes)};
 
-    ASSERT_TRUE(mock_transport_.receive_handler_ != nullptr);
-    mock_transport_.receive_handler_(header, score::cpp::span<const std::byte>(payload));
+    EXPECT_CALL(*writer_ptr, write_cdr(::testing::_, ::testing::_)).Times(0);
+
+    // Wrong provider
+    service->OnGatewayMessage(999U, service::ServiceKey{8002, 1}, 1, payload);
+    // Wrong service
+    service->OnGatewayMessage(config_.local_provider_id, service::ServiceKey{9999, 1}, 1, payload);
+    // Wrong event
+    service->OnGatewayMessage(config_.local_provider_id, service::ServiceKey{8002, 1}, 99, payload);
 }
 
-TEST_F(DdsPublishServiceTest, OnGatewayMessage_WriterReturnsError_LogsButDoesNotCrash) {
-    constexpr std::uint16_t service_id = 8002;
-    constexpr std::uint16_t instance_id = 1;
-    constexpr std::uint16_t event_id = 1;
-    const std::uint64_t route_key = GenerateRouteKey(service_id, instance_id, event_id);
+TEST_F(DdsPublishServiceTest, OnGatewayMessage_ShortPayload_Drops) {
+    AddDomain(7);
+    AddTopic(7, "FooTopic");
+    AddRoute(8002, 1, 1, {7}, "FooTopic");
 
     auto mock_writer = std::make_unique<MockDdsDataWriter>();
-    EXPECT_CALL(*mock_writer, write_cdr(::testing::_, 4))
+    auto* writer_ptr = mock_writer.get();
+
+    auto* publisher = dynamic_cast<MockDdsPublisher*>(domains_[7].publisher.get());
+    EXPECT_CALL(*publisher, create_datawriter(::testing::_, ::testing::_))
+        .WillOnce(::testing::Return(::testing::ByMove(
+            score::Result<std::unique_ptr<dds::IDdsDataWriter>>(std::move(mock_writer)))));
+
+    auto result = DdsPublishService::Create(config_, domains_, topics_, capacity_);
+    ASSERT_TRUE(result.has_value());
+    auto service = std::move(result).value();
+
+    std::uint8_t short_bytes[3] = {0x01, 0x02, 0x03};
+    service::ByteView payload{short_bytes, sizeof(short_bytes)};
+
+    EXPECT_CALL(*writer_ptr, write_cdr(::testing::_, ::testing::_)).Times(0);
+    service->OnGatewayMessage(config_.local_provider_id, service::ServiceKey{8002, 1}, 1, payload);
+}
+
+TEST_F(DdsPublishServiceTest, OnGatewayMessage_WriterReturnsError_DoesNotThrow) {
+    AddDomain(7);
+    AddTopic(7, "FooTopic");
+    AddRoute(8002, 1, 1, {7}, "FooTopic");
+
+    auto mock_writer = std::make_unique<MockDdsDataWriter>();
+    auto* writer_ptr = mock_writer.get();
+
+    auto* publisher = dynamic_cast<MockDdsPublisher*>(domains_[7].publisher.get());
+    EXPECT_CALL(*publisher, create_datawriter(::testing::_, ::testing::_))
+        .WillOnce(::testing::Return(::testing::ByMove(
+            score::Result<std::unique_ptr<dds::IDdsDataWriter>>(std::move(mock_writer)))));
+
+    auto result = DdsPublishService::Create(config_, domains_, topics_, capacity_);
+    ASSERT_TRUE(result.has_value());
+    auto service = std::move(result).value();
+
+    std::uint8_t payload_bytes[4] = {0x01, 0x02, 0x03, 0x04};
+    service::ByteView payload{payload_bytes, sizeof(payload_bytes)};
+
+    EXPECT_CALL(*writer_ptr, write_cdr(payload.data, payload.size))
         .WillOnce(::testing::Return(dds::DdsStatus::Error));
 
-    DdsPublishService::WriterMap writers;
-    std::vector<std::unique_ptr<dds::IDdsDataWriter>> writer_list;
-    writer_list.push_back(std::move(mock_writer));
-    writers.emplace(route_key, std::move(writer_list));
-
-    DdsPublishService service(mock_transport_, std::move(writers));
-
-    auto header = CreateMessageHeader(1, service_id, instance_id, event_id);
-    std::vector<std::byte> payload(4, std::byte{0xFF});
-
-    ASSERT_TRUE(mock_transport_.receive_handler_ != nullptr);
-    // Should not throw/crash even though the writer reports an error.
-    EXPECT_NO_THROW(mock_transport_.receive_handler_(header, score::cpp::span<const std::byte>(payload)));
+    EXPECT_NO_THROW(service->OnGatewayMessage(config_.local_provider_id, service::ServiceKey{8002, 1}, 1, payload));
 }
 
-TEST_F(DdsPublishServiceTest, CreateAsync_EmptyRoutesCreatesServiceSafely) {
-    dds::config::ParsedConfig config;
-    DomainMap domains;
-    TopicMap topics;
-    std::vector<std::unique_ptr<DdsPublishService>> instances;
+TEST_F(DdsPublishServiceTest, StopAndDrain_RejectsSubsequentMessages) {
+    AddDomain(7);
+    AddTopic(7, "FooTopic");
+    AddRoute(8002, 1, 1, {7}, "FooTopic");
 
-    auto result = DdsPublishService::CreateAsync(config, domains, topics, instances, mock_transport_);
+    auto mock_writer = std::make_unique<MockDdsDataWriter>();
+    auto* writer_ptr = mock_writer.get();
 
+    auto* publisher = dynamic_cast<MockDdsPublisher*>(domains_[7].publisher.get());
+    EXPECT_CALL(*publisher, create_datawriter(::testing::_, ::testing::_))
+        .WillOnce(::testing::Return(::testing::ByMove(
+            score::Result<std::unique_ptr<dds::IDdsDataWriter>>(std::move(mock_writer)))));
+
+    auto result = DdsPublishService::Create(config_, domains_, topics_, capacity_);
     ASSERT_TRUE(result.has_value());
-    // CreateAsync always constructs and stores exactly one service instance,
-    // even when mwcom_to_dds_routes is empty.
-    EXPECT_EQ(instances.size(), 1U);
-}
+    auto service = std::move(result).value();
 
-TEST_F(DdsPublishServiceTest, CreateAsync_BuildsWriterFromRouteAndForwardsMessages) {
-    dds::config::ParsedConfig config;
+    EXPECT_TRUE(service->StopAndDrain().has_value());
 
-    dds::config::RouteInfo route;
-    route.data_type_id = "SomeType";
-    route.service_id = 8002;
-    route.instance_id = 1;
-    route.event_id = 5;
-    route.queue_depth = 1;
-    dds::config::EndpointInfo dest;
-    dest.domain_ids = {7};
-    dest.topic_name = "Foo";
-    route.dds_dest = dest;
-    config.mwcom_to_dds_routes.push_back(route);
+    std::uint8_t payload_bytes[4] = {0x01, 0x02, 0x03, 0x04};
+    service::ByteView payload{payload_bytes, sizeof(payload_bytes)};
 
-    // Domain 7 has a publisher that will be asked for one writer.
-    DomainMap domains;
-    DomainContext ctx;
-    ctx.domain_id = 7;
-    ctx.participant = std::make_unique<MockDdsParticipant>();
-    auto publisher = std::make_unique<MockDdsPublisher>();
-    auto* publisher_ptr = publisher.get();
-    ctx.publisher = std::move(publisher);
-    ctx.subscriber = std::make_unique<MockDdsSubscriber>();
-    domains.emplace(7, std::move(ctx));
-
-    // Topic "7/Foo" must already exist (built by DdsdTopology::BuildTopics).
-    TopicMap topics;
-    auto topic = std::make_shared<MockDdsTopic>();
-    topics.emplace(TopicKey(7, "Foo"), topic);
-
-    auto writer_mock = std::make_unique<MockDdsDataWriter>();
-    auto* writer_ptr = writer_mock.get();
-    std::unique_ptr<dds::IDdsDataWriter> writer_iface = std::move(writer_mock);
-    score::Result<std::unique_ptr<dds::IDdsDataWriter>> writer_result(std::move(writer_iface));
-
-    EXPECT_CALL(*publisher_ptr, create_datawriter(::testing::Eq(topic), ::testing::_))
-        .WillOnce(::testing::Return(::testing::ByMove(std::move(writer_result))));
-
-    std::vector<std::unique_ptr<DdsPublishService>> instances;
-    auto result = DdsPublishService::CreateAsync(config, domains, topics, instances, mock_transport_);
-
-    ASSERT_TRUE(result.has_value());
-    ASSERT_EQ(instances.size(), 1U);
-
-    // Send a matching gateway message through the transport and confirm it
-    // reaches the writer that CreateAsync wired up.
-    EXPECT_CALL(*writer_ptr, write_cdr(::testing::_, 3)).WillOnce(::testing::Return(dds::DdsStatus::Ok));
-
-    network::MessageHeader header{};
-    header.kind = network::MessageHeader::Kind::kRouteData;
-    header.provider_id = 1;
-    header.service_id = 8002;
-    header.instance_id = 1;
-    header.event_id = 5;
-    std::vector<std::byte> payload(3, std::byte{0xAB});
-
-    ASSERT_TRUE(mock_transport_.receive_handler_ != nullptr);
-    mock_transport_.receive_handler_(header, score::cpp::span<const std::byte>(payload));
-}
-
-TEST_F(DdsPublishServiceTest, CreateAsync_MissingDdsDest_SkipsRouteButStillSucceeds) {
-    dds::config::ParsedConfig config;
-
-    dds::config::RouteInfo route;
-    route.service_id = 1;
-    route.instance_id = 1;
-    route.event_id = 1;
-    // route.dds_dest intentionally left empty.
-    config.mwcom_to_dds_routes.push_back(route);
-
-    DomainMap domains;
-    TopicMap topics;
-    std::vector<std::unique_ptr<DdsPublishService>> instances;
-
-    auto result = DdsPublishService::CreateAsync(config, domains, topics, instances, mock_transport_);
-
-    ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(instances.size(), 1U);
+    EXPECT_CALL(*writer_ptr, write_cdr(::testing::_, ::testing::_)).Times(0);
+    service->OnGatewayMessage(config_.local_provider_id, service::ServiceKey{8002, 1}, 1, payload);
 }
 
 } // namespace dds_gateway::ddsd::test

@@ -57,7 +57,7 @@ protected:
 // =========================================================================
 
 TEST_F(DdsdTopologyTest, BuildDomains_EmptyConfig_ReturnsEmptyMap) {
-    dds::config::ParsedConfig config; // unique_domain_ids is empty.
+    config::ParsedConfig config; // unique_domain_ids is empty.
 
     EXPECT_CALL(mock_stack_, create_participant(::testing::_)).Times(0);
 
@@ -68,7 +68,7 @@ TEST_F(DdsdTopologyTest, BuildDomains_EmptyConfig_ReturnsEmptyMap) {
 }
 
 TEST_F(DdsdTopologyTest, BuildDomains_CreatesEntitiesForConfiguredDomains) {
-    dds::config::ParsedConfig config;
+    config::ParsedConfig config;
     config.unique_domain_ids = {42, 99};
 
     auto* participant_42 = ExpectParticipantCreated(42);
@@ -96,7 +96,7 @@ TEST_F(DdsdTopologyTest, BuildDomains_CreatesEntitiesForConfiguredDomains) {
 }
 
 TEST_F(DdsdTopologyTest, BuildDomains_ParticipantCreationFails_ReturnsError) {
-    dds::config::ParsedConfig config;
+    config::ParsedConfig config;
     config.unique_domain_ids = {42};
 
     EXPECT_CALL(mock_stack_, create_participant(::testing::_))
@@ -110,7 +110,7 @@ TEST_F(DdsdTopologyTest, BuildDomains_ParticipantCreationFails_ReturnsError) {
 }
 
 TEST_F(DdsdTopologyTest, BuildDomains_PublisherCreationFails_ReturnsError) {
-    dds::config::ParsedConfig config;
+    config::ParsedConfig config;
     config.unique_domain_ids = {42};
 
     auto participant = std::make_unique<MockDdsParticipant>();
@@ -132,7 +132,7 @@ TEST_F(DdsdTopologyTest, BuildDomains_PublisherCreationFails_ReturnsError) {
 }
 
 TEST_F(DdsdTopologyTest, BuildDomains_SubscriberCreationFails_ReturnsError) {
-    dds::config::ParsedConfig config;
+    config::ParsedConfig config;
     config.unique_domain_ids = {42};
 
     auto participant = std::make_unique<MockDdsParticipant>();
@@ -161,7 +161,7 @@ TEST_F(DdsdTopologyTest, BuildDomains_SubscriberCreationFails_ReturnsError) {
 
 TEST(TopicKeyTest, FormatsAsDomainSlashTopicName) {
     EXPECT_EQ(TopicKey(7, "Foo"), "7/Foo");
-    EXPECT_EQ(TopicKey(-1, "Bar"), "-1/Bar");
+    EXPECT_EQ(TopicKey(static_cast<uint32_t>(-1), "Bar"), "4294967295/Bar");
     EXPECT_EQ(TopicKey(0, ""), "0/");
 }
 

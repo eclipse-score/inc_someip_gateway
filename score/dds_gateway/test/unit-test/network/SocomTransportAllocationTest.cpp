@@ -16,6 +16,12 @@
 // This file replaces the global operator new of the WHOLE test program. The replacement counts
 // only the calls made on the current thread while counting is switched on, so the binding's
 // threads and the peer's receive path in the same program are not counted.
+//
+// All plain, array and nothrow forms of operator new and operator delete are replaced, so every
+// allocation they make is a malloc() and every release is a free(). If only some forms were
+// replaced, memory from a form that is not replaced (for example new (std::nothrow), which
+// std::stable_sort in gtest uses) would reach the replaced operator delete, and ASAN would report
+// alloc-dealloc-mismatch. The aligned forms are not replaced: their new and delete stay a pair.
 
 #include "score/dds_gateway/test/unit-test/network/SocomTransportTestUtils.h"
 
@@ -32,20 +38,46 @@ namespace
 {
 thread_local bool t_count_allocations{false};
 thread_local std::size_t t_allocations{0U};
-}  // namespace
 
-void* operator new(std::size_t size)
+/// Used by every replaced operator new: counts the call and returns nullptr if there is no memory.
+void* CountedMalloc(std::size_t size) noexcept
 {
     if (t_count_allocations)
     {
         ++t_allocations;
     }
-    void* const memory = std::malloc((size == 0U) ? 1U : size);
+    return std::malloc((size == 0U) ? 1U : size);
+}
+
+void* CountedMallocOrThrow(std::size_t size)
+{
+    void* const memory = CountedMalloc(size);
     if (memory == nullptr)
     {
         throw std::bad_alloc{};
     }
     return memory;
+}
+}  // namespace
+
+void* operator new(std::size_t size)
+{
+    return CountedMallocOrThrow(size);
+}
+
+void* operator new[](std::size_t size)
+{
+    return CountedMallocOrThrow(size);
+}
+
+void* operator new(std::size_t size, const std::nothrow_t& /*tag*/) noexcept
+{
+    return CountedMalloc(size);
+}
+
+void* operator new[](std::size_t size, const std::nothrow_t& /*tag*/) noexcept
+{
+    return CountedMalloc(size);
 }
 
 void operator delete(void* memory) noexcept
@@ -53,7 +85,27 @@ void operator delete(void* memory) noexcept
     std::free(memory);
 }
 
+void operator delete[](void* memory) noexcept
+{
+    std::free(memory);
+}
+
 void operator delete(void* memory, std::size_t /*size*/) noexcept
+{
+    std::free(memory);
+}
+
+void operator delete[](void* memory, std::size_t /*size*/) noexcept
+{
+    std::free(memory);
+}
+
+void operator delete(void* memory, const std::nothrow_t& /*tag*/) noexcept
+{
+    std::free(memory);
+}
+
+void operator delete[](void* memory, const std::nothrow_t& /*tag*/) noexcept
 {
     std::free(memory);
 }

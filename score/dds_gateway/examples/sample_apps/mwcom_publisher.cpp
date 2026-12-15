@@ -36,9 +36,9 @@
 #include <thread>
 #include <vector>
 
-#include <score/mw/com/runtime.h>
-#include <score/mw/com/types.h>
-#include <score/mw/log/logging.h>
+#include "score/mw/com/runtime.h"
+#include "score/mw/com/types.h"
+#include "score/mw/log/logging.h"
 
 #include "interface.h"
 
@@ -112,7 +112,7 @@ int main(int argc, char* argv[]) {
             score::mw::log::LogError() << "[app_a] Window Allocate failed: " << maybe_window_sample.error().Message();
         } else {
             auto window_sample = std::move(maybe_window_sample).value();
-            
+
             std::uint8_t w_id = door_id + 10;
             bool w_is_open = !is_open;
             window_sample->window_id = w_id;

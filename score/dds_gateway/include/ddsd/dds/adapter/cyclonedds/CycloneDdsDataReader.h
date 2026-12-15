@@ -43,13 +43,13 @@ public:
     score::Result<void>
     set_data_available_callback(DataAvailableCallback cb,
                                 void* user_ctx) override;
-    
+
     // NEW (Explicit Service Discovery -- crash/liveliness-loss detection)
     score::Result<void> set_liveliness_changed_callback(dds::LivelinessChangedCallback cb, void* user_ctx) override;
 
     /** @copydoc IDdsDataReader::StopCallbacksAndDrain */
     score::Result<void> StopCallbacksAndDrain() override;
-    
+
 private:
     score::Result<bool> dispatch_samples();
 

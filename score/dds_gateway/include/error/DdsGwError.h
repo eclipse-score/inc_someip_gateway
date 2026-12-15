@@ -120,20 +120,20 @@ class DdsGwErrorDomain final : public score::result::ErrorDomain
             case static_cast<score::result::ErrorCode>(DdsGwError::DynamicTypeBuildFailed): return "Failed to build dynamic type";
             case static_cast<score::result::ErrorCode>(DdsGwError::DynamicTypeRegistrationFailed): return "Failed to register dynamic type";
             case static_cast<score::result::ErrorCode>(DdsGwError::DynamicTypeNotFound): return "Dynamic type not found";
-            
+
             // Publisher / Subscriber
             case static_cast<score::result::ErrorCode>(DdsGwError::PublisherCreationFailed): return "Failed to create DDS publisher";
             case static_cast<score::result::ErrorCode>(DdsGwError::SubscriberCreationFailed): return "Failed to create DDS subscriber";
             case static_cast<score::result::ErrorCode>(DdsGwError::EventNotFound): return "Configured event not found in service";
             case static_cast<score::result::ErrorCode>(DdsGwError::ProxyCreationFailed): return "Failed to create proxy for service";
 
-            // Service Discovery 
+            // Service Discovery
             case static_cast<score::result::ErrorCode>(DdsGwError::DuplicateServiceConfiguration): return "Duplicate service configuration detected";
             case static_cast<score::result::ErrorCode>(DdsGwError::InvalidInstanceSpecifier): return "Invalid instance specifier";
             case static_cast<score::result::ErrorCode>(DdsGwError::DiscoveryStartFailed): return "Failed to start service discovery";
             case static_cast<score::result::ErrorCode>(DdsGwError::ServiceInstanceCreationFailed): return "Failed to create service instance";
 
-            // Detailed Service 
+            // Detailed Service
             case static_cast<score::result::ErrorCode>(DdsGwError::DuplicateEventId): return "Duplicate event ID configured in service";
             case static_cast<score::result::ErrorCode>(DdsGwError::ProxyAlreadyBound): return "GenericProxy is already bound to service instance";
             case static_cast<score::result::ErrorCode>(DdsGwError::EventNotInitialized): return "Event context has not been initialized";
@@ -154,7 +154,9 @@ class DdsGwErrorDomain final : public score::result::ErrorDomain
     }
 };
 
-constexpr DdsGwErrorDomain dds_gw_error_domain;
+// inline: one object for the whole program. score::result::Error compares domains by address,
+// so a copy per .cpp file would make two equal errors compare unequal.
+inline constexpr DdsGwErrorDomain dds_gw_error_domain;
 
 /// @brief Creates a score::result::Error from our custom DdsGwError enum.
 inline score::result::Error MakeError(DdsGwError code, std::string_view user_message = "") noexcept

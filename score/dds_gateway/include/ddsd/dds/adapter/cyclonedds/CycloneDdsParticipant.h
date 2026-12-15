@@ -78,7 +78,7 @@ public:
     // IDdsParticipant interface
     score::Result<std::shared_ptr<IDdsTopic>>
     create_topic(const TopicConfig& config) override;
-    
+
     // NEW (Explicit Service Discovery, point 3): see IDdsParticipant.h.
     score::Result<std::string>
     get_participant_guid() const override;

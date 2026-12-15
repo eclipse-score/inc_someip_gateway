@@ -20,240 +20,209 @@
 
 #include "score/dds_gateway/include/ddsd/DdsSubscribeService.h"
 #include "score/dds_gateway/include/ddsd/DdsdTopology.h"
+#include "score/dds_gateway/include/ddsd/SocomSampleSink.h"
 #include "score/dds_gateway/include/error/DdsGwError.h"
-#include "score/dds_gateway/include/network/GatewayTransport.h"
 
 #include "Mocks.h"
 
 namespace dds_gateway::ddsd::test {
 
-// =========================================================================
-// TEST FIXTURE
-// =========================================================================
-
 class DdsSubscribeServiceTest : public ::testing::Test {
 protected:
+    config::ParsedConfig config_;
+    DomainMap domains_;
+    TopicMap topics_;
+    MockSocomControl mock_socom_control_;
     MockTransportSender mock_transport_;
+    runtime::RuntimeCapacity capacity_{};
 
     void SetUp() override {
-        ON_CALL(mock_transport_, MaxPayloadBytes()).WillByDefault(::testing::Return(1024));
+        config_.local_provider_id = 1U;
+        capacity_.dds_to_mwcom_routes = 16U;
+    }
+
+    void AddDomain(uint32_t domain_id) {
+        DomainContext ctx;
+        ctx.domain_id = domain_id;
+        ctx.participant = std::make_unique<MockDdsParticipant>();
+        ctx.publisher = std::make_unique<MockDdsPublisher>();
+        ctx.subscriber = std::make_unique<MockDdsSubscriber>();
+        domains_.emplace(domain_id, std::move(ctx));
+    }
+
+    void AddTopic(uint32_t domain_id, const std::string& name) {
+        topics_.emplace(TopicKey(domain_id, name), std::make_shared<MockDdsTopic>(name));
+    }
+
+    void AddRemoteService(service::ServiceId service_id, service::InstanceId instance_id, service::ProviderId expected_provider) {
+        config::ServiceGroup group{};
+        group.key = service::ServiceKey{service_id, instance_id};
+        group.expected_provider_id = expected_provider;
+        config_.remote_services.push_back(group);
+    }
+
+    void AddRoute(service::ServiceId service_id, service::InstanceId instance_id, service::EventId event_id,
+                  std::vector<uint32_t> domain_ids, const std::string& topic_name = "TestTopic") {
+        config::RouteInfo route{};
+        route.service = service::ServiceKey{service_id, instance_id};
+        route.event_id = event_id;
+        config::DdsEndpoint src{};
+        src.domain_ids = std::move(domain_ids);
+        src.topic_name = topic_name;
+        route.dds_source = src;
+        config_.dds_to_mwcom_routes.push_back(std::move(route));
     }
 };
 
-// =========================================================================
-// TEST CASES: OnDdsSampleAvailable (the free-function trampoline)
-// =========================================================================
-
-TEST_F(DdsSubscribeServiceTest, OnDdsSampleAvailable_DropsSampleExceedingMaxPayload) {
-    RouteContext context{1, 100, 1, 1, &mock_transport_};
-
-    std::vector<std::uint8_t> huge_data(2048, 0xFF);
-    dds::SerializedSampleView view;
-    view.data = huge_data.data();
-    view.size = huge_data.size();
-
-    EXPECT_CALL(mock_transport_, Allocate()).Times(0);
-    EXPECT_CALL(mock_transport_, Send(::testing::_)).Times(0);
-
-    auto status = OnDdsSampleAvailable(&context, &view, 1);
-    EXPECT_EQ(status, dds::DdsStatus::Ok);
+TEST_F(DdsSubscribeServiceTest, Create_EmptyRoutesCreatesServiceSafely) {
+    auto result = DdsSubscribeService::Create(config_, domains_, topics_, mock_socom_control_, mock_transport_, capacity_);
+    ASSERT_TRUE(result.has_value());
+    EXPECT_NE(result.value(), nullptr);
 }
 
-TEST_F(DdsSubscribeServiceTest, OnDdsSampleAvailable_AllocatesAndSendsValidSample) {
-    RouteContext context{1, 8002, 1, 5, &mock_transport_};
+TEST_F(DdsSubscribeServiceTest, Create_MissingExpectedProviderId_Fails) {
+    config::ServiceGroup group{};
+    group.key = service::ServiceKey{100, 1};
+    // expected_provider_id left nullopt
+    config_.remote_services.push_back(group);
 
-    std::vector<std::uint8_t> valid_data(256, 0xAA);
-    dds::SerializedSampleView view;
-    view.data = valid_data.data();
-    view.size = valid_data.size();
-
-    EXPECT_CALL(mock_transport_, Allocate())
-        .WillOnce([&]() -> score::Result<network::TransportSender::SampleHandlePtr> {
-            return std::make_unique<TestSampleHandle>(view.size);
-        });
-
-    EXPECT_CALL(mock_transport_, Send(::testing::_))
-        .WillOnce([&](network::TransportSender::SampleHandlePtr sample) -> score::Result<void> {
-            EXPECT_EQ(sample->provider_id, 1);
-            EXPECT_EQ(sample->service_id, 8002);
-            EXPECT_EQ(sample->instance_id, 1);
-            EXPECT_EQ(sample->event_id, 5);
-            EXPECT_EQ(sample->payload_size, 256U);
-            EXPECT_EQ(sample->payload.data()[0], std::byte{0xAA});
-            return {};
-        });
-
-    auto status = OnDdsSampleAvailable(&context, &view, 1);
-    EXPECT_EQ(status, dds::DdsStatus::Ok);
+    auto result = DdsSubscribeService::Create(config_, domains_, topics_, mock_socom_control_, mock_transport_, capacity_);
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(), ::dds::DdsGwError::BadParameter);
 }
 
-TEST_F(DdsSubscribeServiceTest, OnDdsSampleAvailable_AllocateFails_SkipsSendWithoutCrashing) {
-    RouteContext context{1, 8002, 1, 5, &mock_transport_};
+TEST_F(DdsSubscribeServiceTest, Create_ResolveServiceFails_PropagatesError) {
+    AddRemoteService(100, 1, 20002U);
 
-    std::vector<std::uint8_t> valid_data(16, 0xAA);
-    dds::SerializedSampleView view;
-    view.data = valid_data.data();
-    view.size = valid_data.size();
+    EXPECT_CALL(mock_socom_control_, ResolveService(config_.local_provider_id, 100, 1, network::TransportDirection::kDdsToMwcom))
+        .WillOnce(::testing::Return(score::MakeUnexpected(dds::DdsGwError::OutOfResources)));
 
-    EXPECT_CALL(mock_transport_, Allocate())
-        .WillOnce([]() -> score::Result<network::TransportSender::SampleHandlePtr> {
-            return score::MakeUnexpected(dds::DdsGwError::OutOfResources);
-        });
-    EXPECT_CALL(mock_transport_, Send(::testing::_)).Times(0);
-
-    auto status = OnDdsSampleAvailable(&context, &view, 1);
-    EXPECT_EQ(status, dds::DdsStatus::Ok);
+    auto result = DdsSubscribeService::Create(config_, domains_, topics_, mock_socom_control_, mock_transport_, capacity_);
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(), ::dds::DdsGwError::OutOfResources);
 }
 
-TEST_F(DdsSubscribeServiceTest, OnDdsSampleAvailable_MultipleSamples_AllForwarded) {
-    RouteContext context{1, 8002, 1, 5, &mock_transport_};
+TEST_F(DdsSubscribeServiceTest, Create_ValidRoute_SetsSinkOnReader) {
+    AddRemoteService(100, 1, 20002U);
+    AddDomain(7);
+    AddTopic(7, "TestTopic");
+    AddRoute(100, 1, 1, {7}, "TestTopic");
 
-    std::vector<std::uint8_t> data_a(4, 0x01);
-    std::vector<std::uint8_t> data_b(8, 0x02);
-    dds::SerializedSampleView views[2];
-    views[0].data = data_a.data();
-    views[0].size = data_a.size();
-    views[1].data = data_b.data();
-    views[1].size = data_b.size();
+    EXPECT_CALL(mock_socom_control_, ResolveService(config_.local_provider_id, 100, 1, network::TransportDirection::kDdsToMwcom))
+        .Times(2) // Once for remote_services, once for route
+        .WillRepeatedly(::testing::Return(42U));
 
-    EXPECT_CALL(mock_transport_, Allocate())
+    auto mock_reader = std::make_unique<MockDdsDataReader>();
+    auto* reader_ptr = mock_reader.get();
+
+    auto* sub = dynamic_cast<MockDdsSubscriber*>(domains_[7].subscriber.get());
+    ASSERT_NE(sub, nullptr);
+    EXPECT_CALL(*sub, create_datareader(::testing::_, ::testing::_))
+        .WillOnce(::testing::Return(::testing::ByMove(
+            score::Result<std::unique_ptr<dds::IDdsDataReader>>(std::move(mock_reader)))));
+
+    EXPECT_CALL(*reader_ptr, SetSerializedSampleSink(::testing::_))
+        .WillOnce(::testing::Return(score::Result<void>{}));
+
+    auto result = DdsSubscribeService::Create(config_, domains_, topics_, mock_socom_control_, mock_transport_, capacity_);
+    ASSERT_TRUE(result.has_value());
+    EXPECT_NE(result.value(), nullptr);
+}
+
+TEST_F(DdsSubscribeServiceTest, Create_MissingDomainOrTopic_ReturnsNotInitialized) {
+    AddRemoteService(100, 1, 20002U);
+    AddRoute(100, 1, 1, {99}, "NonExistentTopic"); // Domain 99 doesn't exist
+
+    EXPECT_CALL(mock_socom_control_, ResolveService(config_.local_provider_id, 100, 1, network::TransportDirection::kDdsToMwcom))
         .Times(2)
-        .WillRepeatedly([]() -> score::Result<network::TransportSender::SampleHandlePtr> {
-            return std::make_unique<TestSampleHandle>(8);
-        });
-    EXPECT_CALL(mock_transport_, Send(::testing::_))
+        .WillRepeatedly(::testing::Return(42U));
+
+    auto result = DdsSubscribeService::Create(config_, domains_, topics_, mock_socom_control_, mock_transport_, capacity_);
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(), ::dds::DdsGwError::NotInitialized);
+}
+
+TEST_F(DdsSubscribeServiceTest, StopAndDrain_CallsStopCallbacksOnAllReaders) {
+    AddRemoteService(100, 1, 20002U);
+    AddDomain(7);
+    AddTopic(7, "TestTopic");
+    AddRoute(100, 1, 1, {7}, "TestTopic");
+
+    EXPECT_CALL(mock_socom_control_, ResolveService(::testing::_, ::testing::_, ::testing::_, ::testing::_))
         .Times(2)
+        .WillRepeatedly(::testing::Return(42U));
+
+    auto mock_reader = std::make_unique<MockDdsDataReader>();
+    auto* reader_ptr = mock_reader.get();
+
+    auto* sub = dynamic_cast<MockDdsSubscriber*>(domains_[7].subscriber.get());
+    EXPECT_CALL(*sub, create_datareader(::testing::_, ::testing::_))
+        .WillOnce(::testing::Return(::testing::ByMove(
+            score::Result<std::unique_ptr<dds::IDdsDataReader>>(std::move(mock_reader)))));
+
+    EXPECT_CALL(*reader_ptr, SetSerializedSampleSink(::testing::_))
+        .WillOnce(::testing::Return(score::Result<void>{}));
+
+    auto result = DdsSubscribeService::Create(config_, domains_, topics_, mock_socom_control_, mock_transport_, capacity_);
+    ASSERT_TRUE(result.has_value());
+    auto service = std::move(result).value();
+
+    EXPECT_CALL(*reader_ptr, StopCallbacksAndDrain())
         .WillRepeatedly(::testing::Return(score::Result<void>{}));
 
-    auto status = OnDdsSampleAvailable(&context, views, 2);
-    EXPECT_EQ(status, dds::DdsStatus::Ok);
+    EXPECT_TRUE(service->StopAndDrain().has_value());
 }
 
 // =========================================================================
-// TEST CASES: DdsSubscribeService::Create
+// SocomSampleSink unit tests
 // =========================================================================
 
-TEST_F(DdsSubscribeServiceTest, Create_NoRoutes_SucceedsWithNoReaders) {
-    dds::config::ParsedConfig config;
-    DomainMap domains;
-    TopicMap topics;
+TEST(SocomSampleSinkTest, Acquire_PayloadExceedsMaxPayload_ReturnsOutOfResources) {
+    MockTransportSender transport;
+    SocomSampleSink sink(transport, 10U, 1U);
 
-    auto result = DdsSubscribeService::Create(config, domains, topics, mock_transport_);
+    EXPECT_CALL(transport, MaxPayloadBytes(10U))
+        .WillOnce(::testing::Return(128U));
 
-    ASSERT_TRUE(result.has_value());
-    ASSERT_NE(result.value(), nullptr);
+    ::dds::ISerializedSampleSink::Buffer buffer{};
+    auto status = sink.Acquire(256U, buffer); // 256 > 128
+    EXPECT_EQ(status, ::dds::DdsStatus::OutOfResources);
+    EXPECT_EQ(buffer.data, nullptr);
 }
 
-TEST_F(DdsSubscribeServiceTest, Create_MissingDdsSource_SkipsRouteButStillSucceeds) {
-    dds::config::ParsedConfig config;
-    dds::config::RouteInfo route;
-    route.service_id = 1;
-    route.instance_id = 1;
-    route.event_id = 1;
-    // route.dds_source intentionally left empty.
-    config.dds_to_mwcom_routes.push_back(route);
+TEST(SocomSampleSinkTest, Acquire_AllocateFails_ReturnsOutOfResources) {
+    MockTransportSender transport;
+    SocomSampleSink sink(transport, 10U, 1U);
 
-    DomainMap domains;
-    TopicMap topics;
+    EXPECT_CALL(transport, MaxPayloadBytes(10U))
+        .WillOnce(::testing::Return(512U));
 
-    auto result = DdsSubscribeService::Create(config, domains, topics, mock_transport_);
-
-    ASSERT_TRUE(result.has_value());
-    ASSERT_NE(result.value(), nullptr);
-}
-
-TEST_F(DdsSubscribeServiceTest, Create_BuildsReaderAndRoutesSamplesEndToEnd) {
-    dds::config::ParsedConfig config;
-    config.ipc.gatewayd_provider_id = 20001;
-
-    dds::config::RouteInfo route;
-    route.data_type_id = "SomeType";
-    route.service_id = 42;
-    route.instance_id = 2;
-    route.event_id = 9;
-    route.queue_depth = 5;
-    dds::config::EndpointInfo src;
-    src.domain_ids = {3};
-    src.topic_name = "Bar";
-    route.dds_source = src;
-    config.dds_to_mwcom_routes.push_back(route);
-
-    DomainMap domains;
-    DomainContext ctx;
-    ctx.domain_id = 3;
-    ctx.participant = std::make_unique<MockDdsParticipant>();
-    ctx.publisher = std::make_unique<MockDdsPublisher>();
-    auto subscriber = std::make_unique<MockDdsSubscriber>();
-    auto* subscriber_ptr = subscriber.get();
-    ctx.subscriber = std::move(subscriber);
-    domains.emplace(3, std::move(ctx));
-
-    TopicMap topics;
-    auto topic = std::make_shared<MockDdsTopic>();
-    topics.emplace(TopicKey(3, "Bar"), topic);
-
-    auto reader_mock = std::make_unique<MockDdsDataReader>();
-    auto* reader_ptr = reader_mock.get();
-    std::unique_ptr<dds::IDdsDataReader> reader_iface = std::move(reader_mock);
-    score::Result<std::unique_ptr<dds::IDdsDataReader>> reader_result(std::move(reader_iface));
-
-    EXPECT_CALL(*subscriber_ptr, create_datareader(::testing::Eq(topic), ::testing::_))
-        .WillOnce(::testing::Return(::testing::ByMove(std::move(reader_result))));
-
-    void* captured_ctx = nullptr;
-    EXPECT_CALL(*reader_ptr, set_data_available_callback(::testing::Eq(&OnDdsSampleAvailable), ::testing::_))
-        .WillOnce(::testing::DoAll(::testing::SaveArg<1>(&captured_ctx), ::testing::Return(score::Result<void>{})));
-
-    auto create_result = DdsSubscribeService::Create(config, domains, topics, mock_transport_);
-    ASSERT_TRUE(create_result.has_value());
-    ASSERT_NE(create_result.value(), nullptr);
-    ASSERT_NE(captured_ctx, nullptr);
-
-    // Drive the RouteContext DdsSubscribeService::Create wired up through the
-    // real trampoline, confirming provider_id/service_id/instance_id/event_id
-    // were captured correctly and forwarded to the transport.
-    EXPECT_CALL(mock_transport_, Allocate())
-        .WillOnce([]() -> score::Result<network::TransportSender::SampleHandlePtr> {
-            return std::make_unique<TestSampleHandle>(2);
-        });
-    EXPECT_CALL(mock_transport_, Send(::testing::_))
-        .WillOnce([](network::TransportSender::SampleHandlePtr sample) -> score::Result<void> {
-            EXPECT_EQ(sample->provider_id, 20001);
-            EXPECT_EQ(sample->service_id, 42);
-            EXPECT_EQ(sample->instance_id, 2);
-            EXPECT_EQ(sample->event_id, 9);
-            return {};
+    EXPECT_CALL(transport, Allocate(10U, 1U))
+        .WillOnce([]() -> score::Result<network::TransportSample> {
+            return score::MakeUnexpected(dds::DdsGwError::OutOfResources);
         });
 
-    std::uint8_t bytes[2] = {0x11, 0x22};
-    dds::SerializedSampleView view;
-    view.data = bytes;
-    view.size = 2;
-
-    OnDdsSampleAvailable(captured_ctx, &view, 1);
+    ::dds::ISerializedSampleSink::Buffer buffer{};
+    auto status = sink.Acquire(100U, buffer);
+    EXPECT_EQ(status, ::dds::DdsStatus::OutOfResources);
+    EXPECT_EQ(buffer.data, nullptr);
 }
 
-TEST_F(DdsSubscribeServiceTest, Create_UnknownDomain_SkipsRouteButStillSucceeds) {
-    dds::config::ParsedConfig config;
-    dds::config::RouteInfo route;
-    route.service_id = 1;
-    route.instance_id = 1;
-    route.event_id = 1;
-    dds::config::EndpointInfo src;
-    src.domain_ids = {99}; // No matching domain in `domains` below.
-    src.topic_name = "Bar";
-    route.dds_source = src;
-    config.dds_to_mwcom_routes.push_back(route);
+TEST(SocomSampleSinkTest, Commit_WithoutAcquire_ReturnsBadParameter) {
+    MockTransportSender transport;
+    SocomSampleSink sink(transport, 10U, 1U);
 
-    DomainMap domains; // Empty -- domain 99 was never built.
-    TopicMap topics;
-    auto topic = std::make_shared<MockDdsTopic>();
-    topics.emplace(TopicKey(99, "Bar"), topic);
+    auto status = sink.Commit(50U);
+    EXPECT_EQ(status, ::dds::DdsStatus::BadParameter);
+}
 
-    auto result = DdsSubscribeService::Create(config, domains, topics, mock_transport_);
+TEST(SocomSampleSinkTest, Abort_ClearsExpected) {
+    MockTransportSender transport;
+    SocomSampleSink sink(transport, 10U, 1U);
 
-    ASSERT_TRUE(result.has_value());
-    ASSERT_NE(result.value(), nullptr);
+    sink.Abort();
+    auto status = sink.Commit(10U);
+    EXPECT_EQ(status, ::dds::DdsStatus::BadParameter);
 }
 
 } // namespace dds_gateway::ddsd::test

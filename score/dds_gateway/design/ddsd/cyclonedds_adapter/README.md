@@ -1,3 +1,16 @@
+<!-- ----------------------------------------------------------------------------
+  Copyright (c) 2026 Contributors to the Eclipse Foundation
+
+  See the NOTICE file(s) distributed with this work for additional
+  information regarding copyright ownership.
+
+  This program and the accompanying materials are made available under the
+  terms of the Apache License Version 2.0 which is available at
+  https://www.apache.org/licenses/LICENSE-2.0
+
+  SPDX-License-Identifier: Apache-2.0
+----------------------------------------------------------------------------- -->
+
 # CycloneDDS adapter
 
 Native entity wrappers create and delete DDS handles. The writer retains a participant anchor and serializes concurrent writes with a per-writer mutex. `write_cdr` obtains the entity sertype, creates serdata with `ddsi_serdata_from_ser_iov`, then calls `dds_writecdr`. The receive path uses `dds_takecdr` and serialized fragments. The writer has a commented-out unref call; this document does not establish native ownership guarantees beyond the visible calls. Application and admin readers share the dispatcher but use distinct delivery interfaces.

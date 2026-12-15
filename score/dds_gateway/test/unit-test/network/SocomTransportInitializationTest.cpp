@@ -17,7 +17,7 @@
 #include "score/dds_gateway/test/unit-test/network/SocomTransportTestUtils.h"
 
 #include <gtest/gtest.h>
-#include "score/gateway_ipc_binding/gateway_ipc_binding.hpp"
+#include "score/gateway_ipc_binding/gateway_ipc_binding_mw_com.hpp"
 
 #include <sys/un.h>
 
@@ -36,6 +36,7 @@ using ::dds::DdsGwError;
 
 std::unique_ptr<SocomTransport> MakeTransport(TransportRole role, const TransportConfig& config)
 {
+    StopHeartbeatOffers();
     auto transport = SocomTransport::Create(role, config);
     EXPECT_TRUE(transport.has_value());
     return transport.has_value() ? std::move(transport).value() : nullptr;
@@ -376,7 +377,7 @@ TEST(SocomTransportPrepare, RejectsAnEventLargerThanTheIpcMessageLimit)
 // fixed number of entries: two of them are the control link, the rest one per service.
 TEST(SocomTransportPrepare, RejectsMoreServicesThanTheConnectMessageCarries)
 {
-    constexpr std::size_t kServiceEntries = score::gateway_ipc_binding::kMax_find_service_elements - 2U;
+    constexpr std::size_t kServiceEntries = 512U;
     auto setup = MakeTestSetup();
     setup.config.local_services.clear();
     setup.config.remote_services.clear();

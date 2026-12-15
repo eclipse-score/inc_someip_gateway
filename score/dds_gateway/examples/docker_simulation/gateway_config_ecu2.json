@@ -26,10 +26,14 @@
       "dds_type_name": "com::example::DoorStatus",
       "default_representation": "XCDR1",
       "typeDefinition": [
-        { "name": "timestamp_ns", "kind": "uint64" },
-        { "name": "seq_num", "kind": "uint32" },
-        { "name": "door_id", "kind": "uint8" },
-        { "name": "is_open", "kind": "bool" }
+        {
+          "name": "door_id",
+          "kind": "uint8"
+        },
+        {
+          "name": "is_open",
+          "kind": "bool"
+        }
       ]
     },
     {

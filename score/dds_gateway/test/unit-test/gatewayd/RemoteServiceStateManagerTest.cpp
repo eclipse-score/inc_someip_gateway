@@ -49,13 +49,13 @@ class RemoteServiceStateManagerTest : public ::testing::Test {
 protected:
     MockTransportReceiver mock_transport_;
     MockDeserializer mock_deserializer_;
-    
+
     // Create an empty TypeRegistry using BuildTypeRegistry with empty ParsedConfig
     TypeRegistry type_registry_ = []() {
         auto result = BuildTypeRegistry(dds::config::ParsedConfig{});
         return std::move(result).value();
     }();
-    
+
     dds::config::ParsedConfig empty_config_;
 
     // Vector of unique_ptr of DdsToMwService to pass to manager.

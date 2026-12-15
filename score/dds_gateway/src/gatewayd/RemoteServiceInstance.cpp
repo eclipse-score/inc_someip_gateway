@@ -93,7 +93,7 @@ RemoteServiceInstance::Create(const config::ServiceGroup &group, const dds::Type
     //
     // The event objects remain valid throughout the
     // lifetime of the retained GenericSkeleton, including
-    // subsequent OfferService()/StopOfferService() cycles.    
+    // subsequent OfferService()/StopOfferService() cycles.
     const auto events = instance->skeleton_.GetEvents();
 
     for (const auto &configured : group.events)
@@ -169,7 +169,7 @@ score::Result<void> RemoteServiceInstance::Offer()
         //
         // StopOfferService() may not clean up failures occurring
         // before the native service-offered state is established.
-        
+
         // Best-effort cleanup of partially offered resources.
         skeleton_.StopOfferService();
         {

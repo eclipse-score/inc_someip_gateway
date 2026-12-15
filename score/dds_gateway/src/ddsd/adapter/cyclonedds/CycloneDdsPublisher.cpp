@@ -88,7 +88,7 @@ CycloneDdsPublisher::~CycloneDdsPublisher()
         dds_return_t status = dds_delete(publisher_handle_);
         if (status < 0)
         {
-            score::mw::log::LogError() << "dds_delete failed for publisher: " 
+            score::mw::log::LogError() << "dds_delete failed for publisher: "
                       << dds_strretcode(-status);
         }
     }
@@ -121,16 +121,16 @@ CycloneDdsPublisher::create_datawriter(
     dds_entity_t writer_handle = dds_create_writer(
         publisher_handle_, cyclone_topic->get_handle(), qos, nullptr);
     dds_delete_qos(qos);
-    
+
     if (writer_handle < 0)
     {
-        score::mw::log::LogError() << "dds_create_writer failed: " 
+        score::mw::log::LogError() << "dds_create_writer failed: "
                   << dds_strretcode(-writer_handle);
         return score::MakeUnexpected(dds::DdsGwError::WriterCreationFailed);
     }
 
     score::mw::log::LogInfo()<< "Successfully created DDS DataWriter";
-    
+
     auto writer = std::make_unique<CycloneDdsDataWriter>(anchor_, writer_handle);
     return score::Result<std::unique_ptr<IDdsDataWriter>>(std::move(writer));
 }

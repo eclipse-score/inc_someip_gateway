@@ -12,30 +12,35 @@
  ********************************************************************************/
 
 #include "score/dds_gateway/include/ddsd/dds/factory/DdsStackFactory.h"
+
 #include <functional>
 #include <stdexcept>
 
-namespace dds
-{
+namespace dds {
 
 namespace {
 // A global function pointer to hold the registered creator.
-std::function<std::unique_ptr<IDdsStack>()> g_creator = nullptr;
+using StackCreator = std::function<std::unique_ptr<IDdsStack>()>;
+StackCreator& Creator() {
+    static StackCreator creator;
+    return creator;
 }
+}  // namespace
 
 std::unique_ptr<IDdsStack> create_dds_stack() {
-    if (g_creator) {
-        return g_creator();
+    auto& creator = Creator();
+    if (creator) {
+        return creator();
     }
-    // If no implementation was linked and registered, we cannot proceed.
     return nullptr;
 }
 
 void register_dds_stack_creator(std::function<std::unique_ptr<IDdsStack>()> creator) {
-    if (g_creator != nullptr) {
+    auto& registered = Creator();
+    if (registered != nullptr) {
         throw std::logic_error("Multiple DDS stack implementations linked. Only one is allowed.");
     }
-    g_creator = std::move(creator);
+    registered = std::move(creator);
 }
 
-} // namespace dds
+}  // namespace dds

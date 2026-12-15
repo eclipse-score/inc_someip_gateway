@@ -55,8 +55,8 @@ namespace dds_gateway::ddsd
         // There is no safe C++ recovery once destruction has begun.
         if (!StopAndDrain().has_value())
         {
-            std::terminate(); 
-        } 
+            std::terminate();
+        }
     }
 
     score::Result<std::unique_ptr<DdsdRuntime>> DdsdRuntime::Create(
@@ -117,7 +117,7 @@ namespace dds_gateway::ddsd
 
         runtime->admin_publisher_ = std::make_unique<admin::AdminTopicPublisher>(
             config, runtime->domains_, runtime->admin_topics_);
-            
+
         if (has_mw_to_dds_routes)
         {
             runtime->transport_->SetAvailabilityHandler(

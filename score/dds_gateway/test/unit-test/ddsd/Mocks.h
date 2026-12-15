@@ -20,14 +20,62 @@
 #include <string>
 #include <vector>
 
+#include "score/dds_gateway/include/configparser/Config.h"
+#include "score/dds_gateway/include/runtime/RuntimeCapacity.h"
+#include "score/dds_gateway/include/types/TypeRegistry.h"
 #include "score/dds_gateway/include/ddsd/dds/IDdsParticipant.h"
 #include "score/dds_gateway/include/ddsd/dds/IDdsPublisher.h"
 #include "score/dds_gateway/include/ddsd/dds/IDdsStack.h"
 #include "score/dds_gateway/include/ddsd/dds/IDdsSubscriber.h"
 #include "score/dds_gateway/include/ddsd/dds/IDdsTopic.h"
 #include "score/dds_gateway/include/network/GatewayTransport.h"
+#include "score/dds_gateway/include/network/IAvailabilitySender.h"
+#include "score/dds_gateway/include/network/ISocomControl.h"
+#include "score/dds_gateway/include/network/TransportSender.h"
+#include "score/dds_gateway/include/network/TransportReceiver.h"
 
 namespace dds_gateway::ddsd::test {
+
+// =========================================================================
+// network:: interface mocks
+// =========================================================================
+
+class MockTransportSender : public network::TransportSender {
+public:
+    MOCK_METHOD(score::Result<network::TransportSample>, Allocate,
+                (network::ServiceIndex service_index, service::EventId event), (noexcept, override));
+    MOCK_METHOD(score::Result<void>, SendSample,
+                (network::ServiceIndex service_index, service::EventId event, network::TransportSample&& sample, std::size_t cdr_bytes), (noexcept, override));
+    MOCK_METHOD(score::Result<std::size_t>, MaxPayloadBytes,
+                (network::ServiceIndex service_index), (const, noexcept, override));
+    MOCK_METHOD(bool, IsReady, (), (const, noexcept, override));
+};
+
+class MockAvailabilitySender : public network::IAvailabilitySender {
+public:
+    MOCK_METHOD(score::Result<void>, SendAvailability,
+                (network::ServiceIndex service_index, bool available), (override));
+};
+
+class MockSocomControl : public network::ISocomControl {
+public:
+    MOCK_METHOD(score::Result<void>, PrepareStorage,
+                (const config::ParsedConfig& config, const dds::TypeRegistry& types, const runtime::RuntimeCapacity& capacity), (override));
+    MOCK_METHOD(score::Result<network::ServiceIndex>, ResolveService,
+                (service::ProviderId provider, service::ServiceId service_id, service::InstanceId instance, network::TransportDirection direction), (const, noexcept, override));
+    MOCK_METHOD(void, SetLinkDownHandler, (network::ISocomControl::LinkHandler handler), (override));
+    MOCK_METHOD(void, SetLinkUpHandler, (network::ISocomControl::LinkHandler handler), (override));
+    MOCK_METHOD(score::Result<void>, Start, (), (noexcept, override));
+    MOCK_METHOD(void, StopIngressAndDrain, (), (noexcept, override));
+    MOCK_METHOD(void, ReleaseResources, (), (noexcept, override));
+    MOCK_METHOD(void, StopAndDrain, (), (noexcept, override));
+};
+
+class MockTransportReceiver : public network::TransportReceiver {
+public:
+    MOCK_METHOD(void, SetDataHandler, (network::TransportReceiver::DataHandler handler), (noexcept, override));
+    MOCK_METHOD(void, SetAvailabilityHandler, (network::TransportReceiver::AvailabilityHandler handler), (noexcept, override));
+};
 
 // =========================================================================
 // dds:: interface mocks
@@ -93,6 +141,8 @@ class MockDdsStack : public dds::IDdsStack {
 public:
     MOCK_METHOD(score::Result<std::unique_ptr<dds::IDdsParticipant>>, create_participant,
                 (const dds::ParticipantConfig& config), (override));
+    MOCK_METHOD(score::Result<void>, StartDispatch, (), (override));
+    MOCK_METHOD(score::Result<void>, StopDispatchAndDrain, (), (override));
 };
 
 } // namespace dds_gateway::ddsd::test

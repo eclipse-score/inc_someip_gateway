@@ -201,7 +201,7 @@ score::Result<std::shared_ptr<IDdsTopic>> CycloneDdsParticipant::create_topic(co
     }
     dds_typeinfo_t* type_info = type_info_result.value();
     TypeInfoGuard type_info_guard(type_info);
-    
+
     auto descriptor_result =
         CycloneDdsTopic::create_topic_descriptor(participant_anchor_->participant_handle, type_info);
     if (!descriptor_result)
@@ -211,7 +211,7 @@ score::Result<std::shared_ptr<IDdsTopic>> CycloneDdsParticipant::create_topic(co
             "Failed to create topic descriptor for topic: {config.name}");
     }
     dds_topic_descriptor_t* descriptor = descriptor_result.value();
-    TopicDescriptorGuard descriptor_guard(descriptor); 
+    TopicDescriptorGuard descriptor_guard(descriptor);
 
     auto topic_handle_result = CycloneDdsTopic::create_topic_entity(
         participant_anchor_->participant_handle,
@@ -279,7 +279,7 @@ score::Result<std::string> CycloneDdsParticipant::get_participant_guid() const
                                      "dds_get_guid failed for participant on domain "
                                          + std::to_string(domain_id_));
     }
- 
+
     static constexpr char kHexDigits[] = "0123456789abcdef";
     std::string hex;
     hex.reserve(sizeof(guid.v) * 2);

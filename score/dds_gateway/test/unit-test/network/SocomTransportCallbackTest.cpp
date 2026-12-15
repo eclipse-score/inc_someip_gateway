@@ -17,7 +17,7 @@
 #include "score/dds_gateway/test/unit-test/network/SocomTransportTestUtils.h"
 
 #include <gtest/gtest.h>
-#include "score/gateway_ipc_binding/gateway_ipc_binding.hpp"
+#include "score/gateway_ipc_binding/gateway_ipc_binding_mw_com.hpp"
 
 #include <atomic>
 #include <cstddef>
@@ -148,7 +148,7 @@ TEST(SocomTransportLink, ComesUpWithTheMostServicesTheConnectMessageCarries)
 {
     // gatewayd sends ddsd's whole shared-memory layout (2 control entries + one per service) in
     // ONE Connect message. With the largest layout the message still fits and the link comes up.
-    constexpr std::size_t kServices = score::gateway_ipc_binding::kMax_find_service_elements - 2U;
+    constexpr std::size_t kServices = 512U;
     auto setup = MakeTestSetup();
     setup.config.local_services.clear();
     setup.config.remote_services.clear();

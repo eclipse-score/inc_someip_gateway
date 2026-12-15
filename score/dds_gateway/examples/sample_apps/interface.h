@@ -14,7 +14,7 @@
 #define DDS_GATEWAY_TEST_SCENARIOS_MULTI_SERVICES_INTERFACE_H
 
 #include <cstdint>
-#include <score/mw/com/types.h>
+#include "score/mw/com/types.h"
 
 namespace com::example {
 

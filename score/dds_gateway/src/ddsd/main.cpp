@@ -25,10 +25,10 @@
 #include <sstream>
 #include <thread>
 
-#include <score/json/json_parser.h>
-#include <score/mw/log/logging.h>
+#include "score/json/json_parser.h"
+#include "score/mw/log/logging.h"
 #include "score/mw/com/runtime.h"
-#include <score/span.hpp>
+#include "score/span.hpp"
 
 static std::atomic<bool> g_shutdown_request{false};
 
@@ -116,7 +116,7 @@ int main(int argc, char* argv[]) {
     score::mw::com::runtime::InitializeRuntime(
         score::mw::com::runtime::RuntimeConfiguration{
             score::filesystem::Path{ipc_manifest.string()}});
-    
+
     auto dds_stack = dds::create_dds_stack();
     if (!dds_stack) {
         score::mw::log::LogError()

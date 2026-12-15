@@ -82,7 +82,7 @@ score::Result<void> GatewayRuntime::PrepareRuntimeStorage() {
 
     // 6. Initialize RemoteServiceManager
     auto remote_init_res = remote_->Initialize(capacity_);
-    if (!remote_init_res.has_value()) 
+    if (!remote_init_res.has_value())
     {
         score::mw::log::LogError() << "[gatewayd] Failed to initialize RemoteServiceManager: "
                                    << remote_init_res.error().Message();
@@ -189,7 +189,7 @@ score::Result<void> GatewayRuntime::Start() {
     if (started_ || stopping_) {
         return score::MakeUnexpected(::dds::DdsGwError::PreconditionNotMet);
     }
-    
+
     score::mw::log::LogInfo() << "[gatewayd] Preparing runtime operational storage...";
 
     // Phase 1: Allocate and initialize all runtime resources.
@@ -204,17 +204,17 @@ score::Result<void> GatewayRuntime::Start() {
     RegisterTransportCallbacks();
 
     // Phase 3: Discover local mw::com services.
-    score::mw::log::LogInfo() 
+    score::mw::log::LogInfo()
         << "[gatewayd] Starting local service discovery...";
-    
+
     auto disc_res = local_->StartDiscovery();
-    
-    if (!disc_res.has_value()) 
+
+    if (!disc_res.has_value())
     {
-        score::mw::log::LogError() 
+        score::mw::log::LogError()
             << "[gatewayd] Failed to start local discovery: "
             << disc_res.error().Message();
-        
+
         RollbackStartup();
         return disc_res;
     }
@@ -222,12 +222,12 @@ score::Result<void> GatewayRuntime::Start() {
     // Phase 4: Activate SOCom communication.
     score::mw::log::LogInfo() << "[gatewayd] Activating SOCom transport communication...";
     auto trans_res = transport_->Start();
-    
+
     if (!trans_res.has_value()) {
-        score::mw::log::LogError() 
+        score::mw::log::LogError()
             << "[gatewayd] Failed to start SocomTransport: "
             << trans_res.error().Message();
-        
+
             RollbackStartup();
         return trans_res;
     }

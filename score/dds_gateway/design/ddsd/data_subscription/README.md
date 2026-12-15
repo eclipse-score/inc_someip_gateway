@@ -1,3 +1,16 @@
+<!-- ----------------------------------------------------------------------------
+  Copyright (c) 2026 Contributors to the Eclipse Foundation
+
+  See the NOTICE file(s) distributed with this work for additional
+  information regarding copyright ownership.
+
+  This program and the accompanying materials are made available under the
+  terms of the Apache License Version 2.0 which is available at
+  https://www.apache.org/licenses/LICENSE-2.0
+
+  SPDX-License-Identifier: Apache-2.0
+----------------------------------------------------------------------------- -->
+
 # Data subscription: DDS to SOCom
 
 `DdsSubscribeService::Create` resolves service resources, creates a reader per configured event/domain and sets reader history depth from queue depth. Each reader has a `SocomSampleSink` bound to the service index and event. `CycloneDdsDataReader` takes serialized data, acquires a sink buffer, copies serialized fragments, releases native references and commits the copied size. On copy failure it aborts the sink. Gatewayd now implements remote GenericSkeleton delivery; transport acceptance and application delivery remain distinct outcomes.

@@ -1,3 +1,16 @@
+<!-- ----------------------------------------------------------------------------
+  Copyright (c) 2026 Contributors to the Eclipse Foundation
+
+  See the NOTICE file(s) distributed with this work for additional
+  information regarding copyright ownership.
+
+  This program and the accompanying materials are made available under the
+  terms of the Apache License Version 2.0 which is available at
+  https://www.apache.org/licenses/LICENSE-2.0
+
+  SPDX-License-Identifier: Apache-2.0
+----------------------------------------------------------------------------- -->
+
 # Gatewayd execution contexts and lifetime
 
 Runtime lifecycle calls are serialized by lifecycle_mutex_. Discovery callbacks are admitted through LifecycleGate; the manager relies on serialized mw::com discovery callbacks for access to structurally immutable registry entries. publication_mutex_ protects snapshot, connection and publication decisions. LocalServiceInstance has separate callback admission and forwarding admission; the latter uses forward_mutex_ and a condition variable to drain admitted sends. A StopOffer waits without holding publication_mutex_.

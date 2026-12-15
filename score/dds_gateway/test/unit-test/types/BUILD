@@ -1,6 +1,17 @@
-load("//quality/unit_testing:unit_testing.bzl", "cc_unit_test")
+# *******************************************************************************
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
 
-cc_unit_test(
+cc_test(
     name = "native_abi_test",
     srcs = ["NativeAbiTest.cpp"],
     deps = [
@@ -12,5 +23,6 @@ cc_unit_test(
         "//score/dds_gateway/include/gatewayd/serialization:serialization_headers",
         "@score_baselibs//score/json:json_parser",
         "@score_communication//score/mw/com:com",
+        "@googletest//:gtest_main",
     ],
 )

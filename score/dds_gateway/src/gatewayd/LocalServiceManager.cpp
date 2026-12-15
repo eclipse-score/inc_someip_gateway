@@ -17,7 +17,7 @@
 #include "score/mw/com/types.h"
 #include "score/os/unistd.h"
 
-#include <score/assert.hpp>
+#include "score/assert.hpp"
 
 #include <memory>
 #include <string_view>
@@ -532,7 +532,7 @@ void LocalServiceManager::HandleOffer(Entry& entry) {
 
     auto& state = snapshot_[entry.snapshot_index];
     state.ready_to_publish = true;
-    
+
     (void)PublishSnapshotEntry(
         entry.snapshot_index,
         connection_epoch_);

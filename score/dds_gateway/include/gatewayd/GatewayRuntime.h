@@ -229,7 +229,7 @@ private:
     bool started_{false};
 
     // TODO(SOCOM): Remove connection_epoch_ once the transport interface is simplified.
-    
+
     std::atomic<service::ConnectionEpoch> connection_epoch_{0};
 };
 

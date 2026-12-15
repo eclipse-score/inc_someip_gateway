@@ -32,7 +32,7 @@ score::Result<std::unique_ptr<DdsPublishService>> DdsPublishService::Create(
         }
         WriterRoute writer_route{};
         writer_route.provider = service::ProviderKey{config.local_provider_id, route.service};
-        writer_route.event_id = route.event_id; 
+        writer_route.event_id = route.event_id;
         writer_route.route_index = static_cast<service::RouteIndex>(route_index);
 
         for (uint32_t domain_id : route.dds_dest->domain_ids) {
@@ -83,7 +83,7 @@ void DdsPublishService::OnGatewayMessage(service::ProviderId provider,
                               << ", instance_id=" << service_key.instance_id
                               << ", event_id=" << event_id
                               << ", payload_size=" << payload.size;
-   
+
     const service::ProviderKey incoming_provider{provider, service_key};
     // TODO: Improve performance by removing this linear lookup on routes_
     //       by building an immutable lookup table (e.g., keyed by ProviderKey + EventId).

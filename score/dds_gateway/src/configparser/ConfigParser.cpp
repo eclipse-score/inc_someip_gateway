@@ -33,7 +33,7 @@ namespace {
 // Named constants instead of literal magic numbers
 constexpr service::ProviderId kDefaultGatewaydProviderId{20001U};
 constexpr service::ProviderId kDefaultDdsdProviderId{20002U};
-constexpr std::uint32_t kDefaultQueueDepth{1U}; 
+constexpr std::uint32_t kDefaultQueueDepth{1U};
 
 
 /**
@@ -652,10 +652,9 @@ score::Result<void> ConfigParser::ParseTransport(score::json::Any& root, ParsedC
                                            "'ipc.max_slots_per_service' must be greater than zero");
         if (!r4.has_value()) { return score::Unexpected{r4.error()}; }
 
-        auto r5 = ReadOptionalPositiveSize(ipc_obj, "max_total_shm_bytes",
-                                           config.transport.max_total_shm_bytes,
-                                           "'ipc.max_total_shm_bytes' must be a valid unsigned integer",
-                                           "'ipc.max_total_shm_bytes' must be greater than zero");
+        auto r5 = ReadOptionalSize(ipc_obj, "max_total_shm_bytes",
+                                   config.transport.max_total_shm_bytes,
+                                   "'ipc.max_total_shm_bytes' must be a valid unsigned integer");
         if (!r5.has_value()) { return score::Unexpected{r5.error()}; }
     }
 

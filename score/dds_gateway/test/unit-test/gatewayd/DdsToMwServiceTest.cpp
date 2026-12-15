@@ -31,7 +31,7 @@ public:
     static const std::unordered_set<uint32_t>& GetCurrentlyOfferedSkeletons(const DdsToMwService& service) {
         return service.currently_offered_skeletons_;
     }
-    
+
     static const std::unordered_map<uint32_t, score::mw::com::GenericSkeleton*>& GetSkeletonLookup(const DdsToMwService& service) {
         return service.skeleton_lookup_;
     }
@@ -62,9 +62,9 @@ protected:
         std::filesystem::create_directory("etc");
         std::ofstream f("etc/mw_com_config.json");
         f << R"({
-  "global": {  
-    "applicationID": 12345 
-  },  
+  "global": {
+    "applicationID": 12345
+  },
   "serviceTypes": [
     {
       "serviceTypeName": "/gateway/destination/VehicleSpeed",
@@ -184,7 +184,7 @@ protected:
         dds::config::ConfigParser parser;
         auto config_result = parser.parse(json_root);
         ASSERT_TRUE(config_result.has_value());
-        
+
         // Store config in a unique_ptr to keep its strings and map keys alive during the test lifecycle
         test_config_ = std::make_unique<dds::config::ParsedConfig>(std::move(config_result).value());
 
@@ -370,7 +370,7 @@ TEST_F(DdsToMwServiceTest, Create_InvalidSpecifier) {
       "mwcomToDdsRoutes": [],
       "ddsToMwcomRoutes": [
         {
-          "instance_specifier": "", 
+          "instance_specifier": "",
           "service_id": 8002,
           "instance_id": 1,
           "events": [

@@ -16,24 +16,24 @@
 #include "score/dds_gateway/include/error/DdsGwError.h"
 #include "score/mw/log/logging.h"
 #include <array>
-#include <score/span.hpp>
+#include "score/span.hpp"
 #include <cstring>
 #include <string_view>
- 
+
 extern "C" {
     #include "dds/ddsi/ddsi_sertype.h"
     #include "dds/ddsi/ddsi_serdata.h"
 }
 namespace dds::cyclonedds
 {
- 
+
 CycloneDdsDataReader::CycloneDdsDataReader(std::shared_ptr<ParticipantAnchor> anchor, dds_entity_t reader_handle)
     : anchor_(std::move(anchor))
     , reader_handle_(reader_handle)
 {
     //std::cout << "Successfully created DDS DataReader." << std::endl;
 }
- 
+
 CycloneDdsDataReader::~CycloneDdsDataReader()
 {
     if (anchor_ && anchor_->dispatcher) anchor_->dispatcher->Unregister(*this);
@@ -46,7 +46,7 @@ CycloneDdsDataReader::~CycloneDdsDataReader()
         }
     }
 }
- 
+
 score::Result<void> CycloneDdsDataReader::set_data_available_callback(DataAvailableCallback cb, void* ctx) {
     std::lock_guard<std::mutex> lock(callback_mutex_);
     if (configuration_frozen_ || sample_sink_) return score::MakeUnexpected(dds::DdsGwError::PreconditionNotMet);
@@ -90,7 +90,7 @@ void CycloneDdsDataReader::DispatchLiveliness() noexcept {
     if (dds_get_liveliness_changed_status(reader_handle_,&status)==DDS_RETCODE_OK && liveliness_callback_)
         liveliness_callback_(liveliness_user_ctx_,status.alive_count,status.alive_count_change);
 }
- 
+
 score::Result<bool>
 CycloneDdsDataReader::dispatch_samples()
 {
@@ -100,41 +100,41 @@ CycloneDdsDataReader::dispatch_samples()
     //       native DDS listener re-notification behavior.
     struct ddsi_serdata* sd         = nullptr;
     dds_sample_info_t   sample_info = {};
- 
+
     dds_return_t n = dds_takecdr(
         reader_handle_,
         &sd,
         1,
         &sample_info,
         DDS_ANY_STATE);
-    
+
     if (n > 0) {
         score::mw::log::LogInfo() << "[ddsd] dds_takecdr returned sample on reader="
                                   << reader_handle_ << ", valid_data=" << sample_info.valid_data;
     }
-    
+
     if (n < 0) {
         score::mw::log::LogError()
             << "[dispatch_samples] dds_takecdr failed: " << std::string_view(dds_strretcode(-n));
         return score::MakeUnexpected(dds::DdsGwError::BadParameter);
     }
- 
+
     if (n == 0)
         return false;
 
     if (!sd) {
         return score::MakeUnexpected(dds::DdsGwError::PreconditionNotMet);
     }
- 
+
     if (!callback_ && !sample_sink_) { ddsi_serdata_unref(sd); return true; }
- 
+
     if (!sample_info.valid_data) {
         ddsi_serdata_unref(sd);
         return true;
     }
- 
+
     const size_t total_size = ddsi_serdata_size(sd);
- 
+
     // Application data goes directly into the SOCom writable SHM allocation.
     // Admin Topic retains its small callback buffer; no 64 KiB route limit.
     ISerializedSampleSink::Buffer target{};
@@ -147,7 +147,7 @@ CycloneDdsDataReader::dispatch_samples()
         target.data=admin_buffer_.data();
         target.capacity=kAdminCdrCapacity;
     }
- 
+
     std::size_t copied=0;
     bool valid=true;
     while (copied<total_size) {
@@ -158,15 +158,15 @@ CycloneDdsDataReader::dispatch_samples()
             if (ref) ddsi_serdata_to_ser_unref(ref,&fragment);
             valid=false; break;
         }
- 
+
         std::memcpy(target.data+copied,fragment.iov_base,fragment.iov_len);
         copied+=fragment.iov_len;
         ddsi_serdata_to_ser_unref(ref,&fragment);
     }
- 
-    
+
+
     ddsi_serdata_unref(sd);
- 
+
     if (!valid) {
         if (sink_active) sample_sink_->Abort();
         return score::MakeUnexpected(dds::DdsGwError::PreconditionNotMet);

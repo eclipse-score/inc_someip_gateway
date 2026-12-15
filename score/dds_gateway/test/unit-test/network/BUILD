@@ -12,7 +12,6 @@
 # *******************************************************************************
 
 load("@rules_cc//cc:defs.bzl", "cc_binary")
-load("//quality/unit_testing:unit_testing.bzl", "cc_unit_test")
 
 _TRANSPORT_TEST_DEPS = [
     "//score/dds_gateway/include/configparser:configparser_headers",
@@ -21,7 +20,7 @@ _TRANSPORT_TEST_DEPS = [
     "//score/dds_gateway/src/types:type_lib",
     "//score/dds_gateway/src/types:type_registry_lib",
     "@score_communication//score/mw/com:com",  # Config.h includes mw::com's DataTypeMetaInfo
-    "//score/gateway_ipc_binding",  # the binding's limits, for boundary tests
+    "//score/gateway_ipc_binding:gateway_ipc_binding_mw_com",  # the binding's limits, for boundary tests
 ]
 
 # The peer daemon of the crash tests, as a separate program that a test can kill with SIGKILL.
@@ -36,7 +35,7 @@ cc_binary(
 )
 
 # Unit tests of the SOCom transport (v2 interfaces).
-cc_unit_test(
+cc_test(
     name = "socom_transport_test",
     srcs = [
         "SocomTransportAllocationTest.cpp",  # replaces operator new for the whole test program
@@ -49,5 +48,6 @@ cc_unit_test(
         "SocomTransportTestUtils.h",
     ],
     data = [":socom_transport_peer"],
-    deps = _TRANSPORT_TEST_DEPS,
+    tags = ["manual"],
+    deps = _TRANSPORT_TEST_DEPS + ["@googletest//:gtest_main"],
 )

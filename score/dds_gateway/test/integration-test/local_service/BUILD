@@ -36,7 +36,8 @@ load("@rules_python//python:defs.bzl", "py_library", "py_test")
 
 _GATEWAYD = "//score/dds_gateway/src/gatewayd:gatewayd"
 
-_APP_A = "//score/dds_gateway/examples/scenarios/single_service/single_event:mwcom_publisher"
+_APP_A = "//score/dds_gateway/examples/sample_apps:mwcom_publisher"
+
 
 _PROBE = ":probe_publisher"
 
@@ -68,19 +69,6 @@ cc_binary(
     deps = [
         "@score_baselibs//score/mw/log:log",
         "@score_communication//score/mw/com:com",
-    ],
-)
-
-# The fake ddsd: the real SocomTransport in the ddsd role, without DDS; it prints the link, the
-# availability of gatewayd's services and every CDR sample it receives.
-cc_binary(
-    name = "fake_ddsd",
-    testonly = True,
-    srcs = ["fake_ddsd.cpp"],
-    deps = [
-        "//score/dds_gateway/src/gatewayd:gatewayd_lib",
-        "@score_baselibs//score/json:json_parser",
-        "@score_baselibs//score/mw/log:log",
     ],
 )
 
@@ -133,26 +121,6 @@ py_test(
         _PROBE,
     ],
     main = "test_sample_logs.py",
-    tags = ["block-network"],
-    deps = [":local_service_kit"],
-)
-
-py_test(
-    name = "fake_ddsd_test",
-    srcs = ["test_fake_ddsd.py"],
-    args = _COMMON_ARGS + [
-        "--probe-app=$(rootpath %s)" % _PROBE,
-        "--probe-gateway-config=$(rootpath configs/gateway_config_probe.json)",
-        "--debug-logging-config=$(rootpath configs/logging_debug.json)",
-        "--fake-ddsd=$(rootpath :fake_ddsd)",
-    ],
-    data = _COMMON_DATA + [
-        "configs/gateway_config_probe.json",
-        "configs/logging_debug.json",
-        ":fake_ddsd",
-        _PROBE,
-    ],
-    main = "test_fake_ddsd.py",
     tags = ["block-network"],
     deps = [":local_service_kit"],
 )

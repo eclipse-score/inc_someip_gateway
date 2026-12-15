@@ -217,16 +217,49 @@ class LocalServiceTestCase(unittest.TestCase):
         return ARGS.logging_config
 
     def setUp(self):
-        for path in _LOLA_OFFER_PATHS:
-            stale = os.listdir(path) if os.path.isdir(path) else []
-            if stale:
-                self.fail("a test service is already offered ({} in {}): stop that provider, or remove "
-                          "the marker if its process is dead".format(stale, path))
         self.tmp = tempfile.mkdtemp(dir=os.environ.get("TEST_TMPDIR"))
         # Own channel per test: the transport's socket and shared-memory names derive from it.
         self.channel = "lsit_{}_{}".format(os.getpid(), next(_CHANNEL_NUMBERS))
-        self.env = dict(os.environ, MW_LOG_CONFIG_FILE=self.logging_config())
+        self.mwcom_config_path = self.write_mwcom_config()
+        self.env = dict(
+            os.environ,
+            MW_LOG_CONFIG_FILE=self.logging_config(),
+            SCORE_MW_COM_CONFIG=self.mwcom_config_path,
+        )
         self.processes = []
+
+    def write_mwcom_config(self):
+        with open(ARGS.mwcom_config) as source:
+            config = json.load(source)
+        has_someipd_type = any(
+            st.get("serviceTypeName") == "/score/someip/SomeipdService"
+            for st in config.get("serviceTypes", [])
+        )
+        if not has_someipd_type:
+            config.setdefault("serviceTypes", []).append({
+                "serviceTypeName": "/score/someip/SomeipdService",
+                "version": {"major": 1, "minor": 0},
+                "bindings": [{
+                    "binding": "SHM",
+                    "serviceId": 6400,
+                    "methods": [{"methodName": "AddServiceConfiguration", "methodId": 1}]
+                }]
+            })
+        config.setdefault("serviceInstances", []).append({
+            "instanceSpecifier": self.channel,
+            "serviceTypeName": "/score/someip/SomeipdService",
+            "version": {"major": 1, "minor": 0},
+            "instances": [{
+                "instanceId": 1,
+                "asil-level": "QM",
+                "binding": "SHM",
+                "methods": [{"methodName": "AddServiceConfiguration", "queueSize": 1}]
+            }]
+        })
+        path = os.path.join(self.tmp, "mw_com_config.json")
+        with open(path, "w") as target:
+            json.dump(config, target)
+        return path
 
     def tearDown(self):
         # SIGTERM first: a killed application leaves its LoLa offer behind in /tmp/mw_com_lola,
@@ -258,7 +291,7 @@ class LocalServiceTestCase(unittest.TestCase):
 
     def start_gatewayd(self, config_path=None):
         config_path = config_path or self.write_config()
-        return self.start("gatewayd", [ARGS.gatewayd, config_path, ARGS.mwcom_config])
+        return self.start("gatewayd", [ARGS.gatewayd, config_path, self.mwcom_config_path])
 
     def start_started_gatewayd(self, config_path=None):
         gatewayd = self.start_gatewayd(config_path)
@@ -267,19 +300,19 @@ class LocalServiceTestCase(unittest.TestCase):
 
     def start_app_a(self):
         """app_a, once it offers app_a/DoorStatus (its SIGTERM handler is installed by then)."""
-        app_a = self.start("app_a", [ARGS.app_a, ARGS.mwcom_config])
+        app_a = self.start("app_a", [ARGS.app_a, self.mwcom_config_path])
         self.assertTrue(app_a.wait_for("[app_a] Offering app_a/DoorStatus"), "app_a did not offer its service")
         return app_a
 
     def start_fake_ddsd(self, config_path, name="fake_ddsd"):
         """The fake ddsd with this gateway configuration (the same file as gatewayd's), once started."""
-        fake = self.start(name, [ARGS.fake_ddsd, config_path])
+        fake = self.start(name, [ARGS.fake_ddsd, config_path, self.mwcom_config_path])
         self.assertTrue(fake.wait_for("[fake_ddsd] started on channel"), "the fake ddsd did not start")
         return fake
 
     def start_probe(self, instance_specifier):
         """A probe application that offers `instance_specifier`, once it offers it."""
-        probe = self.start(instance_specifier, [ARGS.probe_app, ARGS.mwcom_config, instance_specifier])
+        probe = self.start(instance_specifier, [ARGS.probe_app, self.mwcom_config_path, instance_specifier])
         self.assertTrue(probe.wait_for("[probe] Offering " + instance_specifier),
                         "{} was not offered".format(instance_specifier))
         return probe

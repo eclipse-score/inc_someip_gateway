@@ -21,7 +21,7 @@
 #include "score/dds_gateway/include/ddsd/dds/adapter/cyclonedds/CycloneDdsParticipant.h"
 #include <string_view>
 #include <string>
-#include <memory> 
+#include <memory>
 
 extern "C" {
 #include "dds/dds.h"
@@ -52,24 +52,24 @@ public:
     CycloneDdsTopic& operator=(const CycloneDdsTopic&) = delete;
     CycloneDdsTopic(CycloneDdsTopic&&) = delete;
     CycloneDdsTopic& operator=(CycloneDdsTopic&&) = delete;
-    
+
     // Initialization helper methods
-    static score::Result<dds_dynamic_type_t> 
+    static score::Result<dds_dynamic_type_t>
     build_dynamic_type(dds_entity_t participant, const IDataType& data_type);
 
-    static score::Result<dds_typeinfo_t*> 
+    static score::Result<dds_typeinfo_t*>
     register_dynamic_type(dds_dynamic_type_t& dynamic_type);
 
-    static score::Result<dds_topic_descriptor_t*> 
+    static score::Result<dds_topic_descriptor_t*>
     create_topic_descriptor(dds_entity_t participant, dds_typeinfo_t* type_info);
 
-    static score::Result<dds_entity_t> 
+    static score::Result<dds_entity_t>
     create_topic_entity(
         dds_entity_t participant,
         dds_topic_descriptor_t* descriptor,
         const dds::TopicConfig& config);
 
-    static score::Result<const struct ddsi_sertype*> 
+    static score::Result<const struct ddsi_sertype*>
     get_entity_sertype(dds_entity_t topic_handle);
 
     // IDdsTopic interface

@@ -17,7 +17,7 @@
 #include "score/dds_gateway/include/error/DdsGwError.h"
 #include <utility>
 #include <string> // Ensure std::string is included
-#include <score/span.hpp>
+#include "score/span.hpp"
 
 extern "C" {
 #include "dds/dds.h"
@@ -58,7 +58,7 @@ struct DynamicTypeOwner
     DynamicTypeOwner(DynamicTypeOwner&& other) noexcept
         : type(other.type), owns(other.owns)
     {
-        other.owns = false; 
+        other.owns = false;
     }
 
     DynamicTypeOwner& operator=(DynamicTypeOwner&& other) noexcept
@@ -167,9 +167,9 @@ CycloneDdsTopic::CycloneDdsTopic(
     , m_topic_descriptor_(topic_descriptor)
     , m_topic_handle_(topic_handle)
     , m_sertype_(sertype)
-    , m_owns_dynamic_type_(true)  
+    , m_owns_dynamic_type_(true)
 {
-    
+
 }
 
 CycloneDdsTopic::~CycloneDdsTopic()
@@ -222,7 +222,7 @@ const IDataType& CycloneDdsTopic::get_data_type() const noexcept
     return m_data_type_;
 }
 
-score::Result<dds_dynamic_type_t> 
+score::Result<dds_dynamic_type_t>
 CycloneDdsTopic::build_dynamic_type(dds_entity_t participant, const IDataType& data_type)
 {
     // 1. Get the string view from the data_type interface
@@ -230,16 +230,16 @@ CycloneDdsTopic::build_dynamic_type(dds_entity_t participant, const IDataType& d
     // implicit std::string -> std::string_view conversion operator (C++17)
     // makes this assignment work unchanged from the original.
     const std::string_view type_name_view = data_type.Name();
-    
+
     #ifndef NDEBUG
     if (type_name_view.empty() || type_name_view.data() == nullptr) {
         score::mw::log::LogError() << "Type name is empty or null";
         return score::MakeUnexpected(dds::DdsGwError::BadParameter);
     }
-    
+
     // Create a safe span that explicitly covers the string PLUS the expected null byte
     score::cpp::span<const char> safe_check_span(type_name_view.data(), type_name_view.size() + 1);
-    
+
     // Span will safely bounds-check this access without triggering pointer arithmetic warnings
     if (safe_check_span[type_name_view.size()] != '\0') {
         score::mw::log::LogError() << "Type name is not a full NUL-terminated C-string view";
@@ -249,27 +249,27 @@ CycloneDdsTopic::build_dynamic_type(dds_entity_t participant, const IDataType& d
 
     // 2. Create a safe, null-terminated string for the C API
     const std::string safe_type_name{type_name_view};
-    
+
     dds_dynamic_type_t struct_type = dds_dynamic_type_create(
         participant,
         dds_dynamic_type_descriptor_t{
             .kind = DDS_DYNAMIC_STRUCTURE,
             .name = safe_type_name.c_str(),
         });
-    
+
     if (struct_type.ret != DDS_RETCODE_OK)
     {
-        score::mw::log::LogError() << "Failed to create struct type: " 
+        score::mw::log::LogError() << "Failed to create struct type: "
                   << dds_strretcode(-struct_type.ret);
         return score::MakeUnexpected(dds::DdsGwError::OutOfResources);
     }
     DynamicTypeOwner struct_type_owner(struct_type);
-    
+
     // Set auto ID to sequential for proper member ordering
     dds_return_t rc = dds_dynamic_type_set_autoid(&struct_type_owner.type, DDS_DYNAMIC_TYPE_AUTOID_SEQUENTIAL);
     if (rc != DDS_RETCODE_OK)
     {
-        score::mw::log::LogError() << "dds_dynamic_type_set_autoid failed: " 
+        score::mw::log::LogError() << "dds_dynamic_type_set_autoid failed: "
                   << dds_strretcode(-rc);
         // FIXED: removed the manual dds_dynamic_type_unref(&struct_type)
         // that was here -- struct_type_owner (constructed above) already
@@ -296,7 +296,7 @@ CycloneDdsTopic::build_dynamic_type(dds_entity_t participant, const IDataType& d
     for (const auto& member : type_def)
     {
         dds_dynamic_type_kind_t member_kind = map_kind_to_dds(member.kind);
-        
+
         if (member_kind == DDS_DYNAMIC_NONE)
         {
             score::mw::log::LogError() << "Unsupported type kind: " << static_cast<int>(member.kind);
@@ -329,17 +329,17 @@ CycloneDdsTopic::build_dynamic_type(dds_entity_t participant, const IDataType& d
                 .name = "string",
                 .bounds = nullptr
             };
-            
+
             if (member.max_length > 0U)
             {
                 bound_value = static_cast<uint32_t>(member.max_length);
                 string_desc.bounds = &bound_value;
             }
-            
+
             dds_dynamic_type_t string_type = dds_dynamic_type_create(participant, string_desc);
             if (string_type.ret != DDS_RETCODE_OK)
             {
-                score::mw::log::LogError() << "Failed to create string type: " 
+                score::mw::log::LogError() << "Failed to create string type: "
                           << dds_strretcode(-string_type.ret);
                 // FIXED: removed duplicate dds_dynamic_type_unref(&struct_type) here.
                 return score::MakeUnexpected(dds::DdsGwError::OutOfResources);
@@ -347,17 +347,17 @@ CycloneDdsTopic::build_dynamic_type(dds_entity_t participant, const IDataType& d
             DynamicTypeOwner string_type_owner(string_type);
 
             dds_dynamic_member_descriptor_t string_member = {
-                .name = safe_member_name.c_str(), 
+                .name = safe_member_name.c_str(),
                 .id = current_id,
                 .type = DDS_DYNAMIC_TYPE_SPEC(dds_dynamic_type_ref(&string_type)),
                 .index = DDS_DYNAMIC_MEMBER_INDEX_END
             };
 
             rc = dds_dynamic_type_add_member(&struct_type_owner.type, string_member);
-            
+
             if (rc < 0)
             {
-                score::mw::log::LogError() << "Failed to add string member '" << member.name 
+                score::mw::log::LogError() << "Failed to add string member '" << member.name
                           << "': " << dds_strretcode(-rc);
                 // FIXED: removed duplicate dds_dynamic_type_unref(&struct_type) here.
                 return score::MakeUnexpected(dds::DdsGwError::Error);
@@ -373,10 +373,10 @@ CycloneDdsTopic::build_dynamic_type(dds_entity_t participant, const IDataType& d
             prim_member.id = current_id;
 
             rc = dds_dynamic_type_add_member(&struct_type_owner.type, prim_member);
-            
+
             if (rc < 0)
             {
-                score::mw::log::LogError() << "Failed to add member '" << member.name 
+                score::mw::log::LogError() << "Failed to add member '" << member.name
                           << "': " << dds_strretcode(-rc);
                 // FIXED: removed duplicate dds_dynamic_type_unref(&struct_type) here.
                 return score::MakeUnexpected(dds::DdsGwError::Error);
@@ -389,23 +389,23 @@ CycloneDdsTopic::build_dynamic_type(dds_entity_t participant, const IDataType& d
     return struct_type_owner.release();
 }
 
-score::Result<dds_typeinfo_t*> 
+score::Result<dds_typeinfo_t*>
 CycloneDdsTopic::register_dynamic_type(dds_dynamic_type_t& dynamic_type)
 {
     dds_typeinfo_t* type_info = nullptr;
     dds_return_t rc = dds_dynamic_type_register(&dynamic_type, &type_info);
-    
+
     if (rc != DDS_RETCODE_OK)
     {
-        score::mw::log::LogError() << "dds_dynamic_type_register failed: " 
+        score::mw::log::LogError() << "dds_dynamic_type_register failed: "
                   << dds_strretcode(-rc);
         return score::MakeUnexpected(dds::DdsGwError::Error);
     }
-    
+
     return type_info;
 }
 
-score::Result<dds_topic_descriptor_t*> 
+score::Result<dds_topic_descriptor_t*>
 CycloneDdsTopic::create_topic_descriptor(dds_entity_t participant, dds_typeinfo_t* type_info)
 {
     dds_topic_descriptor_t* descriptor = nullptr;
@@ -415,14 +415,14 @@ CycloneDdsTopic::create_topic_descriptor(dds_entity_t participant, dds_typeinfo_
         type_info,
         0,
         &descriptor);
-    
+
     if (rc != DDS_RETCODE_OK)
     {
-        score::mw::log::LogError() << "dds_create_topic_descriptor failed: " 
+        score::mw::log::LogError() << "dds_create_topic_descriptor failed: "
                   << dds_strretcode(-rc);
         return score::MakeUnexpected(dds::DdsGwError::OutOfResources);
     }
-    
+
     return descriptor;
 }
 
@@ -431,7 +431,7 @@ CycloneDdsTopic::create_topic_descriptor(dds_entity_t participant, dds_typeinfo_
 // TopicConfig gained in this patch (reliability/durability/history/
 // liveliness/resource_limits) -- CycloneDdsTopic.h's declaration needs the
 // matching signature update (see NOTES.md).
-score::Result<dds_entity_t> 
+score::Result<dds_entity_t>
 CycloneDdsTopic::create_topic_entity(
     dds_entity_t participant,
     dds_topic_descriptor_t* descriptor,
@@ -479,7 +479,7 @@ CycloneDdsTopic::create_topic_entity(
         nullptr);
 
     dds_delete_qos(qos);
-    
+
     if (topic < 0)
     {
         score::mw::log::LogError() << "dds_create_topic failed: " << dds_strretcode(-topic);
@@ -490,19 +490,19 @@ CycloneDdsTopic::create_topic_entity(
     return topic;
 }
 
-score::Result<const struct ddsi_sertype*> 
+score::Result<const struct ddsi_sertype*>
 CycloneDdsTopic::get_entity_sertype(dds_entity_t topic_handle)
 {
     const struct ddsi_sertype* sertype = nullptr;
     dds_return_t rc = dds_get_entity_sertype(topic_handle, &sertype);
-    
+
     if (rc != DDS_RETCODE_OK || !sertype)
     {
-        score::mw::log::LogError() << "dds_get_entity_sertype failed: " 
+        score::mw::log::LogError() << "dds_get_entity_sertype failed: "
                   << dds_strretcode(-rc);
         return score::MakeUnexpected(dds::DdsGwError::Error);
     }
-    
+
     return sertype;
 }
 

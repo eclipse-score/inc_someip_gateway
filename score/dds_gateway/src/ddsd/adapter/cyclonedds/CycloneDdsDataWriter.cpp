@@ -56,7 +56,7 @@ DdsStatus CycloneDdsDataWriter::write_cdr(const void* payload, size_t size, Data
     }
 
     // =====================================================================
-    // The `payload` buffer already contains the 4-byte CDR header from 
+    // The `payload` buffer already contains the 4-byte CDR header from
     // the DynamicSerializer. We can just pass the raw pointer directly!
     // =====================================================================
 
@@ -66,7 +66,7 @@ DdsStatus CycloneDdsDataWriter::write_cdr(const void* payload, size_t size, Data
         .iov_len = size
     };
 
-    // 3. Create the Cyclone Internal Serdata object 
+    // 3. Create the Cyclone Internal Serdata object
     struct ddsi_serdata *serdata = ddsi_serdata_from_ser_iov(sertype, SDK_DATA, 1, &iov, size);
 
     if (serdata == nullptr) {
@@ -77,7 +77,7 @@ DdsStatus CycloneDdsDataWriter::write_cdr(const void* payload, size_t size, Data
     // 4. Fire it into the network!
     dds_return_t status = dds_writecdr(writer_handle_, serdata);
 
-    // 5. Clean up the internal memory reference 
+    // 5. Clean up the internal memory reference
     // CRITICAL FIX: You MUST uncomment this to prevent a massive memory leak!
     //ddsi_serdata_unref(serdata);
 
@@ -85,7 +85,7 @@ DdsStatus CycloneDdsDataWriter::write_cdr(const void* payload, size_t size, Data
         score::mw::log::LogError() << "Stub: dds_writecdr failed: " << std::string_view(dds_strretcode(-status));
         return DdsStatus::Error;
     }
-    
+
     return DdsStatus::Ok;
 }
 } // namespace dds::cyclonedds

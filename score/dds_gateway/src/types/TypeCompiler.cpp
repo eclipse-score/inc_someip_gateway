@@ -217,7 +217,7 @@ CompileMemberObjects(
     }
 
     if (representation != DataRepresentation::kXcdr1 &&
-        representation != DataRepresentation::kXcdr2) 
+        representation != DataRepresentation::kXcdr2)
     {
         return score::MakeUnexpected(
             ::dds::DdsGwError::Unsupported);

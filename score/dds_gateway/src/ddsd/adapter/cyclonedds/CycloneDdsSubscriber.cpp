@@ -71,7 +71,7 @@ dds_qos_t* BuildQos(const DataReaderConfig& config)
 }
 
 } // namespace
- 
+
 CycloneDdsSubscriber::CycloneDdsSubscriber(std::shared_ptr<ParticipantAnchor> anchor,
                                            dds_entity_t subscriber_handle)
     : anchor_(std::move(anchor))
@@ -107,7 +107,7 @@ CycloneDdsSubscriber::create_datareader(
     dds_entity_t reader_handle = dds_create_reader(
         subscriber_handle_, cyclone_topic->get_handle(), qos, nullptr);
      dds_delete_qos(qos);
-    
+
     if (reader_handle < 0)
     {
         score::mw::log::LogError() << "dds_create_reader failed: " << std::string_view(dds_strretcode(-reader_handle));
@@ -115,7 +115,7 @@ CycloneDdsSubscriber::create_datareader(
     }
 
     score::mw::log::LogInfo() << "Successfully created DDS DataReader '" << reader_handle << "'";
-    
+
     auto reader = std::make_unique<CycloneDdsDataReader>(anchor_, reader_handle);
     auto registered = anchor_->dispatcher->Register(*reader);
     if (!registered.has_value()) return score::Unexpected{registered.error()};

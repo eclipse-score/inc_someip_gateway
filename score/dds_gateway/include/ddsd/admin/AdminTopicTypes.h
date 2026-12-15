@@ -45,7 +45,7 @@ struct AdminTopicKey
         return provider_id == other.provider_id && service_id == other.service_id &&
                instance_id == other.instance_id;
     }
- 
+
     /// @brief Enables use as a std::map key (ServiceAvailabilityRegistry,
     /// AdminTopicPublisher's route index).
     bool operator<(const AdminTopicKey& other) const noexcept

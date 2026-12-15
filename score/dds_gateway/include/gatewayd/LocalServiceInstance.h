@@ -212,7 +212,7 @@ score::Result<void> BindProxy(
      * A subsequent EnableForwarding() may resume forwarding.
      */
     void DisableForwarding() noexcept;
-    
+
     /**
      * @brief Wait until all admitted outgoing operations finish.
      *

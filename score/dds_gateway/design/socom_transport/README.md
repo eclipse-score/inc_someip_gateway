@@ -1,3 +1,16 @@
+<!-- ----------------------------------------------------------------------------
+  Copyright (c) 2026 Contributors to the Eclipse Foundation
+
+  See the NOTICE file(s) distributed with this work for additional
+  information regarding copyright ownership.
+
+  This program and the accompanying materials are made available under the
+  terms of the Apache License Version 2.0 which is available at
+  https://www.apache.org/licenses/LICENSE-2.0
+
+  SPDX-License-Identifier: Apache-2.0
+----------------------------------------------------------------------------- -->
+
 # SOCom transport — persistent data plane and shared control plane
 
 The transport bridges the two local processes using SOCom and the gateway IPC binding backed by mw::com. It is not the DDS network protocol. Native connector availability describes the IPC infrastructure, whereas application service availability describes whether a configured application service is offered. Persistent data connectors allow these two lifecycles to be managed independently. Instead, a shared bidirectional control plane synchronizes the latest state and gates data against the accepted lifecycle.

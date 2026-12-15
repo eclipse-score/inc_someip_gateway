@@ -23,9 +23,9 @@
 
 #include "score/dds_gateway/test/integration-test/local_service/probe_interface.h"
 
-#include <score/mw/com/runtime.h>
-#include <score/mw/com/types.h>
-#include <score/mw/log/logging.h>
+#include "score/mw/com/runtime.h"
+#include "score/mw/com/types.h"
+#include "score/mw/log/logging.h"
 
 #include <atomic>
 #include <chrono>

@@ -172,7 +172,7 @@ void RemoteServiceManager::OnDdsdDisconnected(ConnectionEpoch) noexcept
     }
 
     score::mw::log::LogInfo() << "[remote] DDSD disconnected; withdrawing services";
-    
+
     CloseAllDelivery();
 
     for (auto &item : registry_)
