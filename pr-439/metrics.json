@@ -2,12 +2,12 @@
   "schema_version": "2",
   "generated_by": "sphinx_build",
   "overall_metrics": {
-    "total": 30,
+    "total": 668,
     "with_code_link": 0,
-    "with_test_link": 8,
+    "with_test_link": 7,
     "fully_linked": 0,
     "with_code_link_pct": 0.0,
-    "with_test_link_pct": 26.666666666666668,
+    "with_test_link_pct": 1.0479041916167664,
     "fully_linked_pct": 0.0
   },
   "metrics_by_type": {
@@ -21,25 +21,25 @@
       "fully_linked_pct": 0.0
     },
     "comp_req": {
-      "total": 26,
+      "total": 27,
       "with_code_link": 0,
       "with_test_link": 7,
       "fully_linked": 0,
       "with_code_link_pct": 0.0,
-      "with_test_link_pct": 26.923076923076923,
+      "with_test_link_pct": 25.925925925925924,
       "fully_linked_pct": 0.0
     },
     "feat_req": {
-      "total": 2,
+      "total": 1,
       "with_code_link": 0,
-      "with_test_link": 1,
+      "with_test_link": 0,
       "fully_linked": 0,
       "with_code_link_pct": 0.0,
-      "with_test_link_pct": 50.0,
+      "with_test_link_pct": 0.0,
       "fully_linked_pct": 0.0
     },
     "stkh_req": {
-      "total": 1,
+      "total": 639,
       "with_code_link": 0,
       "with_test_link": 0,
       "fully_linked": 0,
@@ -49,13 +49,39 @@
     }
   },
   "tests": {
-    "total": 114,
+    "total": 117,
     "linked_to_requirements": 60,
-    "linked_to_requirements_pct": 52.63157894736842,
+    "linked_to_requirements_pct": 51.28205128205128,
     "broken_references": []
   },
   "verification_metrics": {
-    "comp__orch_executor": {
+    "comp__os_libc": {
+      "requirements": {
+        "status": {
+          "valid": 0,
+          "valid_inspected": 0,
+          "invalid": 0
+        },
+        "coverage": {
+          "fully_covered": 0,
+          "partially_covered": 0,
+          "not_covered": 0
+        }
+      },
+      "architecture": {
+        "status": {
+          "valid": 0,
+          "valid_inspected": 0,
+          "invalid": 0
+        },
+        "coverage": {
+          "fully_covered": 0,
+          "partially_covered": 0,
+          "not_covered": 0
+        }
+      }
+    },
+    "comp__os_ebclfsa": {
       "requirements": {
         "status": {
           "valid": 0,
@@ -107,7 +133,7 @@
         }
       }
     },
-    "comp__config": {
+    "comp__orch_deployment_impl": {
       "requirements": {
         "status": {
           "valid": 0,
@@ -159,33 +185,7 @@
         }
       }
     },
-    "comp__socom": {
-      "requirements": {
-        "status": {
-          "valid": 2,
-          "valid_inspected": 0,
-          "invalid": 0
-        },
-        "coverage": {
-          "fully_covered": 0,
-          "partially_covered": 0,
-          "not_covered": 2
-        }
-      },
-      "architecture": {
-        "status": {
-          "valid": 2,
-          "valid_inspected": 0,
-          "invalid": 0
-        },
-        "coverage": {
-          "fully_covered": 0,
-          "partially_covered": 0,
-          "not_covered": 2
-        }
-      }
-    },
-    "comp__orch_design_impl": {
+    "comp__config": {
       "requirements": {
         "status": {
           "valid": 0,
@@ -237,17 +237,17 @@
         }
       }
     },
-    "comp__gatewayd": {
+    "comp__socom": {
       "requirements": {
         "status": {
-          "valid": 4,
+          "valid": 2,
           "valid_inspected": 0,
           "invalid": 0
         },
         "coverage": {
-          "fully_covered": 1,
-          "partially_covered": 2,
-          "not_covered": 1
+          "fully_covered": 0,
+          "partially_covered": 0,
+          "not_covered": 2
         }
       },
       "architecture": {
@@ -260,6 +260,84 @@
           "fully_covered": 0,
           "partially_covered": 0,
           "not_covered": 2
+        }
+      }
+    },
+    "comp__someipd": {
+      "requirements": {
+        "status": {
+          "valid": 16,
+          "valid_inspected": 0,
+          "invalid": 0
+        },
+        "coverage": {
+          "fully_covered": 4,
+          "partially_covered": 0,
+          "not_covered": 12
+        }
+      },
+      "architecture": {
+        "status": {
+          "valid": 0,
+          "valid_inspected": 0,
+          "invalid": 0
+        },
+        "coverage": {
+          "fully_covered": 0,
+          "partially_covered": 0,
+          "not_covered": 0
+        }
+      }
+    },
+    "comp__gateway_ipc_binding": {
+      "requirements": {
+        "status": {
+          "valid": 3,
+          "valid_inspected": 0,
+          "invalid": 0
+        },
+        "coverage": {
+          "fully_covered": 0,
+          "partially_covered": 0,
+          "not_covered": 3
+        }
+      },
+      "architecture": {
+        "status": {
+          "valid": 2,
+          "valid_inspected": 0,
+          "invalid": 0
+        },
+        "coverage": {
+          "fully_covered": 0,
+          "partially_covered": 0,
+          "not_covered": 2
+        }
+      }
+    },
+    "comp__os_message_passing": {
+      "requirements": {
+        "status": {
+          "valid": 0,
+          "valid_inspected": 0,
+          "invalid": 0
+        },
+        "coverage": {
+          "fully_covered": 0,
+          "partially_covered": 0,
+          "not_covered": 0
+        }
+      },
+      "architecture": {
+        "status": {
+          "valid": 0,
+          "valid_inspected": 0,
+          "invalid": 0
+        },
+        "coverage": {
+          "fully_covered": 0,
+          "partially_covered": 0,
+          "not_covered": 0
         }
       }
     },
@@ -315,69 +393,17 @@
         }
       }
     },
-    "comp__orch_deployment_impl": {
+    "comp__serializer": {
       "requirements": {
         "status": {
-          "valid": 0,
+          "valid": 1,
           "valid_inspected": 0,
           "invalid": 0
         },
         "coverage": {
           "fully_covered": 0,
           "partially_covered": 0,
-          "not_covered": 0
-        }
-      },
-      "architecture": {
-        "status": {
-          "valid": 0,
-          "valid_inspected": 0,
-          "invalid": 0
-        },
-        "coverage": {
-          "fully_covered": 0,
-          "partially_covered": 0,
-          "not_covered": 0
-        }
-      }
-    },
-    "comp__os_message_passing": {
-      "requirements": {
-        "status": {
-          "valid": 0,
-          "valid_inspected": 0,
-          "invalid": 0
-        },
-        "coverage": {
-          "fully_covered": 0,
-          "partially_covered": 0,
-          "not_covered": 0
-        }
-      },
-      "architecture": {
-        "status": {
-          "valid": 0,
-          "valid_inspected": 0,
-          "invalid": 0
-        },
-        "coverage": {
-          "fully_covered": 0,
-          "partially_covered": 0,
-          "not_covered": 0
-        }
-      }
-    },
-    "comp__os_ebclfsa": {
-      "requirements": {
-        "status": {
-          "valid": 0,
-          "valid_inspected": 0,
-          "invalid": 0
-        },
-        "coverage": {
-          "fully_covered": 0,
-          "partially_covered": 0,
-          "not_covered": 0
+          "not_covered": 1
         }
       },
       "architecture": {
@@ -419,43 +445,17 @@
         }
       }
     },
-    "comp__someipd": {
+    "comp__gatewayd": {
       "requirements": {
         "status": {
-          "valid": 15,
+          "valid": 4,
           "valid_inspected": 0,
           "invalid": 0
         },
         "coverage": {
-          "fully_covered": 4,
-          "partially_covered": 0,
-          "not_covered": 11
-        }
-      },
-      "architecture": {
-        "status": {
-          "valid": 0,
-          "valid_inspected": 0,
-          "invalid": 0
-        },
-        "coverage": {
-          "fully_covered": 0,
-          "partially_covered": 0,
-          "not_covered": 0
-        }
-      }
-    },
-    "comp__gateway_ipc_binding": {
-      "requirements": {
-        "status": {
-          "valid": 3,
-          "valid_inspected": 0,
-          "invalid": 0
-        },
-        "coverage": {
-          "fully_covered": 0,
-          "partially_covered": 0,
-          "not_covered": 3
+          "fully_covered": 1,
+          "partially_covered": 2,
+          "not_covered": 1
         }
       },
       "architecture": {
@@ -471,17 +471,17 @@
         }
       }
     },
-    "comp__serializer": {
+    "comp__orch_design_impl": {
       "requirements": {
         "status": {
-          "valid": 1,
+          "valid": 0,
           "valid_inspected": 0,
           "invalid": 0
         },
         "coverage": {
           "fully_covered": 0,
           "partially_covered": 0,
-          "not_covered": 1
+          "not_covered": 0
         }
       },
       "architecture": {
@@ -498,32 +498,6 @@
       }
     },
     "comp__os_libcpp": {
-      "requirements": {
-        "status": {
-          "valid": 0,
-          "valid_inspected": 0,
-          "invalid": 0
-        },
-        "coverage": {
-          "fully_covered": 0,
-          "partially_covered": 0,
-          "not_covered": 0
-        }
-      },
-      "architecture": {
-        "status": {
-          "valid": 0,
-          "valid_inspected": 0,
-          "invalid": 0
-        },
-        "coverage": {
-          "fully_covered": 0,
-          "partially_covered": 0,
-          "not_covered": 0
-        }
-      }
-    },
-    "comp__os_libc": {
       "requirements": {
         "status": {
           "valid": 0,

@@ -17,31 +17,31 @@
     },
     {
       "branches": {
-        "percent": 90,
-        "total": 368
+        "percent": 89,
+        "total": 492
       },
       "files": {
-        "measured": 13,
+        "measured": 14,
         "total": 19
       },
       "lines": {
-        "percent": 93,
-        "total": 1153
+        "percent": 95,
+        "total": 1433
       },
       "primary_need_id": "comp__gateway_ipc_binding"
     },
     {
       "branches": {
-        "percent": 65,
-        "total": 118
+        "percent": 82,
+        "total": 202
       },
       "files": {
         "measured": 3,
         "total": 5
       },
       "lines": {
-        "percent": 73,
-        "total": 575
+        "percent": 88,
+        "total": 713
       },
       "primary_need_id": "comp__gatewayd"
     },
@@ -92,16 +92,16 @@
     },
     {
       "branches": {
-        "percent": 70,
-        "total": 106
+        "percent": 71,
+        "total": 126
       },
       "files": {
         "measured": 6,
         "total": 9
       },
       "lines": {
-        "percent": 72,
-        "total": 464
+        "percent": 74,
+        "total": 508
       },
       "primary_need_id": "comp__someipd"
     }

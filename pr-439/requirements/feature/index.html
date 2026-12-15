@@ -36,13 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/css/score_design.css?v=f381fa98" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/libs/html/datatables.min.css?v=4b4fd840" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=5e1b6797" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=803738c0" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=c1bc121d" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
@@ -58,8 +57,6 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
     <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
-    <script src="../../_static/sphinx-needs/libs/html/datatables.min.js?v=8a4aee21"></script>
-    <script src="../../_static/sphinx-needs/libs/html/datatables_loader.js?v=a2cae175"></script>
     <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'requirements/feature/index';</script>
     <script>
@@ -72,7 +69,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Application Event Forwarding" href="event_forwarding.html" />
+    <link rel="next" title="Component Requirements" href="../component/index.html" />
     <link rel="prev" title="Stakeholder Requirements" href="../stakeholder.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -182,6 +179,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tc8_conformance/index.html">
     TC8 SOME/IP Conformance Testing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../verification_report/module_verification_report.html">
+    Verification Report
   </a>
 </li>
 
@@ -329,6 +333,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../verification_report/module_verification_report.html">
+    Verification Report
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../components.html">
     Components
   </a>
@@ -413,11 +424,9 @@
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../stakeholder.html">Stakeholder Requirements</a></li>
-<li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Feature Requirements</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="event_forwarding.html">Application Event Forwarding</a></li>
-</ul>
-</details></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Feature Requirements</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../component/index.html">Component Requirements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extspec/index.html">Open SOME/IP Specification Requirements</a></li>
 </ul>
 </div>
 </nav></div>
@@ -483,19 +492,9 @@
 <p>Feature-level requirements for the SOME/IP Gateway. Each feature requirement
 derives from a stakeholder requirement via <code class="docutils literal notranslate"><span class="pre">:satisfies:</span></code> and is scoped to
 a specific gateway capability.</p>
-<p>Feature requirement IDs follow the format:
-<code class="docutils literal notranslate"><span class="pre">feat_req__some_ip_gateway__&lt;title_snake_case&gt;</span></code></p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Add feature requirement files to the toctree below as they are created.
-Group requirements by feature area (e.g., <code class="docutils literal notranslate"><span class="pre">service_discovery.rst</span></code>,
-<code class="docutils literal notranslate"><span class="pre">e2e_protection.rst</span></code>, <code class="docutils literal notranslate"><span class="pre">acl.rst</span></code>).</p>
-</div>
-<div class="toctree-wrapper compound">
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="event_forwarding.html">Application Event Forwarding</a></li>
-</ul>
-</div>
+<p>Feature requirements for the shared communication behavior are owned by the
+S-CORE main repository. This module defines component requirements that derive
+from those global feature requirements.</p>
 </section>
 
 
@@ -518,11 +517,11 @@ Group requirements by feature area (e.g., <code class="docutils literal notransl
       </div>
     </a>
     <a class="right-next"
-       href="event_forwarding.html"
+       href="../component/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Application Event Forwarding</p>
+        <p class="prev-next-title">Component Requirements</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
