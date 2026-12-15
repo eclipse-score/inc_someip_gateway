@@ -86,6 +86,7 @@ py_test(
     data = _COMMON_DATA,
     main = "test_local_service.py",
     tags = ["block-network"],
+    target_compatible_with = ["@platforms//os:linux"],
     deps = [":local_service_kit"],
 )
 
@@ -104,6 +105,7 @@ py_test(
     ],
     main = "test_discovery_threads.py",
     tags = ["block-network"],
+    target_compatible_with = ["@platforms//os:linux"],
     deps = [":local_service_kit"],
 )
 
@@ -122,5 +124,6 @@ py_test(
     ],
     main = "test_sample_logs.py",
     tags = ["block-network"],
+    target_compatible_with = ["@platforms//os:linux"],
     deps = [":local_service_kit"],
 )
