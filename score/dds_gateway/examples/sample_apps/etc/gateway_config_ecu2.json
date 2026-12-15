@@ -1,9 +1,24 @@
 {
-  "limits": {
-    "max_types": 8,
-    "max_fields_per_type": 8,
-    "max_routes": 8,
-    "max_mwcom_sample_bytes": 4096
+  "provider_id": 20002,
+  "ipc": {
+    "channel_name": "dds_gateway_ipc",
+    "max_ipc_message_bytes": 32768,
+    "slot_count": 8,
+    "gatewayd_to_ddsd_shm": "/dds_gw_to_ddsd",
+    "ddsd_to_gatewayd_shm": "/dds_gw_to_gatewayd"
+  },
+  "explicitServiceDiscovery": {
+    "enabled": true,
+    "admin_topics": [
+      {
+        "domain_id": 0,
+        "admin_topic": "admin/domain0/service_discovery"
+      },
+      {
+        "domain_id": 1,
+        "admin_topic": "admin/domain1/service_discovery"
+      }
+    ]
   },
   "dataTypes": [
     {
@@ -20,39 +35,59 @@
           "kind": "bool"
         }
       ]
+    },
+    {
+      "id": "WindowStatus",
+      "dds_type_name": "com::example::WindowStatus",
+      "default_representation": "XCDR1",
+      "typeDefinition": [
+        {
+          "name": "window_id",
+          "kind": "uint8"
+        },
+        {
+          "name": "is_open",
+          "kind": "bool"
+        }
+      ]
     }
   ],
+  "//": "MULTI-SERVICE ECU1: service 100 and service 101, each one instance.",
   "ddsToMwcomRoutes": [
     {
       "instance_specifier": "app_b/DoorStatus",
-      "service_id": 101,
+      "service_id": 100,
+      "instance_id": 1,
       "events": [
         {
           "event_id": 1,
           "event_name": "DoorEvent",
           "data_type_id": "DoorStatus",
           "queue_depth": 1,
-          "source": {
-              "domain_id": 0,
-              "topic_name": "vehicle/door_status_from_dds"
-            }
+          "dds_endpoint": {
+            "domain_ids": [
+              0
+            ],
+            "topic_name": "vehicle/door_status"
+          }
         }
       ]
-    }
-  ],
-  "mwcomToDdsRoutes": [
+    },
     {
-      "instance_specifier": "app_a/DoorStatus",
-      "service_id": 100,
-      "events":[
+      "instance_specifier": "app_b/WindowService",
+      "service_id": 101,
+      "instance_id": 1,
+      "events": [
         {
           "event_id": 1,
-          "event_name": "DoorEvent",
-          "data_type_id": "DoorStatus",
+          "event_name": "WindowEvent",
+          "data_type_id": "WindowStatus",
           "queue_depth": 1,
-          "destination": {
-            "domain_id": 0,
-            "topic_name": "vehicle/door_status"
+          "dds_endpoint": {
+            "domain_ids": [
+              1
+            ],
+            "topic_name": "vehicle/window_status"
           }
         }
       ]
