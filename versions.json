@@ -1,8 +1,7 @@
 [
   {
     "version": "main",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/main/",
-    "name": "main (6c81fd5)"
+    "url": "https://eclipse-score.github.io/inc_someip_gateway/main/"
   },
   {
     "version": "pr-322",
@@ -30,38 +29,9 @@
     "name": "pr-444 (3583589)"
   },
   {
-    "version": "pr-468",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-468/"
-  },
-  {
-    "version": "pr-478",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-478/",
-    "name": "pr-478 (a0b59ca)"
-  },
-  {
-    "version": "pr-479",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-479/",
-    "name": "pr-479 (eb78bc9)"
-  },
-  {
-    "version": "pr-480",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-480/",
-    "name": "pr-480 (8eefa93)"
-  },
-  {
-    "version": "pr-481",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-481/",
-    "name": "pr-481 (c2019e0)"
-  },
-  {
     "version": "pr-482",
     "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-482/",
     "name": "pr-482 (2e8cdec)"
-  },
-  {
-    "version": "pr-483",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-483/",
-    "name": "pr-483 (9f028db)"
   },
   {
     "version": "pr-485",
@@ -70,20 +40,5 @@
   {
     "version": "pr-487",
     "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-487/"
-  },
-  {
-    "version": "pr-510",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-510/",
-    "name": "pr-510 (07d0317)"
-  },
-  {
-    "version": "pr-511",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-511/",
-    "name": "pr-511 (c018131)"
-  },
-  {
-    "version": "pr-512",
-    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-512/",
-    "name": "pr-512 (1ee3d86)"
   }
 ]
