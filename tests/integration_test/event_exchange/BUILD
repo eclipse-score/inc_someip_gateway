@@ -30,9 +30,13 @@ exports_files([
 
 cc_library(
     name = "service_interface",
-    hdrs = ["service_interface.h"],
+    hdrs = [
+        "payload_helpers.h",
+        "service_interface.h",
+    ],
     visibility = ["//visibility:private"],
     deps = [
+        "@score_communication//score/mw/com",
         "//score/serializer:pre_serialized_data",
     ],
 )

@@ -28,21 +28,12 @@
 #include "score/mw/com/runtime.h"
 #include "score/mw/com/types.h"
 #include "score/mw/log/logging.h"
+#include "tests/integration_test/event_exchange/payload_helpers.h"
 #include "tests/integration_test/event_exchange/service_interface.h"
 
 namespace {
 
 using namespace std::chrono_literals;
-
-template <typename Trait>
-class PingService : public Trait::Base {
-   public:
-    using Trait::Base::Base;
-    typename Trait::template Event<score::event_exchange::PingPayload> ping_{
-        *this, std::string{score::event_exchange::kEventName}};
-};
-using PingServiceSkeleton = score::mw::com::AsSkeleton<PingService>;
-using PingServiceProxy = score::mw::com::AsProxy<PingService>;
 
 struct AppOptions {
     std::uint64_t tx_count = 10;

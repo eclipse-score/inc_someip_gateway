@@ -95,38 +95,31 @@ def test_event_exchange(gatewayd_with_someipd_processes):
         host_ip=_HOST_IP,
         dut_ip=_DUT_IP,
         tx_expected_samples=_SAMPLE_COUNT,
-        tx_collect_timeout_s=_APP_TIMEOUT_MS / 1000.0,
         rx_notification_count=_SAMPLE_COUNT,
     )
 
-    with SomeIpHostPeer(peer_cfg) as peer:
-        # Start the guest app under test. It offers the TX skeleton, subscribes
-        # the RX proxy, writes the ready-file, and enters the combined loop
-        # (draining RX immediately and starting TX once the go-file appears).
-        with ShellProcess(
-            target,
-            "/opt/event_exchange_app",
-            args=[
-                "--service_instance_manifest",
-                "/opt/app_mw_com_config.json",
-                "--tx-count",
-                str(_SAMPLE_COUNT),
-                "--rx-count",
-                str(_SAMPLE_COUNT),
-                "--timeout-ms",
-                str(_APP_TIMEOUT_MS),
-                "--ready-file",
-                _READY_FILE,
-                "--go-file",
-                _GO_FILE,
-            ],
-        ) as app:
-            assert peer.wait_for_subscribe_ack(timeout_s=35.0), (
-                "peer never received SubscribeAck from DUT for the TX direction"
-            )
-            assert peer.wait_for_rx_subscription(timeout_s=35.0), (
-                "DUT never subscribed to the host's RX service on the wire"
-            )
+    # Start the guest before the peer performs the sequential SD setup.
+    with ShellProcess(
+        target,
+        "/opt/event_exchange_app",
+        args=[
+            "--service_instance_manifest",
+            "/opt/app_mw_com_config.json",
+            "--tx-count",
+            str(_SAMPLE_COUNT),
+            "--rx-count",
+            str(_SAMPLE_COUNT),
+            "--timeout-ms",
+            str(_APP_TIMEOUT_MS),
+            "--ready-file",
+            _READY_FILE,
+            "--go-file",
+            _GO_FILE,
+        ],
+    ) as app:
+        with SomeIpHostPeer(peer_cfg) as peer:
+            assert peer.dut_to_host_subscribe_ack, "peer did not receive SubscribeAck for the TX direction"
+            assert peer.host_to_dut_subscribed, "DUT did not subscribe to the host's RX service"
             ready_rc, ready_output = target.execute(
                 f'i=0; while [ ! -e {_READY_FILE} ] && [ "$i" -lt 200 ]; do '
                 "sleep 0.1; i=$((i + 1)); "
