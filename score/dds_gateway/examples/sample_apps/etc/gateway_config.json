@@ -1,19 +1,35 @@
 {
-  "limits": {
-    "max_types": 8,
-    "max_fields_per_type": 8,
-    "max_routes": 8,
-    "max_mwcom_sample_bytes": 4096
+  "provider_id": 20001,
+  "ipc": {
+    "channel_name": "dds_gateway_ipc",
+    "max_ipc_message_bytes": 32768,
+    "slot_count": 8,
+    "gatewayd_to_ddsd_shm": "/dds_gw_to_ddsd",
+    "ddsd_to_gatewayd_shm": "/dds_gw_to_gatewayd"
   },
-
+  "explicitServiceDiscovery": {
+    "enabled": true,
+    "admin_topics": [
+      {
+        "domain_id": 0,
+        "admin_topic": "admin/domain0/service_discovery"
+      }
+    ]
+  },
   "dataTypes": [
     {
       "id": "DoorStatus",
       "dds_type_name": "com::example::DoorStatus",
       "default_representation": "XCDR1",
       "typeDefinition": [
-        { "name": "door_id", "kind": "uint8" },
-        { "name": "is_open", "kind": "bool" }
+        {
+          "name": "door_id",
+          "kind": "uint8"
+        },
+        {
+          "name": "is_open",
+          "kind": "bool"
+        }
       ]
     },
     {
@@ -21,60 +37,33 @@
       "dds_type_name": "com::example::WindowStatus",
       "default_representation": "XCDR1",
       "typeDefinition": [
-        { "name": "window_id", "kind": "uint8" },
-        { "name": "is_open", "kind": "bool" }
-      ]
-    }
-  ],
-
-  "ddsToMwcomRoutes": [
-    {
-      "instance_specifier": "app_b/DoorStatus",
-      "service_id": 100,
-      "events": [
         {
-          "event_id": 1,
-          "event_name": "DoorEvent",
-          "data_type_id": "DoorStatus",
-          "queue_depth": 1,
-          "source": {
-            "domain_id": 0,
-            "topic_name": "vehicle/door_status_from_dds"
-          }
-        }
-      ]
-    },
-    {
-      "instance_specifier": "app_b/WindowService",
-      "service_id": 101,
-      "events": [
+          "name": "window_id",
+          "kind": "uint8"
+        },
         {
-          "event_id": 1,
-          "event_name": "WindowEvent",
-          "data_type_id": "WindowStatus",
-          "queue_depth": 1,
-          "source": {
-            "domain_id": 0,
-            "topic_name": "vehicle/window_status_from_dds"
-          }
+          "name": "is_open",
+          "kind": "bool"
         }
       ]
     }
   ],
-
-  "//": "App A (app_a/DoorStatus, DoorEvent) -> gatewayd -> DDS domain 0, topic vehicle/door_status",
+  "//": "MULTI-SERVICE ECU1: service 100 and service 101, each one instance.",
   "mwcomToDdsRoutes": [
     {
       "instance_specifier": "app_a/DoorStatus",
       "service_id": 100,
+      "instance_id": 1,
       "events": [
         {
           "event_id": 1,
           "event_name": "DoorEvent",
           "data_type_id": "DoorStatus",
           "queue_depth": 1,
-          "destination": {
-            "domain_id": 0,
+          "dds_endpoint": {
+            "domain_ids": [
+              0
+            ],
             "topic_name": "vehicle/door_status"
           }
         }
@@ -83,14 +72,17 @@
     {
       "instance_specifier": "app_a/WindowService",
       "service_id": 101,
+      "instance_id": 1,
       "events": [
         {
           "event_id": 1,
           "event_name": "WindowEvent",
           "data_type_id": "WindowStatus",
           "queue_depth": 1,
-          "destination": {
-            "domain_id": 0,
+          "dds_endpoint": {
+            "domain_ids": [
+              0
+            ],
             "topic_name": "vehicle/window_status"
           }
         }

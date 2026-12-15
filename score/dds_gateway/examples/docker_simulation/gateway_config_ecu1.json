@@ -13,10 +13,6 @@
       {
         "domain_id": 0,
         "admin_topic": "admin/domain0/service_discovery"
-      },
-      {
-        "domain_id": 1,
-        "admin_topic": "admin/domain1/service_discovery"
       }
     ]
   },
@@ -26,10 +22,14 @@
       "dds_type_name": "com::example::DoorStatus",
       "default_representation": "XCDR1",
       "typeDefinition": [
-        { "name": "timestamp_ns", "kind": "uint64" },
-        { "name": "seq_num", "kind": "uint32" },
-        { "name": "door_id", "kind": "uint8" },
-        { "name": "is_open", "kind": "bool" }
+        {
+          "name": "door_id",
+          "kind": "uint8"
+        },
+        {
+          "name": "is_open",
+          "kind": "bool"
+        }
       ]
     },
     {
@@ -81,7 +81,7 @@
           "queue_depth": 1,
           "dds_endpoint": {
             "domain_ids": [
-              1
+              0
             ],
             "topic_name": "vehicle/window_status"
           }
