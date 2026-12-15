@@ -13,6 +13,10 @@
       {
         "domain_id": 0,
         "admin_topic": "admin/domain0/service_discovery"
+      },
+      {
+        "domain_id": 1,
+        "admin_topic": "admin/domain1/service_discovery"
       }
     ]
   },
@@ -81,7 +85,7 @@
           "queue_depth": 1,
           "dds_endpoint": {
             "domain_ids": [
-              0
+              1
             ],
             "topic_name": "vehicle/window_status"
           }
