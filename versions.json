@@ -46,5 +46,10 @@
     "version": "pr-503",
     "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-503/",
     "name": "pr-503 (d78e62f)"
+  },
+  {
+    "version": "pr-513",
+    "url": "https://eclipse-score.github.io/inc_someip_gateway/pr-513/",
+    "name": "pr-513 (17f4e2b)"
   }
 ]
