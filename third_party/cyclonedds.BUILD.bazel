@@ -40,7 +40,11 @@ cmake(
         "ENABLE_TYPE_DISCOVERY": "ON",
         "ENABLE_TYPELIB": "ON",
         "BUILD_IDLC": "OFF",
-    },
+    } | select({
+        # Workaround for bazel-contrib/rules_foreign_cc#869
+        "@platforms//os:qnx": {"CMAKE_SYSTEM_NAME": "QNX"},
+        "//conditions:default": {},
+    }),
     visibility = ["//visibility:public"],
     # Pass C flags to the compiler to disable -Werror, as CycloneDDS treats warnings as errors by default.
     # -D_DEFAULT_SOURCE: the S-CORE GCC toolchain sets -D_XOPEN_SOURCE=700, which hides the Linux names
@@ -49,4 +53,9 @@ cmake(
         "-Wno-error",
         "-D_DEFAULT_SOURCE",
     ],
+    # QNX specific network library dependency
+    linkopts = select({
+        "@platforms//os:qnx": ["-lsocket"],
+        "//conditions:default": [],
+    }),
 )
