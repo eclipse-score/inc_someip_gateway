@@ -55,6 +55,8 @@ static_assert(noexcept(MakeError(Mw_com_binding_error::logic_error_invalid_insta
                                  kCustomUserMessage)));
 
 TEST(ErrorTest, DefinedEnumeratorsShareDomainAndMapToDistinctMessages) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     ASSERT_EQ(kActiveEnumerators.size(), kActiveEnumeratorCount);
 
     for (std::size_t i = 0U; i < kActiveEnumerators.size(); ++i) {
@@ -92,6 +94,8 @@ TEST(ErrorTest, DefinedEnumeratorsShareDomainAndMapToDistinctMessages) {
 }
 
 TEST(ErrorTest, OutOfRangeCodesReturnUnknownErrorAndPreserveUserMessage) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     constexpr score::result::ErrorCode kBelowFirstEnumerator =
         static_cast<score::result::ErrorCode>(
             Mw_com_binding_error::logic_error_invalid_instance_specifier) -

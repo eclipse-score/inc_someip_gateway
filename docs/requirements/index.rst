@@ -62,7 +62,7 @@ The following component identifiers are used in requirement IDs and file names:
      - Description
    * - ``gatewayd``
      - ASIL-B
-     - Gateway daemon — bridges IPC and SOME/IP, E2E protection, ACL enforcement
+     - Gateway daemon: bridges IPC and SOME/IP, E2E protection, ACL enforcement
    * - ``gateway_ipc_binding``
      - ASIL-B
      - IPC bridge between ``gatewayd`` and ``someipd`` for service control and event payloads
@@ -71,7 +71,7 @@ The following component identifiers are used in requirement IDs and file names:
      - SOCom connector abstraction for service offers, discovery, and event transport
    * - ``someipd``
      - QM
-     - SOME/IP stack daemon — wraps vsomeip, handles network I/O and SOME/IP-SD
+     - SOME/IP stack daemon: wraps vsomeip, handles network I/O and SOME/IP-SD
    * - ``network_service``
      - ASIL-B
      - IPC interface between ``gatewayd`` and ``someipd`` (SomeipMessageTransfer)
@@ -110,7 +110,7 @@ Document Heading Standards
 All RST requirement files follow this structure:
 
 1. Copyright header (RST comment block)
-2. Document title — ``=`` overline/underline
+2. Document title: ``=`` overline/underline
 3. Descriptive introduction paragraph
 4. Requirement directives grouped by topic
 5. Sections within a file use ``-`` underline, subsections use ``^``
@@ -120,12 +120,12 @@ Mandatory Attributes
 
 Every requirement directive must include these attributes:
 
-- ``:id:`` — unique identifier per the scheme above
+- ``:id:``: unique identifier per the scheme above
 - ``:status:``: ``valid``, ``invalid``, or ``valid_inspected``
 - ``:version:``: integer
-- ``:safety:`` — ``QM`` or ``ASIL_B``
-- ``:security:`` — ``YES`` or ``NO``
-- ``:reqtype:`` — ``Functional``, ``Interface``, ``Process``, or ``Non-Functional``
+- ``:safety:``: ``QM`` or ``ASIL_B``
+- ``:security:``: ``YES`` or ``NO``
+- ``:reqtype:``: ``Functional``, ``Interface``, ``Process``, or ``Non-Functional``
 
 Further mandatory attributes and links by level:
 

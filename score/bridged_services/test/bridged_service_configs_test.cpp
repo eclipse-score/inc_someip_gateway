@@ -78,6 +78,8 @@ TEST_F(Bridged_service_configs_test, gatewayd_provides_local_and_consumes_remote
 }
 
 TEST_F(Bridged_service_configs_test, a_service_type_name_that_is_a_path_keeps_a_single_slash) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "equivalence-classes");
     auto const services = bridged_service_configs(gateway_config(), Daemon::gatewayd);
 
     ASSERT_EQ(services.size(), 2U);

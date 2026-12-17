@@ -801,6 +801,9 @@ class ProviderServiceBindingTest : public IpcBindingTestFixture {
 // ============================================================================
 
 TEST_F(ProviderServiceBindingTest, CreateRejectsInvalidInstanceSpecifier) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     constexpr std::array<std::string_view, 2U> kInvalidSpecifiers{
         "",
         kInvalidBridgedSpecifier,
@@ -820,6 +823,9 @@ TEST_F(ProviderServiceBindingTest, CreateRejectsInvalidInstanceSpecifier) {
 }
 
 TEST_F(ProviderServiceBindingTest, CreateRejectsSkeletonSampleSizeMismatch) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     struct SizeMismatchCase {
         std::string_view label;
         std::size_t event0_size;
@@ -853,6 +859,9 @@ TEST_F(ProviderServiceBindingTest, CreateRejectsSkeletonSampleSizeMismatch) {
 }
 
 TEST_F(ProviderServiceBindingTest, CreateFailsWhenSkeletonCreationFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeServiceConfig(Role::provider);
     StubProviderEventsResolved(config);
     ExpectSkeletonCreationFailure();
@@ -864,6 +873,9 @@ TEST_F(ProviderServiceBindingTest, CreateFailsWhenSkeletonCreationFails) {
 }
 
 TEST_F(ProviderServiceBindingTest, CreateFailsWhenSecondSkeletonEventCreationFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeTwoEventProviderConfig();
     StubProviderEventsResolved(config);
 
@@ -897,6 +909,9 @@ TEST_F(ProviderServiceBindingTest, CreateFailsWhenSecondSkeletonEventCreationFai
 
 TEST_F(ProviderServiceBindingTest,
        CreateUnsetsEarlierHandlersWhenSecondEventHandlerRegistrationFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeTwoEventProviderConfig();
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -915,6 +930,9 @@ TEST_F(ProviderServiceBindingTest,
 }
 
 TEST_F(ProviderServiceBindingTest, CreateUnsetsHandlersWhenClientConnectorCreationFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeTwoEventProviderConfig(kZeroPayloadCount);
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -933,6 +951,9 @@ TEST_F(ProviderServiceBindingTest, CreateUnsetsHandlersWhenClientConnectorCreati
 }
 
 TEST_F(ProviderServiceBindingTest, CreateConfiguresClientConnectorWithoutOfferingUntilAvailable) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__connects_service_connectors");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     auto const config = MakeTwoEventProviderConfig(kZeroPayloadCount);
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -1006,6 +1027,8 @@ TEST_F(ProviderServiceBindingTest, CreateConfiguresClientConnectorWithoutOfferin
 // ============================================================================
 
 TEST_F(ProviderServiceBindingTest, FailedOfferRollsBackAndAllowsDirectAvailableRetry) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeServiceConfig(Role::provider);
     auto prepared = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
     ASSERT_EQ(prepared.events.size(), 1U);
@@ -1058,6 +1081,8 @@ TEST_F(ProviderServiceBindingTest, FailedOfferRollsBackAndAllowsDirectAvailableR
 }
 
 TEST_F(ProviderServiceBindingTest, NotAvailableAfterFailedOfferIsSafeNoOp) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeServiceConfig(Role::provider);
     auto prepared = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
 
@@ -1105,6 +1130,8 @@ TEST_F(ProviderServiceBindingTest, NotAvailableAfterFailedOfferIsSafeNoOp) {
 
 TEST_F(ProviderServiceBindingTest,
        NotAvailableWithoutPeerInterestDestroysSkeletonAndRecoversAfterFailedRecreation) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeServiceConfig(Role::provider);
     auto first_skeleton = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
     ExpectSkeletonCreationFailure();
@@ -1177,6 +1204,8 @@ TEST_F(ProviderServiceBindingTest,
 }
 
 TEST_F(ProviderServiceBindingTest, DirectAvailableRetryAfterFailedSkeletonRecreationSucceeds) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeServiceConfig(Role::provider);
     auto first_skeleton = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
     ExpectSkeletonCreationFailure();
@@ -1227,6 +1256,9 @@ TEST_F(ProviderServiceBindingTest, DirectAvailableRetryAfterFailedSkeletonRecrea
 
 TEST_F(ProviderServiceBindingTest,
        NotAvailableWithPeerInterestRetainsSkeletonAndResubscribesOnReconnect) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__propagates_subscriptions");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     auto const config = MakeTwoEventProviderConfig();
     // Only ONE skeleton creation expectation is registered: reconnect must retain it!
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
@@ -1307,6 +1339,8 @@ TEST_F(ProviderServiceBindingTest,
 // and reconnects cleanly without ghost upstream subscriptions.
 TEST_F(ProviderServiceBindingTest,
        NotAvailableDestroysSkeletonWithoutGhostSubscriptionsWhenPeerDropsDuringStopOffer) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeTwoEventProviderConfig();
     StubProviderEventsResolved(config);
 
@@ -1484,6 +1518,9 @@ TEST_F(ProviderServiceBindingTest,
 
 TEST_F(ProviderServiceBindingTest,
        ReconcilesPeerInterestAndAvailabilityInBothOrdersAndRetriesFailedSubscribe) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__propagates_subscriptions");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     auto const config = MakeServiceConfig(Role::provider);
     auto prepared = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
 
@@ -1557,6 +1594,8 @@ TEST_F(ProviderServiceBindingTest,
 
 TEST_F(ProviderServiceBindingTest,
        SynchronousEventDeliveryInsideSubscribeEventSucceedsWithoutDeadlock) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeServiceConfig(Role::provider);
     auto prepared = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
 
@@ -1608,6 +1647,8 @@ TEST_F(ProviderServiceBindingTest,
 // ============================================================================
 
 TEST_F(ProviderServiceBindingTest, AllocateRejectsOutOfRangeEventAndAllocationFailures) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeTwoEventProviderConfig();
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -1647,6 +1688,8 @@ TEST_F(ProviderServiceBindingTest, AllocateRejectsOutOfRangeEventAndAllocationFa
 
 TEST_F(ProviderServiceBindingTest,
        AllocateExposesZeroCopyPayloadAtPrefixOffsetWithExactMaxPayloadSize) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     auto const config = MakeTwoEventProviderConfig();
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -1694,6 +1737,9 @@ TEST_F(ProviderServiceBindingTest,
 
 TEST_F(ProviderServiceBindingTest,
        EventUpdateWritesHostLengthZeroesReservedBytesAndPreservesSignBitPayload) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__forwards_event_payloads");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     auto const config = MakeTwoEventProviderConfig();
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -1815,6 +1861,8 @@ TEST_F(ProviderServiceBindingTest,
 }
 
 TEST_F(ProviderServiceBindingTest, EventUpdateDropsCrossEventPayloads) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeTwoEventProviderConfig();
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -1868,6 +1916,8 @@ TEST_F(ProviderServiceBindingTest, EventUpdateDropsCrossEventPayloads) {
 }
 
 TEST_F(ProviderServiceBindingTest, EventUpdateDropsUnallocatedForeignAndOutOfRangeEventPayloads) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeTwoEventProviderConfig();
     auto foreign_config = MakeTwoEventProviderConfig();
     foreign_config.instance_specifier = std::string{kSecondBridgedSpecifier};
@@ -1944,6 +1994,8 @@ TEST_F(ProviderServiceBindingTest, EventUpdateDropsUnallocatedForeignAndOutOfRan
 }
 
 TEST_F(ProviderServiceBindingTest, EventUpdateDropsPayloadExceedingMaxPayloadSize) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     auto const config = MakeTwoEventProviderConfig();
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -1997,6 +2049,8 @@ TEST_F(ProviderServiceBindingTest, EventUpdateDropsPayloadExceedingMaxPayloadSiz
 
 TEST_F(ProviderServiceBindingTest,
        AbandoningOrMovingAllocatedPayloadTransfersAndReleasesSampleSlotExactlyOnce) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     auto const config = MakeTwoEventProviderConfig();
     auto prepared = ExpectPreparedSkeleton(config, {kTwoEvent0SampleSize, kTwoEvent1SampleSize});
     ASSERT_EQ(prepared.events.size(), 2U);
@@ -2060,6 +2114,8 @@ TEST_F(ProviderServiceBindingTest,
 // ============================================================================
 
 TEST_F(ProviderServiceBindingTest, DestructorTearsDownHandlersConnectorAndActiveOfferInOrder) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     auto const config = MakeServiceConfig(Role::provider);
     auto prepared = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
     ASSERT_EQ(prepared.events.size(), 1U);
@@ -2109,6 +2165,8 @@ TEST_F(ProviderServiceBindingTest, DestructorTearsDownHandlersConnectorAndActive
 
 TEST_F(ProviderServiceBindingTest,
        NotAvailableAndReofferRejectStaleEpochPayloadsAcrossRecreatedAndRetainedSkeletons) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeServiceConfig(Role::provider);
     auto first_skeleton = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
     auto second_skeleton = ExpectPreparedSkeleton(config, {kDefaultEvent0SampleSize});
@@ -2218,6 +2276,8 @@ TEST_F(ProviderServiceBindingTest,
 }
 
 TEST_F(ProviderServiceBindingTest, ConcurrentStateInterestAndPayloadOperationsSynchronizeSafely) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeTwoEventProviderConfig();
     StubProviderEventsResolved(config);
 
@@ -2392,6 +2452,8 @@ TEST_F(ProviderServiceBindingTest, ConcurrentStateInterestAndPayloadOperationsSy
 // finish before destroying the skeleton and its events, preventing use-after-free in Send().
 TEST_F(ProviderServiceBindingTest,
        ConcurrentNotAvailableWaitsForInFlightSendBeforeDestroyingSkeleton) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeServiceConfig(Role::provider);
     StubProviderEventsResolved(config);
 
@@ -2498,6 +2560,8 @@ TEST_F(ProviderServiceBindingTest,
 // does not deadlock or race under ThreadSanitizer.
 TEST_F(ProviderServiceBindingTest,
        DestructorWithConcurrentPeerInterestUnsetsHandlersBeforeConnectorResetAndStopsOffer) {
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const config = MakeTwoEventProviderConfig();
     StubProviderEventsResolved(config);
 
