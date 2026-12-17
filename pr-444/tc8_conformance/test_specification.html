@@ -1138,6 +1138,8 @@ Wait for the main phase and receive a cyclic OfferService. Wait
 <p><strong>Expected Result:</strong>
 OfferService with IP destination address equal to the SD multicast group, received
 within the listen time (<code class="docutils literal notranslate"><span class="pre">ParamListenTime</span></code>, default 10 s).</p>
+<p>The test also reports whether the answer was multicast or unicast; an answer other than
+multicast is shown as XPASS.</p>
 </section>
 <section id="tc8-sdm-014-findservice-with-unicast-flag-cleared-multicast-response">
 <h3>TC8-SDM-014: FindService With Unicast Flag Cleared: Multicast Response<a class="headerlink" href="#tc8-sdm-014-findservice-with-unicast-flag-cleared-multicast-response" title="Link to this heading">#</a></h3>
@@ -1160,6 +1162,7 @@ Wait for the main phase, then send FindService with the Unicast Flag = 0.</p>
 <p><strong>Expected Result:</strong>
 OfferService with IP destination address equal to the SD multicast group, received
 within <code class="docutils literal notranslate"><span class="pre">cyclic_offer_delay</span></code> (2 s).</p>
+<p>The test also logs the transport of the answer.</p>
 </section>
 </section>
 <section id="sd-lifecycle-advanced-tests">

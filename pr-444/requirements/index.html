@@ -557,7 +557,7 @@ S-CORE requirements engineering process:</p>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gatewayd</span></code></p></td>
 <td><p>ASIL-B</p></td>
-<td><p>Gateway daemon — bridges IPC and SOME/IP, E2E protection, ACL enforcement</p></td>
+<td><p>Gateway daemon: bridges IPC and SOME/IP, E2E protection, ACL enforcement</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gateway_ipc_binding</span></code></p></td>
 <td><p>ASIL-B</p></td>
@@ -569,7 +569,7 @@ S-CORE requirements engineering process:</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">someipd</span></code></p></td>
 <td><p>QM</p></td>
-<td><p>SOME/IP stack daemon — wraps vsomeip, handles network I/O and SOME/IP-SD</p></td>
+<td><p>SOME/IP stack daemon: wraps vsomeip, handles network I/O and SOME/IP-SD</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">network_service</span></code></p></td>
 <td><p>ASIL-B</p></td>
@@ -625,7 +625,7 @@ S-CORE requirements engineering process:</p>
 <p>All RST requirement files follow this structure:</p>
 <ol class="arabic simple">
 <li><p>Copyright header (RST comment block)</p></li>
-<li><p>Document title — <code class="docutils literal notranslate"><span class="pre">=</span></code> overline/underline</p></li>
+<li><p>Document title: <code class="docutils literal notranslate"><span class="pre">=</span></code> overline/underline</p></li>
 <li><p>Descriptive introduction paragraph</p></li>
 <li><p>Requirement directives grouped by topic</p></li>
 <li><p>Sections within a file use <code class="docutils literal notranslate"><span class="pre">-</span></code> underline, subsections use <code class="docutils literal notranslate"><span class="pre">^</span></code></p></li>
@@ -635,12 +635,12 @@ S-CORE requirements engineering process:</p>
 <h3>Mandatory Attributes<a class="headerlink" href="#mandatory-attributes" title="Link to this heading">#</a></h3>
 <p>Every requirement directive must include these attributes:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">:id:</span></code> — unique identifier per the scheme above</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">:id:</span></code>: unique identifier per the scheme above</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">:status:</span></code>: <code class="docutils literal notranslate"><span class="pre">valid</span></code>, <code class="docutils literal notranslate"><span class="pre">invalid</span></code>, or <code class="docutils literal notranslate"><span class="pre">valid_inspected</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">:version:</span></code>: integer</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">:safety:</span></code> — <code class="docutils literal notranslate"><span class="pre">QM</span></code> or <code class="docutils literal notranslate"><span class="pre">ASIL_B</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">:security:</span></code> — <code class="docutils literal notranslate"><span class="pre">YES</span></code> or <code class="docutils literal notranslate"><span class="pre">NO</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">:reqtype:</span></code> — <code class="docutils literal notranslate"><span class="pre">Functional</span></code>, <code class="docutils literal notranslate"><span class="pre">Interface</span></code>, <code class="docutils literal notranslate"><span class="pre">Process</span></code>, or <code class="docutils literal notranslate"><span class="pre">Non-Functional</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">:safety:</span></code>: <code class="docutils literal notranslate"><span class="pre">QM</span></code> or <code class="docutils literal notranslate"><span class="pre">ASIL_B</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">:security:</span></code>: <code class="docutils literal notranslate"><span class="pre">YES</span></code> or <code class="docutils literal notranslate"><span class="pre">NO</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">:reqtype:</span></code>: <code class="docutils literal notranslate"><span class="pre">Functional</span></code>, <code class="docutils literal notranslate"><span class="pre">Interface</span></code>, <code class="docutils literal notranslate"><span class="pre">Process</span></code>, or <code class="docutils literal notranslate"><span class="pre">Non-Functional</span></code></p></li>
 </ul>
 <p>Further mandatory attributes and links by level:</p>
 <ul class="simple">
