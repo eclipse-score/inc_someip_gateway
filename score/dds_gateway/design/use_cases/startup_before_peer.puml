@@ -1,0 +1,36 @@
+' *******************************************************************************
+' Copyright (c) 2026 Contributors to the Eclipse Foundation
+'
+' See the NOTICE file(s) distributed with this work for additional
+' information regarding copyright ownership.
+'
+' This program and the accompanying materials are made available under the
+' terms of the Apache License Version 2.0 which is available at
+' https://www.apache.org/licenses/LICENSE-2.0
+'
+' SPDX-License-Identifier: Apache-2.0
+' *******************************************************************************
+
+@startuml
+autonumber
+participant "Local provider" as A
+participant "GatewayRuntime" as G
+participant "LocalServiceManager" as L
+participant "Gatewayd transport" as T
+participant "DDSD transport" as D
+participant "Admin publisher" as P
+G -> T: PrepareStorage
+G -> L: Initialize and register callbacks
+G -> L: StartDiscovery
+L -> A: StartFindService
+A -> L: Existing offer
+L -> L: Bind proxy and subscribe
+L -> T: SendAvailability true before Start
+G -> T: Start persistent connectors and heartbeat worker
+D -> T: Native heartbeat (poll)
+T -> D: Native heartbeat (poll)
+D -> T: Request current state token
+T -> D: Snapshot token and generation
+D -> P: Availability callback
+D -> T: ACK accepted generation
+@enduml

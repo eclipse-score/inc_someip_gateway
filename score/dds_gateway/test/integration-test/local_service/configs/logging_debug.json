@@ -1,0 +1,10 @@
+{
+  "ecuId": "ECU1",
+  "appId": "LSIT",
+  "logMode": "kConsole",
+  "logLevel": "kDebug",
+  "logLevelThresholdConsole": "kDebug",
+  "contextConfigs": [
+    { "name": "lola", "logLevel": "kDebug" }
+  ]
+}

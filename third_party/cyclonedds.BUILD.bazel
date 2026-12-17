@@ -1,0 +1,61 @@
+# *******************************************************************************
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
+package(
+    default_visibility = ["//visibility:public"],
+)
+
+load("@rules_foreign_cc//foreign_cc:defs.bzl", "cmake")
+filegroup(
+    name = "cyclonedds",
+    srcs = glob(["**"]),
+    visibility = ["//visibility:public"],
+)
+
+cmake(
+    name = "ddsc",
+    lib_source = ":cyclonedds",
+    lib_name = "ddsc",
+    # --- CHANGED TO STATIC ---
+    out_static_libs = [
+        "libddsc.a",
+    ],
+    cache_entries = {
+        "BUILD_SHARED_LIBS": "OFF",
+        "ENABLE_SSL": "OFF",
+        "ENABLE_SECURITY": "OFF",
+        "BUILD_DDSPERF": "OFF",
+        "BUILD_EXAMPLES": "OFF",
+        "BUILD_TESTING": "OFF",
+        "ENABLE_ICEORYX": "OFF",
+        "ENABLE_TYPE_DISCOVERY": "ON",
+        "ENABLE_TYPELIB": "ON",
+        "BUILD_IDLC": "OFF",
+    } | select({
+        # Workaround for bazel-contrib/rules_foreign_cc#869
+        "@platforms//os:qnx": {"CMAKE_SYSTEM_NAME": "QNX"},
+        "//conditions:default": {},
+    }),
+    visibility = ["//visibility:public"],
+    # Pass C flags to the compiler to disable -Werror, as CycloneDDS treats warnings as errors by default.
+    # -D_DEFAULT_SOURCE: the S-CORE GCC toolchain sets -D_XOPEN_SOURCE=700, which hides the Linux names
+    # that src/ddsrt/src/ifaddrs/posix/ifaddrs.c needs (IFNAMSIZ, IFF_*, struct ip_mreq).
+    copts = [
+        "-Wno-error",
+        "-D_DEFAULT_SOURCE",
+    ],
+    # QNX specific network library dependency
+    linkopts = select({
+        "@platforms//os:qnx": ["-lsocket"],
+        "//conditions:default": [],
+    }),
+)
