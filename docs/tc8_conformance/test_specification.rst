@@ -1354,9 +1354,6 @@ a neutral fallback).
 **Expected Result:**
 SubscribeEventgroupNAck.
 
-Expected failure (strict xfail). OA expectation: SubscribeEventgroupNAck. Observed: no
-NAck received.
-
 TC8-SDO-005: Endpoint Option With DUT IP Address
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -1413,9 +1410,6 @@ address and the sender port.
 A unicast SubscribeEventgroupAck for each.
 
 The PDF heading prints SOMEIP_ETS_172 and SOMEIP_ETS_173 for this test.
-
-Expected failure (strict xfail). OA expectation: a unicast SubscribeEventgroupAck for
-each option layout. Observed: no Ack received for either layout.
 
 TC8-SDO-008: Unreferenced Option
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1598,9 +1592,6 @@ The OA synopsis says the message is "unrecognizable" or "too damaged to be answe
 an Ack", the OA procedure and Pass criteria require a NAck. The test follows the
 procedure.
 
-Expected failure (strict xfail). OA expectation: SubscribeEventgroupNAck. Observed: no
-NAck received within 5 s.
-
 TC8-SDX-009: Entries Array Too Long
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -1623,9 +1614,6 @@ The OA synopsis says the Entries Array length "does not exceed" the Message tota
 the OA procedure says it exceeds it by at least 20 bytes. The test follows the
 procedure.
 
-Expected failure (strict xfail). OA expectation: SubscribeEventgroupNAck. Observed: no
-NAck received within 5 s.
-
 TC8-SDX-010: Entries Array Too Short
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -1643,9 +1631,6 @@ The OA gives no value.
 
 **Expected Result:**
 SubscribeEventgroupNAck.
-
-Expected failure (strict xfail). OA expectation: SubscribeEventgroupNAck. Observed: no
-NAck received within 5 s.
 
 TC8-SDX-011: Option Ends Past Options Array, Variant A
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1862,9 +1847,6 @@ header (the OA gives no value).
 **Expected Result:**
 SubscribeEventgroupNAck.
 
-Expected failure (strict xfail). OA expectation: SubscribeEventgroupNAck. Observed: no
-NAck received within 5 s.
-
 SD Initial Field and Reboot Detection Tests
 -------------------------------------------
 
@@ -1893,9 +1875,6 @@ SubscribeEventgroupAck, then the initial fields ``0x8005`` (Interface Version), 
 Not verified: field ``0x8008`` (TestFieldUINT8Reliable), the DUT configuration has no
 reliable port.
 
-Expected failure (strict xfail). OA expectation: the initial fields ``0x8005`` to
-``0x8007`` after the Ack. Observed: the Ack is received, the initial fields are not.
-
 TC8-SDI-002: Initial Fields, Eventgroup 0x0005
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -1914,9 +1893,6 @@ values. Then subscribe to eventgroup ``0x0005`` and receive events for 4 s after
 **Expected Result:**
 SubscribeEventgroupAck, then the initial fields ``0x8005`` (Interface Version), ``0x8006``
 (TestfieldUINT8) and ``0x8007`` (TestfieldUINT8Array) to the tester endpoint.
-
-Expected failure (strict xfail). OA expectation: the initial fields ``0x8005`` to
-``0x8007`` after the Ack. Observed: the Ack is received, the initial fields are not.
 
 TC8-SDI-003: Reboot Detection, Multicast and Unicast
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1943,11 +1919,6 @@ Session IDs for C, these values are neutral choices.
 A, B: SubscribeEventgroupAck each time. Initial event of field ``0x8005`` after the first
 subscription, not after the second, again after the third (Session ID 1). C: no
 initial event, no reboot detected.
-
-Expected failure (strict xfail). OA expectation: the initial event ``0x8005`` again
-after the subscription with Session ID 1 in A and B. Observed: ``0x8005`` is received only
-after the first subscription of part A, not after Session ID 1 in A, nor after Session IDs
-4 and 1 in B. Part C shows no initial event.
 
 TC8-SDI-004: Reboot Detection, Server Side
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
