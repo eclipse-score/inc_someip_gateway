@@ -62,7 +62,7 @@ The following component identifiers are used in requirement IDs and file names:
      - Description
    * - ``gatewayd``
      - ASIL-B
-     - Gateway daemon — bridges IPC and SOME/IP, E2E protection, ACL enforcement
+     - Gateway daemon: bridges IPC and SOME/IP, E2E protection, ACL enforcement
    * - ``gateway_ipc_binding``
      - ASIL-B
      - IPC bridge between ``gatewayd`` and ``someipd`` for service control and event payloads
@@ -71,7 +71,7 @@ The following component identifiers are used in requirement IDs and file names:
      - SOCom connector abstraction for service offers, discovery, and event transport
    * - ``someipd``
      - QM
-     - SOME/IP stack daemon — wraps vsomeip, handles network I/O and SOME/IP-SD
+     - SOME/IP stack daemon: wraps vsomeip, handles network I/O and SOME/IP-SD
    * - ``network_service``
      - ASIL-B
      - IPC interface between ``gatewayd`` and ``someipd`` (SomeipMessageTransfer)
@@ -100,6 +100,9 @@ IDs follow the pattern ``<type>__<scope>__<title_snake_case>``:
    * - ``aou_req``
      - ``aou_req__<component>__<title>``
      - ``aou_req__gatewayd__valid_config``
+   * - ``tool_req``
+     - ``tool_req__<scope>_<title>`` (one ``__`` only)
+     - ``tool_req__tc8_harness_selfcheck``
 
 Document Heading Standards
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -107,7 +110,7 @@ Document Heading Standards
 All RST requirement files follow this structure:
 
 1. Copyright header (RST comment block)
-2. Document title — ``=`` overline/underline
+2. Document title: ``=`` overline/underline
 3. Descriptive introduction paragraph
 4. Requirement directives grouped by topic
 5. Sections within a file use ``-`` underline, subsections use ``^``
@@ -117,14 +120,33 @@ Mandatory Attributes
 
 Every requirement directive must include these attributes:
 
-- ``:id:`` — unique identifier per the scheme above
-- ``:status:`` — ``valid`` or ``draft``
-- ``:safety:`` — ``QM`` or ``ASIL_B``
-- ``:security:`` — ``YES`` or ``NO``
-- ``:reqtype:`` — ``Functional``, ``Interface``, ``Process``, or ``Non-Functional``
-- ``:derived_from:`` — parent requirement ID (mandatory for feature and component levels, used for upward requirement links)
-- ``:satisfied_by:`` — component ID that implements a component requirement
-- ``:rationale:`` — justification text (mandatory for stakeholder level only)
+- ``:id:``: unique identifier per the scheme above
+- ``:status:``: ``valid``, ``invalid``, or ``valid_inspected``
+- ``:version:``: integer
+- ``:safety:``: ``QM`` or ``ASIL_B``
+- ``:security:``: ``YES`` or ``NO``
+- ``:reqtype:``: ``Functional``, ``Interface``, ``Process``, or ``Non-Functional``
+
+Further mandatory attributes and links by level:
+
+- ``:valid_from:``: release such as ``v0.0.0``, mandatory for stakeholder and
+  feature levels, optional for component level
+- ``:rationale:``: justification text, mandatory for stakeholder level only
+- ``:satisfied_by:``: mandatory for feature level (a ``feat`` element) and
+  component level (a ``comp`` element)
+
+Optional links:
+
+- ``:derived_from:``: parent requirement ID. A feature requirement may derive
+  from a ``stkh_req``. A component requirement may derive from a ``feat_req``.
+  Setting it is recommended for traceability.
+- ``:covers:``: ``aou_req`` ID covered by a feature or component requirement
+
+Assumption of use requirements have no links.
+
+Tool requirements (``tool_req``) cover test tooling, not the product. They
+need ``:satisfies:`` (a ``stkh_req``, ``feat_req``, ``comp_req`` or
+``gd_req``) and take no ``:reqtype:``, ``:derived_from:`` or ``:satisfied_by:``.
 
 Cross-References
 ^^^^^^^^^^^^^^^^

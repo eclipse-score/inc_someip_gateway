@@ -221,6 +221,8 @@ class GatewayIpcBindingMwComTest : public IpcBindingTestFixture {
 };
 
 TEST_F(GatewayIpcBindingMwComTest, CreateClientAcceptsEmptyGatewayConfig) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     StubSomeipdInstanceResolved();
     auto const h1 = MakeSomeipdHandle(kSomeipdSpecifier, kFirstPeerInstanceId);
     auto const find_handle = score::mw::com::impl::make_FindServiceHandle(kSomeipdFindHandleUid);
@@ -252,6 +254,8 @@ TEST_F(GatewayIpcBindingMwComTest, CreateClientAcceptsEmptyGatewayConfig) {
 }
 
 TEST_F(GatewayIpcBindingMwComTest, CreateClientAcceptsMax64KiBGatewayConfigAndPreservesBytes) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     StubSomeipdInstanceResolved();
     auto const h1 = MakeSomeipdHandle(kSomeipdSpecifier, kFirstPeerInstanceId);
     auto const find_handle = score::mw::com::impl::make_FindServiceHandle(kSomeipdFindHandleUid);
@@ -287,6 +291,9 @@ TEST_F(GatewayIpcBindingMwComTest, CreateClientAcceptsMax64KiBGatewayConfigAndPr
 }
 
 TEST_F(GatewayIpcBindingMwComTest, CreateClientRejectsGatewayConfigExceedingMax64KiB) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "boundary-values");
     StubSomeipdInstanceResolved();
     auto const overflow_bytes = MakeDeterministicConfigBytes(kMax_service_configuration_size + 1U);
     EXPECT_CALL(service_discovery_mock(),
@@ -301,6 +308,8 @@ TEST_F(GatewayIpcBindingMwComTest, CreateClientRejectsGatewayConfigExceedingMax6
 
 TEST_F(GatewayIpcBindingMwComTest,
        CreateClientAcceptsMaxConsumerEventsAndExcludesProviderEventsFromWireSizes) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     StubSomeipdInstanceResolved();
 
     auto const ids_cons_a = NextUniqueBridgedIds("cli_c512a");
@@ -409,6 +418,9 @@ TEST_F(GatewayIpcBindingMwComTest,
 }
 
 TEST_F(GatewayIpcBindingMwComTest, CreateClientRejectsConsumerEventCountExceedingMaxCapacity) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "boundary-values");
     StubSomeipdInstanceResolved();
 
     auto const ids_over_a = NextUniqueBridgedIds("cli_c1025a");
@@ -433,6 +445,9 @@ TEST_F(GatewayIpcBindingMwComTest, CreateClientRejectsConsumerEventCountExceedin
 
 TEST_F(GatewayIpcBindingMwComTest,
        CreateClientRejectsInvalidSecondServiceBeforeCreatingConnectorsOrStartingDiscovery) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
 
     auto const ids_valid = NextUniqueBridgedIds("rb_val_ok");
@@ -453,6 +468,9 @@ TEST_F(GatewayIpcBindingMwComTest,
 }
 
 TEST_F(GatewayIpcBindingMwComTest, CreateClientRollsBackWhenSecondConnectorCreationFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
 
     auto const ids1 = NextUniqueBridgedIds("rb_setup_1");
@@ -479,6 +497,9 @@ TEST_F(GatewayIpcBindingMwComTest, CreateClientRollsBackWhenSecondConnectorCreat
 
 TEST_F(GatewayIpcBindingMwComTest,
        CreateClientStopsStartedBridgedDiscoveryWhenSecondServiceDiscoveryFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     auto const spec_someipd = ParseSpecifier(kSomeipdSpecifier);
 
@@ -520,6 +541,9 @@ TEST_F(GatewayIpcBindingMwComTest,
 
 TEST_F(GatewayIpcBindingMwComTest,
        CreateClientStopsStartedBridgedDiscoveryWhenSomeipdDiscoveryFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     auto const spec_someipd = ParseSpecifier(kSomeipdSpecifier);
 
@@ -549,6 +573,8 @@ TEST_F(GatewayIpcBindingMwComTest,
 
 TEST_F(GatewayIpcBindingMwComTest,
        CreateClientTracksSomeipdConnectionStateAcrossDisconnectAndReconnect) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     StubSomeipdInstanceResolved();
     auto const h1 = MakeSomeipdHandle(kSomeipdSpecifier, kFirstPeerInstanceId);
     auto const h2 = MakeSomeipdHandle(kSomeipdSpecifier, kSecondPeerInstanceId);
@@ -586,6 +612,9 @@ TEST_F(GatewayIpcBindingMwComTest,
 
 TEST_F(GatewayIpcBindingMwComTest,
        CreateServerRejectsEmptySpecifierOrEmptyHandlerAndDefersInvalidSpecifierToStart) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     EXPECT_CALL(skeleton_binding_factory_mock(), Create(_)).Times(0);
 
     auto const null_on_empty_specifier = create_server(
@@ -610,6 +639,9 @@ TEST_F(GatewayIpcBindingMwComTest,
 
 TEST_F(GatewayIpcBindingMwComTest,
        ServerStartRetriesAfterCreationAndOfferFailuresAndRejectsDoubleStartAfterSuccess) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     StubSomeipdInstanceResolved();
     ExpectSkeletonCreationFailure();
     (void)ExpectSkeletonWithMethod("AddServiceConfiguration");
@@ -649,6 +681,9 @@ TEST_F(GatewayIpcBindingMwComTest,
 
 TEST_F(GatewayIpcBindingMwComTest,
        ServerRejectsCorruptedWireSizesWithoutInvokingGatewayConfigHandler) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     score::mw::com::impl::SkeletonMethodBinding::TypeErasedHandler rpc_handler{};
     ExpectSomeipdServerStart(&rpc_handler);
 
@@ -685,6 +720,8 @@ TEST_F(GatewayIpcBindingMwComTest,
 
 TEST_F(GatewayIpcBindingMwComTest,
        ServerInjectsProviderEventSizeToAligned72ByteSkeletonAndRunsAsyncDiscoveryWorker) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     auto const prov_ids = NextUniqueBridgedIds("srv_prov_64");
     auto const cons_ids_ok = NextUniqueBridgedIds("srv_cons_ok");
     auto const cons_ids_err = NextUniqueBridgedIds("srv_cons_err");
@@ -788,6 +825,9 @@ TEST_F(GatewayIpcBindingMwComTest,
 
 TEST_F(GatewayIpcBindingMwComTest,
        ServerRejectsMismatchedUnknownAndDuplicateProviderEventSizesWithoutCreatingBindings) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     // Catch-all .Times(0) placed before ExpectSomeipdServerStart (whose Create(_) retires after
     // server->start()) guarantees zero bridged skeletons or events are created on rejected RPCs.
     EXPECT_CALL(skeleton_binding_factory_mock(), Create(_)).Times(0);
@@ -881,6 +921,9 @@ TEST_F(GatewayIpcBindingMwComTest,
 }
 
 TEST_F(GatewayIpcBindingMwComTest, ServerRollsBackBindingsAndOwnershipWhenHandlerReturnsFalse) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const prov_ids = NextUniqueBridgedIds("srv_rb_prov");
     auto const cons_ids = NextUniqueBridgedIds("srv_rb_cons");
 
@@ -980,6 +1023,8 @@ TEST_F(GatewayIpcBindingMwComTest, ServerRollsBackBindingsAndOwnershipWhenHandle
 
 TEST_F(GatewayIpcBindingMwComTest,
        ServerRejectsSecondAddBridgedServicesCallWithinSameHandlerInvocation) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const cons_ids = NextUniqueBridgedIds("srv_double_add");
     auto const cons_cfg =
         MakeMultiEventServiceConfig(Role::consumer,
@@ -1040,6 +1085,8 @@ TEST_F(GatewayIpcBindingMwComTest,
 
 TEST_F(GatewayIpcBindingMwComTest,
        ServerAcceptsReconnectWithIdenticalAndPermutedEventSizesWithoutCallingHandler) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const prov_ids = NextUniqueBridgedIds("srv_perm_prov");
     Service_configs const services{MakeMultiEventServiceConfig(
         Role::provider,
@@ -1131,6 +1178,9 @@ TEST_F(GatewayIpcBindingMwComTest,
 
 TEST_F(GatewayIpcBindingMwComTest,
        ServerRollsBackPartialBindingsAndOwnershipWhenServiceBindingCreationFails) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__reports_setup_failure");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const prov_ids = NextUniqueBridgedIds("srv_partial_prov");
     auto const cons_ids = NextUniqueBridgedIds("srv_partial_cons");
 
@@ -1223,6 +1273,9 @@ TEST_F(GatewayIpcBindingMwComTest,
 
 TEST_F(GatewayIpcBindingMwComTest,
        ServerRejectsDifferentConfigurationReusingOwnedServiceIdOrInstanceSpecifier) {
+    RecordProperty("PartiallyVerifies", "comp_req__gib__rejects_invalid_config");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
     auto const owned_ids = NextUniqueBridgedIds("srv_owned_base");
     auto const alt_spec_only = NextUniqueBridgedIds("srv_alt_spec");
     auto const alt_id_only = NextUniqueBridgedIds("srv_alt_id");

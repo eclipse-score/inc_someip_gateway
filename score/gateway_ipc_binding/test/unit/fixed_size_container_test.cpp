@@ -118,6 +118,8 @@ void ExpectEqNoexceptWhenFixed(C const& lhs, C const& rhs) {
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST(FixedSizeContainerTest, DISABLED_DefaultAndValueInitializationZeroSizeAndStorage) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     ByteContainer unbraced;
     EXPECT_EQ(unbraced.size, kZeroCapacity);
     EXPECT_TRUE(unbraced.empty());
@@ -151,6 +153,8 @@ TEST(FixedSizeContainerTest, DISABLED_DefaultAndValueInitializationZeroSizeAndSt
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST(FixedSizeContainerTest, DISABLED_ArrayConstructionCopiesElementsAndZeroesTrailingSlots) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     alignas(WordContainer) std::array<std::byte, sizeof(WordContainer)> dirty_storage{};
 
     dirty_storage.fill(kDirtyStorageByte);
@@ -190,6 +194,8 @@ TEST(FixedSizeContainerTest, DISABLED_ArrayConstructionCopiesElementsAndZeroesTr
 
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST(FixedSizeContainerTest, DISABLED_InitializerListConstructionAcrossCapacitySeams) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
     alignas(WordContainer) std::array<std::byte, sizeof(WordContainer)> dirty_storage{};
 
     dirty_storage.fill(kDirtyStorageByte);
@@ -238,6 +244,8 @@ TEST(FixedSizeContainerTest, DISABLED_InitializerListConstructionAcrossCapacityS
 // Disabled: enable once https://github.com/eclipse-score/inc_someip_gateway/issues/451 is fixed.
 TEST(FixedSizeContainerTest,
      DISABLED_EqualityAndInequalityRespectActivePrefixSignBitAndCorruptedSize) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     EXPECT_TRUE((HasInequalityOperator<ByteContainer>::value));
 
     ByteContainer lhs{kLowByte, kMaxSignedPositiveByte};

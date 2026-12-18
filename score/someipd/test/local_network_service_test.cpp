@@ -118,6 +118,8 @@ class LocalNetworkServiceTest : public ::testing::Test {
 // callback must still subscribe to all events (and must not dereference the not yet stored
 // connector).
 TEST_F(LocalNetworkServiceTest, SubscribesAllEventsWhenServiceIsAlreadyAvailable) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     auto server_connector = make_server_connector();
     ASSERT_NE(server_connector, nullptr);
     auto const server = socom::Disabled_server_connector::enable(std::move(server_connector));
@@ -129,6 +131,8 @@ TEST_F(LocalNetworkServiceTest, SubscribesAllEventsWhenServiceIsAlreadyAvailable
 }
 
 TEST_F(LocalNetworkServiceTest, SubscribesAllEventsWhenServiceBecomesAvailableLater) {
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "design-analysis");
     auto const service = create_service();
     ASSERT_TRUE(service.has_value());
     auto server_connector = make_server_connector();
@@ -141,6 +145,9 @@ TEST_F(LocalNetworkServiceTest, SubscribesAllEventsWhenServiceBecomesAvailableLa
 // Issue #366: the SOME/IP offer follows the availability of the bridged service. It is withdrawn
 // when the provider or its gatewayd goes away, and comes back with the service.
 TEST_F(LocalNetworkServiceTest, OffersOnlyWhileTheServiceIsAvailable) {
+    RecordProperty("PartiallyVerifies", "comp_req__someipd__offer_follows_availability");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     EXPECT_CALL(event_subscription_change_mock_, Call(_, _, _)).Times(::testing::AnyNumber());
     ::testing::MockFunction<void()> checkpoint;
     {
@@ -170,6 +177,9 @@ TEST_F(LocalNetworkServiceTest, OffersOnlyWhileTheServiceIsAvailable) {
 }
 
 TEST_F(LocalNetworkServiceTest, NeverOffersAServiceThatIsNotAvailable) {
+    RecordProperty("PartiallyVerifies", "comp_req__someipd__offer_follows_availability");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     EXPECT_CALL(set_offered_mock_, Call(true)).Times(0);
     EXPECT_CALL(set_offered_mock_, Call(false));  // on destruction; Routing ignores it
 
@@ -179,6 +189,9 @@ TEST_F(LocalNetworkServiceTest, NeverOffersAServiceThatIsNotAvailable) {
 }
 
 TEST_F(LocalNetworkServiceTest, OffersAServiceThatIsAlreadyAvailable) {
+    RecordProperty("PartiallyVerifies", "comp_req__someipd__offer_follows_availability");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     EXPECT_CALL(event_subscription_change_mock_, Call(_, _, _)).Times(::testing::AnyNumber());
     auto server_connector = make_server_connector();
     ASSERT_NE(server_connector, nullptr);
