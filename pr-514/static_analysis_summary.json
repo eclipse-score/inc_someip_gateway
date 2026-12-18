@@ -1,0 +1,112 @@
+{
+  "static_analysis_summaries": [
+    {
+      "files": {
+        "total": 1,
+        "with_findings": 0
+      },
+      "findings": {
+        "critical": 0,
+        "high": 0,
+        "low": 0,
+        "medium": 0
+      },
+      "primary_need_id": "comp__config",
+      "suppressed": 0,
+      "top_rules": []
+    },
+    {
+      "files": {
+        "total": 19,
+        "with_findings": 0
+      },
+      "findings": {
+        "critical": 0,
+        "high": 0,
+        "low": 0,
+        "medium": 0
+      },
+      "primary_need_id": "comp__gateway_ipc_binding",
+      "suppressed": 0,
+      "top_rules": []
+    },
+    {
+      "files": {
+        "total": 5,
+        "with_findings": 0
+      },
+      "findings": {
+        "critical": 0,
+        "high": 0,
+        "low": 0,
+        "medium": 0
+      },
+      "primary_need_id": "comp__gatewayd",
+      "suppressed": 0,
+      "top_rules": []
+    },
+    {
+      "files": {
+        "total": 3,
+        "with_findings": 0
+      },
+      "findings": {
+        "critical": 0,
+        "high": 0,
+        "low": 0,
+        "medium": 0
+      },
+      "primary_need_id": "comp__serializer",
+      "suppressed": 0,
+      "top_rules": []
+    },
+    {
+      "files": {
+        "total": 29,
+        "with_findings": 0
+      },
+      "findings": {
+        "critical": 0,
+        "high": 0,
+        "low": 0,
+        "medium": 0
+      },
+      "primary_need_id": "comp__socom",
+      "suppressed": 0,
+      "top_rules": []
+    },
+    {
+      "files": {
+        "total": 4,
+        "with_findings": 0
+      },
+      "findings": {
+        "critical": 0,
+        "high": 0,
+        "low": 0,
+        "medium": 0
+      },
+      "primary_need_id": "comp__someip",
+      "suppressed": 0,
+      "top_rules": []
+    },
+    {
+      "files": {
+        "total": 9,
+        "with_findings": 0
+      },
+      "findings": {
+        "critical": 0,
+        "high": 0,
+        "low": 0,
+        "medium": 0
+      },
+      "primary_need_id": "comp__someipd",
+      "suppressed": 0,
+      "top_rules": []
+    }
+  ],
+  "tools": [],
+  "unassigned": 0,
+  "version": 1
+}
