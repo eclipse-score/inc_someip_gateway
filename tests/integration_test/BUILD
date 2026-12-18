@@ -18,6 +18,13 @@ Integration Tests
 load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files")
 load("//quality/integration_testing:integration_testing.bzl", "integration_test")
 
+# Shared pytest harness files used by sibling integration-test packages
+# (e.g. //tests/integration_test/event_exchange:test_event_exchange).
+exports_files([
+    "conftest.py",
+    "util.py",
+])
+
 pkg_files(
     name = "vsomeip-runtime-pkg",
     srcs = ["@vsomeip"],
@@ -25,6 +32,7 @@ pkg_files(
         mode = "0777",
     ),
     prefix = "/usr",
+    visibility = ["//tests/integration_test:__subpackages__"],
 )
 
 pkg_files(

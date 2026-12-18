@@ -413,6 +413,8 @@ def _entry_from_scapy(entry) -> SOMEIPSDEntry:
     if sd_type in (SOMEIPSDEntryType.FindService, SOMEIPSDEntryType.OfferService):
         minver_or_counter = int(entry.minor_ver)
     else:
+        if int(entry.res) != 0:
+            raise ValueError("SOME/IP-SD eventgroup reserved bits must be zero")
         minver_or_counter = ((int(entry.cnt) & 0x0F) << 16) | (int(entry.eventgroup_id) & 0xFFFF)
 
     return SOMEIPSDEntry(
