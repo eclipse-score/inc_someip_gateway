@@ -19,7 +19,6 @@ import ipaddress
 import socket
 import subprocess
 
-import pytest
 from attribute_plugin import add_test_properties
 
 from helpers.constants import EVENTGROUP_ALL_EVENTS_AND_FIELDS, INSTANCE_ID, MAJOR_VERSION, SD_PORT, SERVICE_ID
@@ -137,14 +136,6 @@ class TestSDSubscribeEndpointOptions:
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
     )
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "TC8-SDO-004 / OA ETS_154: a SubscribeEventgroup with an non-existent IPv4 address in the "
-            "Endpoint Option is expected to be answered with a SubscribeEventgroupNAck. "
-            "Observed: no NAck is received"
-        ),
-    )
     def test_ets_154_unexisting_ipv4_address(self, dut: subprocess.Popen[bytes], dut_ip: str, tester_ip: str) -> None:
         """TC8-SDO-004 (ETS_154): Subscribe with an non-existent IPv4 address in the Endpoint Option is answered with a NAck."""
         assert dut.poll() is None, "DUT is not running"
@@ -174,15 +165,6 @@ class TestSDSubscribeEndpointOptions:
         fully_verifies=["comp_req__tc8_conformance__sd_sub_lifecycle"],
         test_type="requirements-based",
         derivation_technique="requirements-analysis",
-    )
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "TC8-SDO-007 / OA ETS_172: unicast SubscribeEventgroup messages with the option settings "
-            "(index1stOptions 0, index2ndOptions 1, numOfOptions1 1, numOfOptions2 1) and "
-            "(0, 0, 2, 0) are each expected to be answered with a unicast "
-            "SubscribeEventgroupAck. Observed: no Ack is received for either"
-        ),
     )
     def test_ets_172_unicast_subscribe_option_indexes(
         self, dut: subprocess.Popen[bytes], dut_ip: str, tester_ip: str
