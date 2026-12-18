@@ -381,5 +381,5 @@ requirement is a tool requirement.
    The TC8 test helpers shall give the expected bytes and results for known
    inputs when run on the host, without a running ``someipd``. This covers
    the SOME/IP and SOME/IP-SD message builders, the SD session ID counter,
-   the endpoint option checks, the target process monitor, the process helpers
-   and the packet capture helpers.
+   the endpoint option checks, the target process monitor, the process helpers,
+   the packet capture helpers and the known failures list.

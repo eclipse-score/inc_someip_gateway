@@ -229,26 +229,50 @@ class TestApplyKnownFailures:
         def add_marker(self, marker: pytest.MarkDecorator) -> None:
             self.markers.append(marker.mark)
 
+    @add_test_properties(
+        partially_verifies=["tool_req__tc8_harness_selfcheck"],
+        test_type="interface-test",
+        derivation_technique="equivalence-classes",
+    )
     def test_match_gets_strict_xfail_with_reason(self) -> None:
+        """Check a listed test gets a strict xfail with its reason."""
         hit = self._FakeItem("test_a.py", "TestA::test_one")
         other = self._FakeItem("test_a.py", "TestA::test_two")
         apply_known_failures([hit, other], {"test_a.py::TestA::test_one": "known gap"})
         assert [(m.name, m.kwargs) for m in hit.markers] == [("xfail", {"strict": True, "reason": "known gap"})]
         assert other.markers == []
 
+    @add_test_properties(
+        partially_verifies=["tool_req__tc8_harness_selfcheck"],
+        test_type="interface-test",
+        derivation_technique="equivalence-classes",
+    )
     def test_function_outside_class_matches_file_and_test_key(self) -> None:
+        """Check a test outside a class matches a file and test key."""
         hit = self._FakeItem("test_a.py", "test_one")
         other = self._FakeItem("test_a.py", "test_two")
         apply_known_failures([hit, other], {"test_a.py::test_one": "known gap"})
         assert [(m.name, m.kwargs) for m in hit.markers] == [("xfail", {"strict": True, "reason": "known gap"})]
         assert other.markers == []
 
+    @add_test_properties(
+        partially_verifies=["tool_req__tc8_harness_selfcheck"],
+        test_type="interface-test",
+        derivation_technique="error-guessing",
+    )
     def test_unmatched_entry_of_collected_file_raises(self) -> None:
+        """Check an entry without a matching test raises."""
         item = self._FakeItem("test_a.py", "TestA::test_one")
         with pytest.raises(pytest.UsageError, match=r"test_a\.py::TestA::test_renamed"):
             apply_known_failures([item], {"test_a.py::TestA::test_renamed": "known gap"})
 
+    @add_test_properties(
+        partially_verifies=["tool_req__tc8_harness_selfcheck"],
+        test_type="interface-test",
+        derivation_technique="equivalence-classes",
+    )
     def test_entry_of_other_file_is_ignored(self) -> None:
+        """Check an entry of a file that was not collected is ignored."""
         item = self._FakeItem("test_a.py", "TestA::test_one")
         apply_known_failures([item], {"test_b.py::TestB::test_two": "known gap"})
         assert item.markers == []
@@ -268,7 +292,13 @@ class TestKnownFailuresKeys:
                 names.update(f"{node.name}::{f.name}" for f in node.body if isinstance(f, ast.FunctionDef))
         return names
 
+    @add_test_properties(
+        partially_verifies=["tool_req__tc8_harness_selfcheck"],
+        test_type="interface-test",
+        derivation_technique="design-analysis",
+    )
     def test_every_key_names_an_existing_test(self) -> None:
+        """Check every known failure key names an existing test."""
         # Test modules are runfiles data next to the plugin, independent of the working directory.
         test_dir = Path(vsomeip_known_failures.__file__).resolve().parent
         for key in vsomeip_known_failures.KNOWN_FAILURES:
