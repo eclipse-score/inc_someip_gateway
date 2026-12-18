@@ -144,6 +144,42 @@
     "url": ""
   },
   {
+    "name": "TestUnicastOfferReceived__test_offer_for_service_is_found",
+    "file": "tests/tc8_conformance/helpers/test_helper_regressions.py",
+    "line": 184,
+    "need": "tool_req__tc8_harness_selfcheck",
+    "verify_type": "partially",
+    "result": "passed",
+    "result_text": "",
+    "repo_name": "score_someip_gateway",
+    "hash": "",
+    "url": ""
+  },
+  {
+    "name": "TestUnicastOfferReceived__test_nothing_queued_returns_at_once",
+    "file": "tests/tc8_conformance/helpers/test_helper_regressions.py",
+    "line": 193,
+    "need": "tool_req__tc8_harness_selfcheck",
+    "verify_type": "partially",
+    "result": "passed",
+    "result_text": "",
+    "repo_name": "score_someip_gateway",
+    "hash": "",
+    "url": ""
+  },
+  {
+    "name": "TestUnicastOfferReceived__test_other_service_or_malformed_is_ignored",
+    "file": "tests/tc8_conformance/helpers/test_helper_regressions.py",
+    "line": 204,
+    "need": "tool_req__tc8_harness_selfcheck",
+    "verify_type": "partially",
+    "result": "passed",
+    "result_text": "",
+    "repo_name": "score_someip_gateway",
+    "hash": "",
+    "url": ""
+  },
+  {
     "name": "TestSDSubscribeEndpointOptions__test_ets_109_no_port_in_endpoint_option",
     "file": "tests/tc8_conformance/test_sd_subscribe_options.py",
     "line": 66,
