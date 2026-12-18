@@ -181,13 +181,31 @@ class TestUnicastOfferReceived:
                 tx.sendto(data, rx.getsockname())
             return unicast_offer_received(rx)
 
+    @add_test_properties(
+        partially_verifies=["tool_req__tc8_harness_selfcheck"],
+        test_type="interface-test",
+        derivation_technique="equivalence-classes",
+    )
     def test_offer_for_service_is_found(self) -> None:
+        """Check an offer for the service is found."""
         assert self._received(self._offer(SERVICE_ID))
 
+    @add_test_properties(
+        partially_verifies=["tool_req__tc8_harness_selfcheck"],
+        test_type="interface-test",
+        derivation_technique="boundary-values",
+    )
     def test_nothing_queued_returns_at_once(self) -> None:
+        """Check nothing queued returns at once."""
         start = time.monotonic()
         assert not self._received()
         assert time.monotonic() - start < 0.5
 
+    @add_test_properties(
+        partially_verifies=["tool_req__tc8_harness_selfcheck"],
+        test_type="interface-test",
+        derivation_technique="error-guessing",
+    )
     def test_other_service_or_malformed_is_ignored(self) -> None:
+        """Check other service or malformed is ignored."""
         assert not self._received(self._offer(SERVICE_ID ^ 1), b"\x01\x02\x03")
