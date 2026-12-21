@@ -17,7 +17,7 @@
     },
     {
       "branches": {
-        "percent": 89,
+        "percent": 88,
         "total": 492
       },
       "files": {
@@ -25,7 +25,7 @@
         "total": 19
       },
       "lines": {
-        "percent": 95,
+        "percent": 96,
         "total": 1433
       },
       "primary_need_id": "comp__gateway_ipc_binding"
