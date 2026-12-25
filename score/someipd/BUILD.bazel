@@ -85,6 +85,7 @@ cc_library(
     name = "remote_network_service",
     srcs = ["impl/remote_network_service.cpp"],
     hdrs = ["impl/remote_network_service.h"],
+    visibility = ["//score/someipd/test:__pkg__"],
     deps = [
         "//score/config:config_flatbuffers",
         "//score/socom",
