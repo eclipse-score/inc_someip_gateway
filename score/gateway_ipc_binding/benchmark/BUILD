@@ -34,6 +34,8 @@ cc_binary(
     deps = [
         "//score/gateway_ipc_binding:gateway_ipc_binding_mw_com",
         "@google_benchmark//:benchmark",
+        # rules_cc defines BAZEL_CURRENT_REPOSITORY only with this dependency
+        "@rules_cc//cc/runfiles",
         "@score_baselibs//score/mw/log:backend_stub_testutil",
     ],
 )
@@ -55,6 +57,8 @@ cc_binary(
     visibility = ["//visibility:public"],
     deps = [
         "//score/gateway_ipc_binding:gateway_ipc_binding_mw_com",
+        # rules_cc defines BAZEL_CURRENT_REPOSITORY only with this dependency
+        "@rules_cc//cc/runfiles",
         "@score_baselibs//score/mw/log:backend_stub_testutil",
     ],
 )
@@ -72,6 +76,8 @@ cc_test(
     deps = [
         "//score/gateway_ipc_binding:gateway_ipc_binding_mw_com",
         "@googletest//:gtest",
+        # rules_cc defines BAZEL_CURRENT_REPOSITORY only with this dependency
+        "@rules_cc//cc/runfiles",
         "@score_baselibs//score/mw/log:backend_stub_testutil",
     ],
 )

@@ -44,9 +44,14 @@ inline void initialize_benchmark_runtime() {
         runfiles = std::getenv("RUNFILES_DIR");
     }
     if (runfiles != nullptr) {
-        auto const* workspace = std::getenv("TEST_WORKSPACE");
-        manifest = std::string{runfiles} + "/" + (workspace != nullptr ? workspace : "_main") +
-                   "/" + manifest;
+        // The file lies in the runfiles folder of this repository: "_main" when this module is
+        // the root module, its canonical name (e.g. "score_someip_gateway+") as a dependency.
+        std::string repository{BAZEL_CURRENT_REPOSITORY};
+        if (repository.empty()) {
+            auto const* workspace = std::getenv("TEST_WORKSPACE");
+            repository = (workspace != nullptr) ? workspace : "_main";
+        }
+        manifest = std::string{runfiles} + "/" + repository + "/" + manifest;
     }
     score::mw::com::runtime::InitializeRuntime(
         score::mw::com::runtime::RuntimeConfiguration{score::filesystem::Path{manifest}});
