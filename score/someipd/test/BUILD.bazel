@@ -54,6 +54,21 @@ cc_test(
 )
 
 cc_test(
+    name = "remote_network_service_test",
+    size = "small",
+    srcs = ["remote_network_service_test.cpp"],
+    tags = ["unit"],
+    deps = [
+        "//score/config:config_flatbuffers",
+        "//score/socom",
+        "//score/someipd:remote_network_service",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "@vsomeip",
+    ],
+)
+
+cc_test(
     name = "gatewayd_services_test",
     size = "small",
     srcs = ["gatewayd_services_test.cpp"],

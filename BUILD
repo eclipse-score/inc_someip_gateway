@@ -109,6 +109,7 @@ test_suite(
         "//score/socom/test/unit:socom_test",
         "//score/someipd/test:gatewayd_services_test",
         "//score/someipd/test:local_network_service_test",
+        "//score/someipd/test:remote_network_service_test",
         "//score/someipd/test:someipd_test",
     ],
     visibility = ["//visibility:public"],

@@ -86,6 +86,7 @@ void RemoteNetworkService::setup_vsomeip() {
 
     vsomeip_app_->request_service(service_id, instance_id);
 
+    std::set<vsomeip::eventgroup_t> groups_to_subscribe;
     for (std::size_t i = 0; i < service_type_config_->events()->size(); ++i) {
         auto const* const event_config = (*service_type_config_->events())[i];
         auto const socom_event_id = static_cast<socom::Event_id>(i);
@@ -165,10 +166,21 @@ void RemoteNetworkService::setup_vsomeip() {
                 }
             });
 
-        // TODO: Do Eventgroup handling. Currently just create one group per event with the same ID.
-        std::set<vsomeip::eventgroup_t> groups{vsomeip_event_id};
+        // The configured eventgroups, else the event ID as the group (as Routing::SetupOfferings).
+        std::set<vsomeip::eventgroup_t> groups;
+        auto const* const eventgroup_ids = event_config->eventgroup_ids();
+        if (eventgroup_ids != nullptr && !eventgroup_ids->empty()) {
+            groups.insert(eventgroup_ids->begin(), eventgroup_ids->end());
+        } else {
+            groups.insert(vsomeip_event_id);
+        }
         vsomeip_app_->request_event(service_id, instance_id, vsomeip_event_id, groups);
-        vsomeip_app_->subscribe(service_id, instance_id, vsomeip_event_id,
+        groups_to_subscribe.insert(groups.begin(), groups.end());
+    }
+
+    // vsomeip: every event of a group must be requested before the group is subscribed.
+    for (auto const group : groups_to_subscribe) {
+        vsomeip_app_->subscribe(service_id, instance_id, group,
                                 service_type_config_->service_version_major());
     }
 }
