@@ -955,13 +955,13 @@ struct SocomTransport::Impl {
             return PublicationResult::kDone;
         }
 
-        score::mw::log::LogInfo() << "[DBG-SD-TX-ATTEMPT]"
-                                  << ", service=" << resource.key.service_id
-                                  << ", instance=" << resource.key.instance_id
-                                  << ", available=" << resource.service_available
-                                  << ", generation=" << resource.offer_generation
-                                  << ", data_subscribed=" << resource.peer_subscribed.load()
-                                  << ", sd_subscribed=" << shared_control_subscribed.load();
+        score::mw::log::LogDebug() << "[transport] sending the availability"
+                                   << ", service=" << resource.key.service_id
+                                   << ", instance=" << resource.key.instance_id
+                                   << ", available=" << resource.service_available
+                                   << ", generation=" << resource.offer_generation
+                                   << ", data_subscribed=" << resource.peer_subscribed.load()
+                                   << ", sd_subscribed=" << shared_control_subscribed.load();
 
         auto payload = control_server->allocate_event_payload(0U);
         if (!payload.has_value()) {
@@ -1940,8 +1940,8 @@ score::Result<void> SocomTransport::CreateDataConnectors() {
                     auto& resource = impl_->resources[index];
                     const SdKey& key = resource.key;
 
-                    score::mw::log::LogInfo()
-                        << "[DBG-NATIVE-SD]"
+                    score::mw::log::LogDebug()
+                        << "[transport] native service state changed"
                         << ", service=" << key.service_id << ", instance=" << key.instance_id
                         << ", state=" << static_cast<int>(state);
 
@@ -2013,8 +2013,8 @@ score::Result<void> SocomTransport::CreateDataConnectors() {
                     resource.accepted_token.load() != resource.receive_token.load() ||
                     !resource.remote_state_known || !resource.remote_available ||
                     header.generation != resource.remote_generation || header.reserved != 0U) {
-                    score::mw::log::LogWarn()
-                        << "[DBG-LIFECYCLE]"
+                    score::mw::log::LogDebug()
+                        << "[transport] dropped data outside the announced lifecycle"
                         << ", service=" << resource.key.service_id
                         << ", instance=" << resource.key.instance_id
                         << ", state_known=" << resource.remote_state_known
