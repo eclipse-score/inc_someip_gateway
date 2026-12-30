@@ -51,7 +51,7 @@ DdsStatus CycloneDdsDataWriter::write_cdr(const void* payload, size_t size, Data
     // 1. Get the internal type descriptor (sertype) from our writer entity
     const struct ddsi_sertype *sertype = nullptr;
     if (dds_get_entity_sertype(writer_handle_, &sertype) < 0) {
-        score::mw::log::LogError() << "Stub: Failed to get sertype from writer";
+        score::mw::log::LogError() << "Failed to get sertype from writer";
         return DdsStatus::Error;
     }
 
@@ -70,19 +70,18 @@ DdsStatus CycloneDdsDataWriter::write_cdr(const void* payload, size_t size, Data
     struct ddsi_serdata *serdata = ddsi_serdata_from_ser_iov(sertype, SDK_DATA, 1, &iov, size);
 
     if (serdata == nullptr) {
-        score::mw::log::LogError() << "Stub: Failed to create ddsi_serdata wrapper";
+        score::mw::log::LogError() << "Failed to create ddsi_serdata wrapper";
         return DdsStatus::Error;
     }
 
     // 4. Fire it into the network!
     dds_return_t status = dds_writecdr(writer_handle_, serdata);
 
-    // 5. Clean up the internal memory reference
-    // CRITICAL FIX: You MUST uncomment this to prevent a massive memory leak!
-    //ddsi_serdata_unref(serdata);
+    // 5. No clean-up here: the write consumes our reference to serdata, CycloneDDS releases it.
+    // Calling ddsi_serdata_unref() as well would release it twice.
 
     if (status < 0) {
-        score::mw::log::LogError() << "Stub: dds_writecdr failed: " << std::string_view(dds_strretcode(-status));
+        score::mw::log::LogError() << "dds_writecdr failed: " << std::string_view(dds_strretcode(-status));
         return DdsStatus::Error;
     }
 
