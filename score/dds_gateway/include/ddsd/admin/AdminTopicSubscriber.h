@@ -25,7 +25,7 @@
 #include "score/dds_gateway/include/configparser/Config.h"
 #include "score/dds_gateway/include/ddsd/admin/AdminTopicBuilder.h"
 #include "score/dds_gateway/include/ddsd/admin/AdminTopicTypes.h"
-#include "score/dds_gateway/include/ddsd/admin/DdsServiceAvailabiltyRegistry.h"
+#include "score/dds_gateway/include/ddsd/admin/DdsServiceAvailabilityRegistry.h"
 #include "score/dds_gateway/include/ddsd/dds/IDdsSubscriber.h"
 #include "score/dds_gateway/include/network/GatewayTransport.h"
 #include "score/dds_gateway/include/network/IAvailabilitySender.h"

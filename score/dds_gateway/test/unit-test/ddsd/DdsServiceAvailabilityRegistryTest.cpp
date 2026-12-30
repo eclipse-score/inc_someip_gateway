@@ -14,7 +14,7 @@
 
 #include <optional>
 
-#include "score/dds_gateway/include/ddsd/admin/DdsServiceAvailabiltyRegistry.h"
+#include "score/dds_gateway/include/ddsd/admin/DdsServiceAvailabilityRegistry.h"
 
 namespace dds_gateway::ddsd::admin::test {
 
