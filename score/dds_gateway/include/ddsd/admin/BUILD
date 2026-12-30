@@ -22,7 +22,7 @@ cc_library(
         "AdminTopicPublisher.h",
         "AdminTopicSchema.h",
         "AdminTopicSubscriber.h",
-        "DdsServiceAvailabiltyRegistry.h"
+        "DdsServiceAvailabilityRegistry.h"
     ],
 
 

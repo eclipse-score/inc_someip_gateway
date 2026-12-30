@@ -11,8 +11,8 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 
-#ifndef DDS_GATEWAY_DDSD_ADMIN_DDSSERVICEAVAILABILTYREGISTRY_H
-#define DDS_GATEWAY_DDSD_ADMIN_DDSSERVICEAVAILABILTYREGISTRY_H
+#ifndef DDS_GATEWAY_DDSD_ADMIN_DDSSERVICEAVAILABILITYREGISTRY_H
+#define DDS_GATEWAY_DDSD_ADMIN_DDSSERVICEAVAILABILITYREGISTRY_H
 
 #include <cstdint>
 #include <map>
@@ -85,4 +85,4 @@ class ServiceAvailabilityRegistry
 
 } // namespace dds_gateway::ddsd::admin
 
-#endif  // DDS_GATEWAY_DDSD_ADMIN_DDSSERVICEAVAILABILTYREGISTRY_H
+#endif  // DDS_GATEWAY_DDSD_ADMIN_DDSSERVICEAVAILABILITYREGISTRY_H

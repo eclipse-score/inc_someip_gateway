@@ -24,7 +24,7 @@
 #include "score/dds_gateway/include/ddsd/DdsdTopology.h"
 #include "score/dds_gateway/include/ddsd/admin/AdminTopicPublisher.h"
 #include "score/dds_gateway/include/ddsd/admin/AdminTopicSubscriber.h"
-#include "score/dds_gateway/include/ddsd/admin/DdsServiceAvailabiltyRegistry.h"
+#include "score/dds_gateway/include/ddsd/admin/DdsServiceAvailabilityRegistry.h"
 #include "score/dds_gateway/include/network/SocomTransport.h"
 #include "score/dds_gateway/include/types/TypeRegistry.h"
 #include "score/result/result.h"

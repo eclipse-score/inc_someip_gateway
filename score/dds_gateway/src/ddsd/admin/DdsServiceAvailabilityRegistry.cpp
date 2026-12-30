@@ -10,7 +10,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
-#include "score/dds_gateway/include/ddsd/admin/DdsServiceAvailabiltyRegistry.h"
+#include "score/dds_gateway/include/ddsd/admin/DdsServiceAvailabilityRegistry.h"
 
 #include "score/mw/log/logging.h"
 

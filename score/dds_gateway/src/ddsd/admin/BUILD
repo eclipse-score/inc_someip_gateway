@@ -17,7 +17,7 @@ cc_library(
     srcs = [
         "AdminTopicBuilder.cpp",
         "AdminTopicCodec.cpp",
-        "AdminTopicPulisher.cpp",
+        "AdminTopicPublisher.cpp",
         "AdminTopicSubscriber.cpp",
         "DdsServiceAvailabilityRegistry.cpp"
     ],

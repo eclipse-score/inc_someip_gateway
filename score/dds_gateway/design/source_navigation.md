@@ -41,7 +41,7 @@ The following index maps implementation translation units to their repository pa
 - [src/ddsd/adapter/cyclonedds/CycloneDdsTopic.cpp](../src/ddsd/adapter/cyclonedds/CycloneDdsTopic.cpp)
 - [src/ddsd/admin/AdminTopicBuilder.cpp](../src/ddsd/admin/AdminTopicBuilder.cpp)
 - [src/ddsd/admin/AdminTopicCodec.cpp](../src/ddsd/admin/AdminTopicCodec.cpp)
-- [src/ddsd/admin/AdminTopicPulisher.cpp](../src/ddsd/admin/AdminTopicPulisher.cpp)
+- [src/ddsd/admin/AdminTopicPublisher.cpp](../src/ddsd/admin/AdminTopicPublisher.cpp)
 - [src/ddsd/admin/AdminTopicSubscriber.cpp](../src/ddsd/admin/AdminTopicSubscriber.cpp)
 - [src/ddsd/admin/DdsServiceAvailabilityRegistry.cpp](../src/ddsd/admin/DdsServiceAvailabilityRegistry.cpp)
 - [src/ddsd/dds/DdsStackFactory.cpp](../src/ddsd/dds/DdsStackFactory.cpp)

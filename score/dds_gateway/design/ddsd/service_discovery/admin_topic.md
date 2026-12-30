@@ -38,7 +38,7 @@ The builder configures reliable, transient-local, history depth 1 and automatic 
 These symbols are source navigation aids (including calls made by the component), not additional API guarantees.
 
 - [`src/ddsd/admin/AdminTopicSubscriber.cpp`](../../../src/ddsd/admin/AdminTopicSubscriber.cpp): `ISocomControl::ResolveService`.
-- [`src/ddsd/admin/AdminTopicPulisher.cpp`](../../../src/ddsd/admin/AdminTopicPulisher.cpp): `AdminTopicPublisher::AdminTopicPublisher`, `AdminTopicPublisher::NextEpochFor`, `AdminTopicPublisher::PublishAvailability`.
+- [`src/ddsd/admin/AdminTopicPublisher.cpp`](../../../src/ddsd/admin/AdminTopicPublisher.cpp): `AdminTopicPublisher::AdminTopicPublisher`, `AdminTopicPublisher::NextEpochFor`, `AdminTopicPublisher::PublishAvailability`.
 
 
 ## Why this topic is separate from application topics

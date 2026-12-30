@@ -19,7 +19,7 @@ The transport availability handler installed by DDSD invokes `AdminTopicPublishe
 
 - [`src/ddsd/DdsdRuntime.cpp`](../../../src/ddsd/DdsdRuntime.cpp)
 - [`src/ddsd/admin/AdminTopicSubscriber.cpp`](../../../src/ddsd/admin/AdminTopicSubscriber.cpp)
-- [`src/ddsd/admin/AdminTopicPulisher.cpp`](../../../src/ddsd/admin/AdminTopicPulisher.cpp)
+- [`src/ddsd/admin/AdminTopicPublisher.cpp`](../../../src/ddsd/admin/AdminTopicPublisher.cpp)
 
 ## Related documents
 
@@ -128,7 +128,7 @@ The class view is derived from the supplied header declarations. Method names ar
 - [ddsd/admin/AdminTopicTypes.h](../../../include/ddsd/admin/AdminTopicTypes.h)
 - [ddsd/admin/AdminTopicBuilder.h](../../../include/ddsd/admin/AdminTopicBuilder.h)
 - [ddsd/admin/AdminTopicSchema.h](../../../include/ddsd/admin/AdminTopicSchema.h)
-- [ddsd/admin/DdsServiceAvailabiltyRegistry.h](../../../include/ddsd/admin/DdsServiceAvailabiltyRegistry.h)
+- [ddsd/admin/DdsServiceAvailabilityRegistry.h](../../../include/ddsd/admin/DdsServiceAvailabilityRegistry.h)
 
 
 ## Why an Admin Topic is necessary
@@ -194,4 +194,4 @@ sequenceDiagram
 These symbols are source navigation aids (including calls made by the component), not additional API guarantees.
 
 - [`src/ddsd/admin/AdminTopicSubscriber.cpp`](../../../src/ddsd/admin/AdminTopicSubscriber.cpp): `ISocomControl::ResolveService`.
-- [`src/ddsd/admin/AdminTopicPulisher.cpp`](../../../src/ddsd/admin/AdminTopicPulisher.cpp): `AdminTopicPublisher::AdminTopicPublisher`, `AdminTopicPublisher::NextEpochFor`, `AdminTopicPublisher::PublishAvailability`.
+- [`src/ddsd/admin/AdminTopicPublisher.cpp`](../../../src/ddsd/admin/AdminTopicPublisher.cpp): `AdminTopicPublisher::AdminTopicPublisher`, `AdminTopicPublisher::NextEpochFor`, `AdminTopicPublisher::PublishAvailability`.

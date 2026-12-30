@@ -91,5 +91,5 @@ These symbols are source navigation aids (including calls made by the component)
 - [`src/ddsd/DdsdRuntime.cpp`](../../src/ddsd/DdsdRuntime.cpp): `DdsdRuntime::Create`, `SocomTransport::Create`, `DdsPublishService::Create`, `DdsSubscribeService::Create`, `DdsdRuntime::Start`, `DdsdRuntime::StopAndDrain`.
 - [`src/ddsd/DdsSubscribeService.cpp`](../../src/ddsd/DdsSubscribeService.cpp): `DdsSubscribeService::DdsSubscribeService`, `DdsSubscribeService::Create`, `DdsSubscribeService::StopAndDrain`.
 - [`src/ddsd/admin/AdminTopicSubscriber.cpp`](../../src/ddsd/admin/AdminTopicSubscriber.cpp): `ISocomControl::ResolveService`.
-- [`src/ddsd/admin/AdminTopicPulisher.cpp`](../../src/ddsd/admin/AdminTopicPulisher.cpp): `AdminTopicPublisher::AdminTopicPublisher`, `AdminTopicPublisher::NextEpochFor`, `AdminTopicPublisher::PublishAvailability`.
+- [`src/ddsd/admin/AdminTopicPublisher.cpp`](../../src/ddsd/admin/AdminTopicPublisher.cpp): `AdminTopicPublisher::AdminTopicPublisher`, `AdminTopicPublisher::NextEpochFor`, `AdminTopicPublisher::PublishAvailability`.
 - [`src/ddsd/admin/DdsServiceAvailabilityRegistry.cpp`](../../src/ddsd/admin/DdsServiceAvailabilityRegistry.cpp): `ServiceAvailabilityRegistry::Initialize`, `ServiceAvailabilityRegistry::Update`, `ServiceAvailabilityRegistry::Get`, `ServiceAvailabilityRegistry::Size`.
